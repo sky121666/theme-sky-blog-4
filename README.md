@@ -2,7 +2,7 @@
 <h1 align="center">sky-blog-3(ins风)</h1>
 <p align="center">集日常图文、照片影集与长文归档于一体的 Halo 主题。</p>
 <p align="center">
-  <a href="https://github.com/sky121666/theme-sky-blog-4/releases/tag/v1.0.1">v1.0.1</a> · Halo ≥ 2.27.0 · Swup 4 · Tailwind CSS 4 · 简体中文 / English · <a href="LICENSE">GPL-3.0-only</a>
+  <a href="https://www.5ee.net/?preview-theme=theme-sky-blog-4">在线预览</a> · <a href="https://github.com/sky121666/theme-sky-blog-4/releases/tag/v1.0.1">v1.0.1</a> · Halo ≥ 2.27.0 · Swup 4 · Tailwind CSS 4 · 简体中文 / English · <a href="LICENSE">GPL-3.0-only</a>
 </p>
 
 ![浅色首页，左侧为站点导航，右侧以四栏瀑布流展示日常图文](docs/screenshots/desktop-daily.jpg)
@@ -19,6 +19,8 @@
 | 首屏预算（gzip） | JS ≤ 17 KiB / CSS ≤ 17 KiB | 样式框架 | Tailwind CSS 4 |
 
 ## 界面预览
+
+在线预览：[https://www.5ee.net/?preview-theme=theme-sky-blog-4](https://www.5ee.net/?preview-theme=theme-sky-blog-4)
 
 | 日常瀑布流 | 方格影集 |
 | :---: | :---: |
