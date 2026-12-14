@@ -62,7 +62,7 @@ try {
   run('scripts/verify-runtime.mjs', { SKYBLOG4_EXPECT_FIXTURES: '1' })
   run('scripts/verify-browser.mjs')
   run('scripts/verify-runtime-writes.mjs')
-  console.log('Sky Blog 4 隔离 E2E 全部通过')
+  console.log('sky blog4 隔离 E2E 全部通过')
 } finally {
   if (mediaServer?.exitCode == null) mediaServer?.kill('SIGTERM')
 }

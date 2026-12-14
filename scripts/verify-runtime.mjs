@@ -186,7 +186,7 @@ const localAssets = existsSync(join(root, 'templates', 'assets'))
   ? readdirSync(join(root, 'templates', 'assets')).filter((name) => /^main-.*\.(?:js|css)$/.test(name))
   : []
 
-console.log(`sky-blog-3(ins风) 运行态：${baseUrl.href}`)
+console.log(`sky blog4 运行态：${baseUrl.href}`)
 checks.forEach((item) => console.log(`${item.passed ? 'PASS' : 'FAIL'} ${item.label}${item.detail ? ` — ${item.detail}` : ''}`))
 console.log(`媒体样本覆盖：${[...coverage].join(', ') || '无'}（未出现的类型保持未确认，不视为模板失败）`)
 console.log(`本地构建资源：${localAssets.join(', ') || '无'}`)

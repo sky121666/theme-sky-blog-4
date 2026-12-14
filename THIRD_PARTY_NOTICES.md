@@ -1,6 +1,6 @@
 # 第三方软件声明
 
-Sky Blog 4 在首次站内切页时加载本地打包的 Swup 4.10.0 导航模块。主题源码及发布包整体以
+sky blog4 在首次站内切页时加载本地打包的 Swup 4.10.0 导航模块。主题源码及发布包整体以
 GNU General Public License v3.0 发布，完整文本见根目录 `LICENSE`。
 
 Vite、Tailwind CSS 与 Halo 主题工具参与构建。主题通过 Iconify 构建插件内联工具按钮等位置所需的

@@ -6,7 +6,7 @@ export async function verifyPreview({ evaluate, navigate, viewport, click, press
   await waitFor("document.querySelector('[data-masonry-laid-out]')", '首页排版完成')
   const start = await evaluate('performance.timeOrigin')
   const preview = await evaluate("new URL(location.href).searchParams.get('preview-theme')")
-  if (preview !== 'theme-sky-blog-4') throw new Error('需要 sky-blog-3(ins风) 的预览地址')
+  if (preview !== 'theme-sky-blog-4') throw new Error('需要 sky blog4 的预览地址')
   // 主题已启用时，Halo 的 @{...} 会省去多余的预览参数。单独请求无参数首页，
   // 比较主脚本的实际构建路径，不能因待测链接本身缺少参数就放宽校验。
   const active = await read(async () => {

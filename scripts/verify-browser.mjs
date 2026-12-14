@@ -966,6 +966,6 @@ try {
   if (profileDirectory) rmSync(profileDirectory, { force: true, recursive: true, maxRetries: 3 })
 }
 
-console.log(`sky-blog-3(ins风) 浏览器 E2E：${baseUrl.href}`)
+console.log(`sky blog4 浏览器 E2E：${baseUrl.href}`)
 checks.forEach((item) => console.log(`${item.passed ? 'PASS' : 'FAIL'} ${item.label}${item.detail ? ` — ${item.detail}` : ''}`))
 if (checks.some((item) => !item.passed)) process.exit(1)

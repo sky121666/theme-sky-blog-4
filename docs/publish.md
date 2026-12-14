@@ -1,4 +1,4 @@
-# sky-blog-3(ins风) 发布流程
+# sky blog4 发布流程
 
 当前正式版为 `1.0.1`，最低要求为 Halo `>=2.27.0`。插件版本与只读验证范围见[适配记录](plugin-adaptation.md)。
 

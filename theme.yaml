@@ -5,7 +5,7 @@ metadata:
   annotations:
     "store.halo.run/recommended-apps": '["app-SnwWD"]'
 spec:
-  displayName: sky-blog-3(ins风)
+  displayName: sky blog4
   author:
     name: Sky
     website: https://github.com/sky121666
@@ -16,7 +16,7 @@ spec:
   issues: https://github.com/sky121666/theme-sky-blog-4/issues
   settingName: theme-sky-blog-4-setting
   configMapName: theme-sky-blog-4-configMap
-  version: 1.0.1
+  version: 1.0.2
   requires: ">=2.27.0"
   license:
     - name: GPL-3.0

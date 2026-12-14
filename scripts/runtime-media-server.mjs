@@ -72,7 +72,7 @@ const server = createServer((request, response) => {
   response.end(asset.body)
 })
 
-server.listen(port, host, () => console.log(`Sky Blog 4 媒体样本：http://${host}:${port}`))
+server.listen(port, host, () => console.log(`sky blog4 媒体样本：http://${host}:${port}`))
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => server.close(() => process.exit(0)))
