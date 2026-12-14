@@ -11,10 +11,10 @@
 | 推荐标签 | 个人博客、摄影、生活记录 |
 | 标识 | `theme-sky-blog-4` |
 | 应用市场 ID | `app-cnlahebh` |
-| 正式版本 | `1.0.1` |
+| 正式版本 | `1.0.2` |
 | Halo 兼容范围 | `>=2.27.0` |
 | 许可证 | GNU GPL v3.0 only |
-| 安装包 | `theme-sky-blog-4-1.0.1.zip` |
+| 安装包 | `theme-sky-blog-4-1.0.2.zip` |
 | 版本说明 | 见[更新日志](../CHANGELOG.md)与[插件版本](plugin-adaptation.md) |
 | 源码与文档 | https://github.com/sky121666/theme-sky-blog-4 |
 | 支持 | https://github.com/sky121666/theme-sky-blog-4/issues |
@@ -23,7 +23,7 @@
 
 ## 自动发布配置
 
-发布新 GitHub Release 时，工作流会向 `app-cnlahebh` 发布版本并同步 GitHub README。发布前请在 [Halo 创建 PAT](https://www.halo.run/uc/profile?tab=pat)，勾选「应用市场开发者版本管理」和「同步 GitHub README」权限，将令牌保存为 GitHub 仓库的 Actions Secret `HALO_PAT`。详见[发布流程](publish.md)。
+首次审核期间，`1.0.2` 由开发者手动上传至 `app-cnlahebh`。后续 GitHub Release 自动发布市场版本并同步 README，详见[发布流程](publish.md)。
 
 ## 可粘贴到应用详情的正文
 

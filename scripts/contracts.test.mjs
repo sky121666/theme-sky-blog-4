@@ -44,13 +44,13 @@ test('主题元数据、依赖和版本一致', () => {
   assert.match(read('scripts/verify-package.mjs'), /ZIP 条目时间戳未固定/)
 })
 
-test('发布 Release 时先验包，再发布到 Halo 应用市场并同步 GitHub README', () => {
+test('发布前先验包，仅 v1.0.2 手动上传到 Halo 应用市场', () => {
   const workflow = parse(read('.github/workflows/cd.yaml'))
   const { publish } = workflow.jobs
   assert.deepEqual(workflow.on.release.types, ['published'])
   assert.equal(publish.needs, 'verify')
   assert.equal(publish.with['app-id'], 'app-cnlahebh')
-  assert.equal(publish.with['skip-appstore-release'], false)
+  assert.equal(publish.with['skip-appstore-release'], "${{ github.event.release.tag_name == 'v1.0.2' }}")
   assert.equal(publish.with['sync-github-readme'], true)
   assert.equal(publish.secrets['halo-pat'], '${{ secrets.HALO_PAT }}')
   assert.deepEqual(workflow.jobs['verify-upload'].needs, ['verify', 'publish'])

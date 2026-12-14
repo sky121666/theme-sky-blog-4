@@ -27,7 +27,8 @@ jobs:
       node-version: "22"
       pnpm-version: ""
       app-id: app-cnlahebh
-      skip-appstore-release: false
+      # 首次审核期间由开发者手动上传 1.0.2，避免重复提交。
+      skip-appstore-release: ${{ github.event.release.tag_name == 'v1.0.2' }}
       sync-github-readme: true
 
   verify-upload:

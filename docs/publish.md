@@ -1,8 +1,8 @@
 # sky blog4 发布流程
 
-当前正式版为 `1.0.1`，最低要求为 Halo `>=2.27.0`。插件版本与只读验证范围见[适配记录](plugin-adaptation.md)。
+当前正式版为 `1.0.2`，最低要求为 Halo `>=2.27.0`。插件版本与只读验证范围见[适配记录](plugin-adaptation.md)。
 
-本主题已启用 Halo 应用市场 `app-cnlahebh` 自动发布与 GitHub README 同步。只有发布 GitHub Release 才会触发 `Publish theme`。推送到 main 不会补发已有的 `v1.0.1`。
+发布 GitHub Release 才会触发 `Publish theme`。首次审核期间，`v1.0.2` 只上传 GitHub 附件，由开发者在 Halo 应用市场 `app-cnlahebh` 手动更新安装包。后续版本自动发布市场版本并同步 README。
 
 ## 发布前
 
