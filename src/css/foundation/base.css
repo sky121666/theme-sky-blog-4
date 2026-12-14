@@ -9,11 +9,11 @@
   --brand-interactive: var(--brand-interactive-light);
   --brand-on-action: #FFFFFF;
   --brand-gradient: linear-gradient(135deg, var(--brand-secondary), var(--brand-primary) 56%, var(--brand-highlight));
+}
 
-  /* Halo CommentWidget：使用官方变量，组件的 Shadow DOM 也能继承当前主题。 */
-  --halo-cw-primary-1-color: var(--brand-action);
-  --halo-cw-primary-2-color: color-mix(in srgb, var(--brand-action) 82%, #000);
-  --halo-cw-primary-3-color: color-mix(in srgb, var(--brand-action) 12%, #fff);
+/* 插件的 .dark 和 [data-color-scheme] 样式晚于主题加载，保持主题变量优先。 */
+html:root {
+  /* @halo-contract plugin=PluginCommentWidget surface=css-vars contract=3.5.2 */
   --halo-cw-text-1-color: var(--color-ink);
   --halo-cw-text-2-color: var(--color-sub);
   --halo-cw-text-3-color: var(--color-faint);
@@ -26,7 +26,7 @@
   --halo-cw-base-font-size: 14px;
   --halo-cw-base-font-family: var(--font-sans);
 
-  /* PluginSearchWidget 1.7.1：全部引用主题 token，暗亮色会自动同步。 */
+  /* PluginSearchWidget 1.8.0：全部引用主题 token，暗亮色会自动同步。 */
   --halo-search-widget-base-font-size: 14px;
   --halo-search-widget-base-font-family: var(--font-sans);
   --halo-search-widget-base-rounded: 16px;
@@ -40,7 +40,9 @@
   --halo-search-widget-divider-color: var(--color-line);
   --halo-search-widget-kbd-border-color: var(--color-line);
   --halo-search-widget-kbd-shadow: 0 2px 0 color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
 
+:root {
   /* 兼容现有 Tailwind red-* 工具类，同时让它们跟随主题主色。 */
   --color-red-50: color-mix(in srgb, var(--brand-primary) 6%, #fff);
   --color-red-100: color-mix(in srgb, var(--brand-primary) 14%, #fff);
@@ -53,7 +55,7 @@
 }
 
 /* ── 深色模式：石墨底色和抬起的阅读表面 ── */
-.dark {
+html.dark {
   --brand-interactive: var(--brand-interactive-dark);
   --color-page:    #101114;
   --color-cream:   #000000;
@@ -67,8 +69,6 @@
   --color-scroll:  #3A3A3A;
   --color-link:    #70D7C3;
 
-  --halo-cw-primary-2-color: color-mix(in srgb, var(--brand-action) 74%, #000);
-  --halo-cw-primary-3-color: color-mix(in srgb, var(--brand-action) 20%, #141414);
   --halo-cw-muted-1-color: color-mix(in srgb, var(--color-line) 64%, transparent);
   --halo-cw-muted-2-color: #1F1F1F;
   --halo-cw-muted-3-color: #181818;

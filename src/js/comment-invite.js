@@ -1,3 +1,4 @@
+/* @halo-contract plugin=PluginCommentWidget surface=shadow-dom contract=3.5.2 */
 // 插件在进入视口时才挂载。只控制外层，展开后始终保留原表单。
 const storageKey = 'sky4-comment-invite'
 const opened = new Set()
@@ -90,6 +91,7 @@ export function prepareCommentInvite(panel, url) {
   const script = body.querySelector('script[type="module"][data-pjax]')
   if (!script?.textContent.includes('/plugins/PluginCommentWidget/assets/static/comment-widget.js')) return
   const address = new URL(url, location.href)
+  address.searchParams.delete('preview-theme')
   if (address.hash || address.search) return
   offerOriginal(panel, mount)
   if (wasOpened(address.pathname)) return

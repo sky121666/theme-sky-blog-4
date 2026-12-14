@@ -1,5 +1,5 @@
-/* @halo-contract plugin=PluginMoments surface=template contract=1.16.1 */
-/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.1.2 */
+/* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */
+/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.5.2 */
 import { translate, formatMessage } from './messages.js'
 import { initialiseContentRuntime } from './content-runtime.js'
 import { disposeMomentGalleries, gestureAxis, initialiseMomentGalleries } from './moment-gallery.js'
@@ -144,7 +144,7 @@ function articleParts(article) {
     author: article.querySelector('[data-sheet-author]')?.innerHTML || '',
     cover: coverImage?.outerHTML || '',
     excerpt,
-    body: body.html || `<p>${escapeHtml(translate('postEmpty', '暂无正文'))}</p>`,
+    body: body.html || (body.hasInteractiveFallback ? '' : `<p>${escapeHtml(translate('postEmpty', '暂无正文'))}</p>`),
     hasInteractiveFallback: body.hasInteractiveFallback,
     tags: article.querySelector('[data-sheet-tags]')?.outerHTML || '',
     actions: article.querySelector('[data-sheet-actions]')?.outerHTML || '',
@@ -156,7 +156,10 @@ function sanitiseSheetBody(source) {
   if (!source) return { html: '', hasInteractiveFallback: false }
 
   const clone = source.cloneNode(true)
-  let hasInteractiveFallback = false
+  // 阅读层不会触发 Swup 的换页事件，交由原文初始化音乐卡片。
+  const cards = clone.querySelectorAll('[data-music-card], [data-ncm-card]')
+  let hasInteractiveFallback = cards.length > 0
+  cards.forEach(card => card.remove())
 
   // innerHTML 不会可靠执行脚本，但 style 会泄漏到整个页面；两者都不带入弹层。
   clone.querySelectorAll('script, style').forEach((node) => {

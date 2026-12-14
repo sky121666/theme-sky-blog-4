@@ -2,7 +2,7 @@
 <h1 align="center">sky-blog-3(ins风)</h1>
 <p align="center">集日常图文、照片影集与长文归档于一体的 Halo 主题。</p>
 <p align="center">
-  <a href="https://github.com/sky121666/theme-sky-blog-4/releases/tag/v1.0.0">v1.0.0</a> · Halo ≥ 2.25.4 · Swup 4 · Tailwind CSS 4 · 简体中文 / English · <a href="LICENSE">GPL-3.0-only</a>
+  <a href="https://github.com/sky121666/theme-sky-blog-4/releases/tag/v1.0.1">v1.0.1</a> · Halo ≥ 2.27.0 · Swup 4 · Tailwind CSS 4 · 简体中文 / English · <a href="LICENSE">GPL-3.0-only</a>
 </p>
 
 ![浅色首页，左侧为站点导航，右侧以四栏瀑布流展示日常图文](docs/screenshots/desktop-daily.jpg)
@@ -12,7 +12,7 @@
 | 项目 | 规格 | 项目 | 规格 |
 | --- | --- | --- | --- |
 | 主题名称 | sky-blog-3(ins风) | 主题标识 | `theme-sky-blog-4` |
-| 当前版本 | 1.0.0 | Halo 要求 | ≥ 2.25.4 |
+| 当前版本 | 1.0.1 | Halo 要求 | ≥ 2.27.0 |
 | 必装插件 | 无，推荐「瞬间」`PluginMoments` | 无刷新引擎 | Swup 4.10.0 |
 | 配色模式 | 浅色 / 深色 / 跟随系统 | 响应式布局 | 320px–1440px+ |
 | 界面语言 | 简体中文 / English | 开源协议 | [GPL-3.0-only](LICENSE) |
@@ -24,7 +24,7 @@
 | :---: | :---: |
 | ![图文卡片与标签](docs/screenshots/desktop-daily.jpg) | ![按方形封面浏览影集](docs/screenshots/desktop-album.jpg) |
 | **图文阅读层** | **深色作者页** |
-| ![左侧看大图，右侧读正文与评论](docs/screenshots/desktop-photo.jpg) | ![深色模式下的作者简介与影集](docs/screenshots/desktop-author.jpg) |
+| ![左侧看大图，右侧读正文与标签](docs/screenshots/desktop-photo.jpg) | ![深色模式下的作者简介与影集](docs/screenshots/desktop-author.jpg) |
 
 <table align="center">
   <tr><th>手机日常与收展底栏</th><th>手机方格影集</th></tr>
@@ -71,19 +71,19 @@ flowchart LR
 
 | 插件 | 安装建议 | 适配范围 |
 | --- | --- | --- |
-| [瞬间](https://www.halo.run/store/apps/app-SnwWD/releases) `PluginMoments` | 推荐可选 | Halo 2.25.4 已验证瞬间 1.16.1。瞬间 1.19.0 需要 Halo ≥ 2.26.0。 |
-| 评论 `PluginCommentWidget` | 可选 | 文章、单页、瞬间与阅读层的原生评论表单 |
-| 搜索 `PluginSearchWidget` | 可选 | 桌面侧栏与手机顶栏搜索 |
-| 代码高亮 `Shiki` | 可选 | 原文、无刷新切页与阅读层的代码块 |
-| 链接 `PluginLinks` | 可选 | Halo 2.26+ 标准布局与主题导航 |
-| 音乐播放器 `plugin-ncm` | 可选 | 默认悬浮位置避让手机底栏 |
-| 灯箱 `PluginLightGallery` | 可选 | 仅直达原文时由插件处理，瞬间图库由主题提供 |
+| [瞬间](https://www.halo.run/store/apps/app-SnwWD/releases) `PluginMoments` | 推荐可选 | 1.19.0 · 日常、影集与瞬间详情 |
+| 评论 `PluginCommentWidget` | 可选 | 3.5.2 · 文章、单页、瞬间与阅读层的原生评论表单 |
+| 搜索 `PluginSearchWidget` | 可选 | 1.8.0 · 桌面侧栏与手机顶栏搜索 |
+| 代码高亮 `Shiki` | 可选 | 1.5.2 · 原文、无刷新切页与阅读层的代码块 |
+| 链接 `PluginLinks` | 可选 | 2.5.0 · Halo 2.27+ 标准布局与主题导航 |
+| 音乐播放器 `plugin-ncm` | 可选 | 1.0.5 · 悬浮播放器避让手机底栏，音乐卡片可打开原文查看 |
+| 灯箱 `PluginLightGallery` | 可选 | 1.2.1 · 仅直达原文时由插件处理，瞬间图库由主题提供 |
 
 [查看插件版本与适配记录](docs/plugin-adaptation.md)
 
 ## 三步安装
 
-1. 下载 [theme-sky-blog-4-1.0.0.zip](https://github.com/sky121666/theme-sky-blog-4/releases/download/v1.0.0/theme-sky-blog-4-1.0.0.zip)。
+1. 下载 [theme-sky-blog-4-1.0.1.zip](https://github.com/sky121666/theme-sky-blog-4/releases/download/v1.0.1/theme-sky-blog-4-1.0.1.zip)。
 2. 在 Halo 后台进入「主题 → 主题管理 → 上传安装 / 升级」，上传 ZIP 并启用 **sky-blog-3(ins风)**。
 3. 只写文章即可开始使用。想展示影集，启用「瞬间」并发布一条首个附件为照片或视频的公开瞬间。
 

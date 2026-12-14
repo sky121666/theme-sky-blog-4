@@ -499,7 +499,7 @@
   .moment-gallery-pagination,
   .moment-gallery-pagination.is-condensed { --dot-width: 44px; }
 }
-/* @halo-contract plugin=PluginMoments surface=template contract=1.16.1 */
+/* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */
 /* 原生播放器保留完整的触控区域，混合图集单独留出底栏。 */
 .moment-gallery:has(.moment-gallery-pagination) .moment-gallery-slide:has(video, audio) {
   bottom: 44px;

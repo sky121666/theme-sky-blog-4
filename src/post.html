@@ -3,6 +3,49 @@
     <title th:text="|${post.spec.title} · ${site.title}|">文章详情</title>
   </template>
 
+  <style>
+    /* post 详情页：独立大尺寸样式 */
+    .post-detail .post-author-bar {
+      display: flex; align-items: center; gap: 14px;
+      margin-top: 24px;
+      padding: 14px 0;
+    }
+    .post-detail .post-author-bar .sheet-avatar {
+      width: 48px; height: 48px;
+      font-size: 18px;
+    }
+    .post-detail .post-title {
+      margin-top: 18px;
+      font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
+    }
+    .post-detail .post-excerpt {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--color-red-500);
+      border-radius: 0 8px 8px 0;
+      background: var(--color-blush);
+      font-size: 14.5px; line-height: 1.75;
+      color: var(--color-sub);
+    }
+    .dark .post-detail .post-excerpt {
+      border-left-color: var(--color-red-400);
+    }
+    .post-detail .post-body { margin-top: 32px; font-size: 16px; line-height: 1.85; }
+    .post-detail .post-tags {
+      margin-top: 32px;
+      display: flex; flex-wrap: wrap; gap: 8px 12px;
+    }
+    .post-detail .post-tags a {
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .post-detail .post-comments { margin-top: 40px; }
+  </style>
+
   <article class="post-detail content-reader" data-post-detail th:with="upvoteCount=${post.stats != null and post.stats.upvote != null ? post.stats.upvote : 0}">
     <div class="post-hero" data-sheet-cover th:if="${not #strings.isEmpty(post.spec.cover)}">
       <img th:src="${post.spec.cover}" th:alt="${post.spec.title}" width="1200" height="760" fetchpriority="high" decoding="async" />

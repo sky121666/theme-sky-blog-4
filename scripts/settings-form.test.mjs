@@ -11,7 +11,7 @@ const { FormKit, FormKitSchema, plugin, defaultConfig } = await import('@formkit
 const { getNode } = await import('@formkit/core')
 const forms = parse(readFileSync('settings.yaml', 'utf8')).spec.forms
 const schema = forms[0].formSchema
-// Halo 扩展输入在这里仅模拟提交值，分组、条件渲染、脏状态和序列化都由 FormKit 执行。
+// Halo 扩展输入在这里仅模拟提交值，分组、条件渲染、序列化都由 FormKit 执行。
 function adapt(fields) {
   fields.forEach(field => {
     if (['attachment', 'iconify', 'code', 'color'].includes(field.$formkit)) field.$formkit = 'text'
@@ -35,7 +35,7 @@ async function mount(value = {}, schema = forms[0].formSchema) {
   return { change, save, close: () => app.unmount() }
 }
 
-test('只浏览两个分区不会接管旧配置，修改配色不会生成 edited', async () => {
+test('新装切换三个分区后保存配色，重开保留默认值', async () => {
   const a = await mount()
   await a.change('tab', 'brand')
   await a.change('tab', 'layout')
@@ -43,8 +43,9 @@ test('只浏览两个分区不会接管旧配置，修改配色不会生成 edit
   await a.change('palette', 'pine')
   const saved = a.save()
   a.close()
-  assert.equal(saved.brand.edited, undefined)
-  assert.equal(saved.layout.edited, undefined)
+  assert.equal(saved.palette, 'pine')
+  assert.equal(saved.brand.display, 'text')
+  assert.deepEqual(saved.layout, { sidebar_density: 'balanced', feed_density: 'balanced' })
   const b = await mount(saved)
   await b.change('tab', 'brand')
   await b.change('tab', 'layout')
@@ -63,12 +64,11 @@ for (const [path, next, display = 'text', source = 'iconify'] of [
     const [panel, ...keys] = path.split('.')
     const a = await mount({ brand: { display, logo: { source, icon: '', svg: '' } } })
     await a.change('tab', panel)
-    assert.equal(a.save()[panel].edited, undefined)
     await a.change(path, next)
     await a.change('tab', 'colors')
     const saved = a.save()
     a.close()
-    assert.equal(saved[panel].edited, true)
+    assert.ok(!('edited' in saved[panel]))
     assert.equal(keys.reduce((data, key) => data[key], saved[panel]), next)
     const b = await mount(saved)
     await b.change('color_scheme', 'dark')
@@ -119,6 +119,9 @@ test('首次填写后在图标、文字、图片和配色间切换，隐藏内�
   await a.change('brand.display', 'image')
   await a.change('brand.image.url', '/logo.png')
   await a.change('tab', 'colors')
+  await a.change('tab', 'layout')
+  await a.change('layout.feed_density', 'compact')
+  await a.change('tab', 'colors')
   await a.change('primary_color', '#123456')
   await a.change('palette', 'indigo')
   const saved = a.save()
@@ -131,8 +134,13 @@ test('首次填写后在图标、文字、图片和配色间切换，隐藏内�
   await b.change('brand.logo.source', 'iconify')
   const restored = b.save()
   b.close()
+  assert.equal(restored.layout.feed_density, 'compact')
+  const c = await mount(restored)
+  await c.change('tab', 'layout')
+  await c.change('tab', 'brand')
+  assert.deepEqual(c.save(), restored)
+  c.close()
   assert.equal(restored.primary_color, '#123456')
-  assert.equal(restored.brand.edited, true)
   assert.equal(restored.brand.text.title, '标题')
   assert.equal(restored.brand.image.url, '/logo.png')
   assert.equal(restored.brand.logo.icon, '<svg id="icon"/>')

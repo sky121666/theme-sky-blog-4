@@ -4,8 +4,8 @@
   lang="zh-CN"
   th:lang="${#locale.toLanguageTag()}"
   xmlns:th="http://www.thymeleaf.org"
-  th:with="density=${theme.config.appearance?.layout?.edited == true or theme.config.layout == null ? theme.config.appearance?.layout : theme.config.layout}"
-  th:attr="data-theme-toggle-enabled=${theme.config.behavior?.show_theme_toggle != false ? 'true' : 'false'},data-color-scheme=${theme.config.appearance?.color_scheme ?: 'auto'},data-sidebar-density=${density?.sidebar_density ?: 'balanced'},data-feed-density=${density?.feed_density ?: 'balanced'},data-brand-palette=${theme.config.appearance?.palette},data-brand-primary=${theme.config.appearance?.primary_color ?: '#FF2442'},data-brand-secondary=${theme.config.appearance?.secondary_color ?: '#E91536'},data-brand-highlight=${theme.config.appearance?.highlight_color ?: '#FF6878'}"
+  th:with="density=${theme.config.appearance?.layout}"
+  th:attr="data-theme-toggle-enabled=${theme.config.behavior?.show_theme_toggle != false ? 'true' : 'false'},data-color-scheme=${theme.config.appearance?.color_scheme ?: 'auto'},data-sidebar-density=${density?.sidebar_density == 'compact' ? 'compact' : 'balanced'},data-feed-density=${density?.feed_density == 'compact' ? 'compact' : 'balanced'},data-brand-palette=${theme.config.appearance?.palette},data-brand-primary=${theme.config.appearance?.primary_color ?: '#FF2442'},data-brand-secondary=${theme.config.appearance?.secondary_color ?: '#E91536'},data-brand-highlight=${theme.config.appearance?.highlight_color ?: '#FF6878'}"
 >
 <head>
   <meta charset="UTF-8" />

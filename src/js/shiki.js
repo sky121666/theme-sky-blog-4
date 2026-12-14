@@ -1,8 +1,8 @@
+/* @halo-contract plugin=Shiki surface=web-component contract=1.5.2 */
 const shikiRuntime = '/plugins/shiki/assets/static/shiki-code.js'
 const pendingAttribute = 'data-skyblog4-shiki-pending'
 const scopeAttribute = 'data-skyblog4-shiki-scope'
 
-let activeDescriptor = null
 let replaySequence = 0
 
 function readDescriptor(source = document) {
@@ -19,7 +19,7 @@ function readDescriptor(source = document) {
 
   try {
     const runtimeUrl = new URL(importPath, window.location.href)
-    if (runtimeUrl.origin !== window.location.origin || !['http:', 'https:'].includes(runtimeUrl.protocol)) {
+    if (runtimeUrl.origin !== window.location.origin || runtimeUrl.pathname !== shikiRuntime || !['http:', 'https:'].includes(runtimeUrl.protocol)) {
       return null
     }
     return { importPath: runtimeUrl.href, configSource }
@@ -36,10 +36,12 @@ function rawCodeBlocks(scope) {
       && !code.hasAttribute(pendingAttribute))
 }
 
-// Shiki 插件的 data-pjax 脚本只监听 DOMContentLoaded；局部导航后事件不会再次发生。
+// 1.5.2 在文章中直接输出组件，瞬间脚本监听 DOMContentLoaded 和 pjax:complete。
+// Swup 不派发全局重扫事件，否则插件会再次包装已有组件。
 // 这里复用插件自身注册的 Web Component 和配置，只包装本次新增的代码块，避免全页重复包装。
 export function initialiseShikiCode(scope = document, source = document) {
-  activeDescriptor = readDescriptor(source) || activeDescriptor || readDescriptor(document)
+  if (source === document) return
+  const activeDescriptor = readDescriptor(source)
   if (!activeDescriptor) return
 
   const codeBlocks = rawCodeBlocks(scope)

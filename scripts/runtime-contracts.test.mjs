@@ -200,7 +200,7 @@ test('主题使用 Halo 评论组件与 Tracker 点赞，不伪造关注', () =>
   assert.match(upvote, /credentials: 'same-origin'/)
   assert.match(upvote, /if \(!response\.ok\) throw/)
   assert.match(upvote, /persistLikedSubject\(subject\)/)
-  assert.match(runtime, /initialiseCommentWidgets\(scope\)/)
+  assert.match(runtime, /initialiseCommentWidgets\(scope, source\)/)
   assert.match(runtime, /initialiseUpvotes\(scope\)/)
   assert.doesNotMatch(templates, /data-follow-action/)
 })

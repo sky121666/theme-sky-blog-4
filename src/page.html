@@ -3,6 +3,26 @@
     <title th:text="|${singlePage.spec.title} · ${site.title}|">单页面</title>
   </template>
 
+  <style>
+    .page-detail .page-title {
+      color: var(--color-ink);
+      font-size: clamp(1.75rem, 1.34rem + 1.4vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.026em;
+    }
+    .page-detail .page-body {
+      margin-top: clamp(24px, 3vw, 36px);
+      font-size: 16px;
+      line-height: 1.85;
+    }
+    .page-detail .page-comments {
+      margin-top: 42px;
+      border-top: 1px solid var(--color-line);
+      padding-top: 28px;
+    }
+  </style>
+
   <article class="page-detail content-reader">
     <h1 class="page-title" th:text="${singlePage.spec.title}">页面标题</h1>
     <div class="prose-xhs page-body" th:utext="${singlePage.content.content}">

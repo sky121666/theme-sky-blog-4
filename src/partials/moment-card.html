@@ -1,4 +1,4 @@
-<!--/* @halo-contract plugin=PluginMoments surface=template contract=1.16.1 */-->
+<!--/* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */-->
 <div class="masonry moment-masonry pt-1" data-masonry
   th:with="ownerNames=${moments.items.?[spec != null and !#strings.isEmpty(spec.owner)].![spec.owner]},
     ownerContributors=${#lists.isEmpty(ownerNames) ? {} : (contributorFinder.getContributors(ownerNames) ?: {})},

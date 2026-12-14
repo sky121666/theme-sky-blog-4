@@ -101,6 +101,14 @@ async function run() {
     send('Log.enable'),
   ])
 
+  if (baseUrl.searchParams.has('preview-theme')) {
+    await send('Network.enable')
+    await send('Network.setExtraHTTPHeaders', { headers: { 'Cache-Control': 'no-cache' } })
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: "if (location.origin === " + JSON.stringify(baseUrl.origin) + ") localStorage.setItem('haloTracker.disabled', '1')",
+    })
+  }
+
   async function evaluate(expression) {
     const result = await send('Runtime.evaluate', {
       awaitPromise: true,

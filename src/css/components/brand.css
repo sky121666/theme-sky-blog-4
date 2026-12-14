@@ -1,6 +1,6 @@
 /* ── 品牌标识 ───────────────────────────────── */
 .brand-lockup {
-  display: inline-flex; align-items: center; gap: 10px; min-width: 0;
+  display: inline-flex; align-items: center; min-width: 0;
 }
 .brand-mark {
   display: grid; place-items: center; flex: 0 0 auto;
@@ -33,11 +33,8 @@
   font-size: 10px; letter-spacing: 0.04em;
   text-overflow: ellipsis; white-space: nowrap;
 }
-.brand-lockup--text { gap: 0; }
 .brand-lockup--text .brand-copy { max-width: 152px; }
-.brand-lockup--image { gap: 0; }
 @media (max-width: 639px) {
-  .brand-lockup { gap: 8px; }
   .brand-mark, .brand-image, .brand-icon { width: 32px; height: 32px; border-radius: 10px; }
   .brand-copy strong { font-size: 14px; }
 }

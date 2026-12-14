@@ -16,8 +16,11 @@ function check(label, condition, detail = '') {
 async function request(path, options = {}) {
   const accept = options.accept || 'text/html'
   const url = accept === 'text/html' ? pageUrl(path, baseUrl) : new URL(path, baseUrl)
+  // Halo 的预览 HTML 缓存可能仍引用上次构建。要求重新验证，资源仍逐个比对 SHA-256。
+  const headers = { Accept: accept }
+  if (accept === 'text/html' && baseUrl.searchParams.has('preview-theme')) headers['Cache-Control'] = 'no-cache'
   const response = await fetch(url, {
-    headers: { Accept: accept },
+    headers,
     redirect: options.redirect || 'follow',
     signal: AbortSignal.timeout(10000),
   })
@@ -76,6 +79,11 @@ async function verifyLiveAsset(asset) {
 try {
   const home = await request('/')
   check('首页返回 HTML 200', home.response.status === 200 && /text\/html/i.test(home.response.headers.get('content-type') || ''), `${home.response.status}`)
+  const htmlTag = home.body.match(/<html\b[^>]*>/i)?.[0] || ''
+  for (const attribute of ['data-sidebar-density', 'data-feed-density']) {
+    const value = htmlTag.match(new RegExp(`\\s${attribute}="([^"]*)"`))?.[1] ?? ''
+    check(`首页 ${attribute} 使用合法密度`, /^(balanced|compact)$/.test(value), value || '缺失或为空')
+  }
   check('首页包含主题主区域', home.body.includes('id="page-root"'))
   const aiResource = home.body.match(/[^"'\s<>]*(?:ai-assistant|rag-ui)[^"'\s<>]*/i)?.[0] || ''
   check('首页不加载 AI 助手资源', !aiResource, aiResource)

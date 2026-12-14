@@ -51,7 +51,9 @@ export function createNavigation({ start, unmount, mount, finish, regions }) {
   })
   swup.hooks.replace('content:replace', async (visit, args, replace) => {
     const incoming = visit.to.document
-    if (!incoming.querySelector('#page-root') || incoming.querySelector('[data-plugin-page]')) {
+    // Swup 4 在挂载完成后自动派发一次 swup:page:view，已加载的卡片脚本会重扫。
+    const missingPlayer = typeof window.__haloMusicCard !== 'function' && incoming.querySelector('[data-music-card], [data-ncm-card]')
+    if (missingPlayer || !incoming.querySelector('#page-root') || incoming.querySelector('[data-plugin-page]')) {
       throw new Error('目标页面需要完整导航')
     }
     regions.prepareVisit(visit, incoming)

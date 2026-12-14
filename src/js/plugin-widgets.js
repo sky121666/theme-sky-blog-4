@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.1.2 */
+/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.5.2 */
 const commentWidgetRuntime = '/plugins/PluginCommentWidget/assets/static/comment-widget.js'
 
 function commentTarget(script) {
@@ -14,9 +14,9 @@ function commentTarget(script) {
 }
 
 // PJAX 通过 innerHTML 注入的 module script 不会由浏览器自动执行。
-// 首屏也做一次兜底：部分缓存/组合场景会保留脚本但没有挂载组件。
+// 3.5.2 直达页由原生模块注册 IntersectionObserver，容器为空也可能已经初始化。
 // 仅重新执行 Halo 评论插件自身标记为 data-pjax 的初始化脚本，避免运行正文中的任意脚本。
-export function initialiseCommentWidgets(scope = document) {
+export function initialiseCommentWidgets(scope = document, source = document) {
   scope.querySelectorAll?.('script[type="module"][data-pjax]').forEach((script) => {
     if (!script.textContent.includes(commentWidgetRuntime)) return
 
@@ -31,12 +31,13 @@ export function initialiseCommentWidgets(scope = document) {
         body.scrollIntoView({ block: 'start', behavior: 'instant' })
       })
     }
-    if (target?.childElementCount > 0 || target?.dataset.skyblog4CommentBootstrap === 'pending') {
+    if (!target || source === document) return
+    if (target.childElementCount > 0 || target?.dataset.skyblog4CommentBootstrap === 'pending') {
       script.remove()
       return
     }
 
-    if (target) target.dataset.skyblog4CommentBootstrap = 'pending'
+    target.dataset.skyblog4CommentBootstrap = 'pending'
 
     const runtimeScript = document.createElement('script')
     runtimeScript.type = 'module'

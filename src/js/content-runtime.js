@@ -8,7 +8,7 @@ import { initialiseUpvotes } from './upvote.js'
 const contentAdapters = Object.freeze([
   {
     name: 'comments',
-    mount: (scope) => initialiseCommentWidgets(scope),
+    mount: (scope, source) => initialiseCommentWidgets(scope, source),
   },
   {
     name: 'shiki',

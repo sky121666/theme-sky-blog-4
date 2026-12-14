@@ -1,3 +1,4 @@
+export { initialiseArchiveChart } from './archive-chart.js'
 import '../css/components/continuation.css'
 import { cardKey, continuation, freshCards } from './feed-pages.js'
 
@@ -22,7 +23,7 @@ function appendArchive(grid, cards, page) {
     const year = card.closest('.archive-year')
     const month = card.closest('.archive-month')
     if (!year?.dataset.archiveGroup || !month?.dataset.archiveGroup || !card.id || !card.querySelector('time[data-archive-date]')) {
-      throw new Error('归档分组不完整')
+      throw new Error()
     }
     return { card, year, month }
   })
@@ -39,7 +40,7 @@ async function readPage(url, signal) {
     redirect: 'error',
     headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest', 'X-Pjax': 'true' },
   })
-  if (!response.ok) throw new Error('列表请求失败')
+  if (!response.ok) throw new Error()
   return new DOMParser().parseFromString(await response.text(), 'text/html')
 }
 
@@ -130,19 +131,19 @@ export function createFeed(next, route, { mount, persist, announce, translate, f
         const entries = batch && items(batch)
         if (!entries?.length || remote.dataset.pageList !== key ||
             (!key && !remote.hasAttribute('data-home-feed')) || batch.tagName !== grid.tagName) {
-          throw new Error('列表内容不匹配')
+          throw new Error()
         }
 
         const cards = freshCards(entries, known)
         const following = resolve(remote.querySelector(nextSelector))
-        if (!cards.length) overlap += entries.length
         if (cards.length) append(cards, source, restoring)
+        else overlap += entries.length
         pages.push(url)
         url = following && following !== route && !pages.includes(following) ? following : null
         if (url) next.href = url
         // 只重放仍与服务端一致的链接。普通续页遇到整页重复时继续找第一批新内容。
         if (restoring ? restore[pages.length] !== url : cards.length) break
-        if (overlap > known.size) throw new Error('分页连续重复')
+        if (overlap > known.size) throw new Error()
       } while (url)
 
       if (!url) {

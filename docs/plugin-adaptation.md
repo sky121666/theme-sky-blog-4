@@ -1,22 +1,29 @@
 # Halo 插件适配契约
 
-主题可单独展示文章。表中记录各功能最近一次完整验证的基线。升级插件后应重新核对对应功能，特别是搜索组件的内部结构和评论组件的初始化。
+主题 `1.0.1` 要求 Halo `>=2.27.0`。2026-12-14 在 Halo Pro 2.27.4（8090）使用已有公开内容、插件资源和无头 Chrome 只读复核。版本号按实装清单记录，页面未暴露版本号的插件不以资源文件名推断版本。主题可独立展示文章。
 
 | Plugin | Surface | Contract version | Tested version | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| `PluginLinks` | Halo 2.26+ 标准布局与主题导航 | `layout.html` | 2.5.0 | confirmed-layout | 2026-12-14 在共享开发站以 320、390、1440px 浏览 `/links`，检查栏目图标、选中态、完整导航和返回。未改动插件配置或提交链接。 |
-| `plugin-ncm` | `css-vars` · 小播放器默认位置 | 1.0.2 | 1.0.5 | confirmed-position | `src/css/layout/mobile-dock.css` 使用公开变量 `--ncm-player-bottom`。2026-12-14 在 Halo Pro 2.27.4 的主题四预览中核对 320、390、844px 视口，播放器与底栏相隔 16px，四项均能命中。1440px 保留原底距 22px。未测试播放和用户手动拖动。 |
-| `PluginSearchWidget` | 桌面侧边栏及移动 Header 搜索入口；`pluginFinder.available('PluginSearchWidget')` 与 `SearchWidget.open()`；按 1.7.1 的 `search-modal` / `search-form` Shadow DOM 契约幂等注入响应式样式 | 1.7.1 | 1.7.1 | confirmed | `src/partials/layout.html`、`src/js/main.js`；移动端贴合安全区并隐藏桌面键盘提示，无法匹配内部节点时自动退回插件原样式；共享插件契约 `halo-plugin-search-widget`（基线 1.7.1） |
-| `PluginCommentWidget`（渲染与重初始化） | 文章、单页、文章弹层与瞬间详情中的 `<halo:comment>`；首屏、PJAX/AJAX 注入后仅兜底执行插件自身的 `data-pjax` module 初始化脚本，并检测挂载目标避免重复实例；颜色与圆角只使用插件公开 CSS 变量适配 | 3.1.2 | 3.1.2 | confirmed | `src/post.html`、`src/page.html`、`src/moment.html`、`src/js/plugin-widgets.js`、`src/js/sheet.js`、`src/css/foundation/base.css`、`src/css/runtime/interaction.css`；2026-08-09 在 Halo 2.25.4 直达瞬间详情实测只生成 1 个 `comment-widget`，配置、评论列表、验证码与异步块均返回 200，输入区和提交按钮可访问；共享插件契约 `halo-plugin-comment-widget`（基线 3.1.2） |
-| `PluginCommentWidget`（评论、回复、点赞写入） | 登录、发表评论 / 回复及对评论点赞；主题不接管写入接口 | 3.1.2 | 3.1.2 | isolated-write-confirmed | 隔离 Halo 2.25.4 使用固定 Comment/Reply 样本；AJAX 详情组件展示评论，公开接口可见 1 条回复，评论点赞写入后刷新计数增长。目标站点自己的审核、验证码与登录策略仍需部署验收。 |
-| `PluginMoments` | 首页与列表使用 `content.medium[0]` 作为单一笔记封面，移动首页从第一张卡片起统一进入双栏瀑布流；普通点击通过 AJAX 获取 `/moments/{name}`，在覆盖层内以 `content.medium[]` 原生逐项切换；详情图片与视频按原始比例完整放入媒体舞台，不复用首页封面的裁剪规则；评论主体使用插件注册的 `moment.halo.run / Moment`；`momentFinder.list()` | 1.16.1 | 1.16.1 | confirmed-all-media-boundaries | `PluginMoments-1.16.1.jar` 的 `plugin.yaml` 已核对；隔离 E2E 覆盖 PHOTO、VIDEO、AUDIO、POST、12 图、纯文本、缺失作者、标签筛选、RSS 和详情路由。共享插件契约 `halo-plugin-moments`（基线 1.16.1）。 |
-| `Shiki` | 文章、单页和瞬间正文代码块；首屏沿用插件初始化，PJAX/AJAX 后复用插件同源运行时与页面配置，仅包装新插入且尚未位于 `shiki-code` 内的代码块 | 1.4.1 | 1.4.1 | confirmed | `src/js/shiki.js`、`src/js/main.js`、`src/js/sheet.js`；运行时资源路径带 `version=1.4.1`，增量桥接限制为同源，不重放任意正文脚本，也不会重复套娃代码块。 |
-| `PluginLightGallery` | Halo 普通内容页自动注入型灯箱插件 | 1.2.1 | — | isolated | 主题不再内置 LightGallery。普通直达页仍由插件自行工作；PJAX/AJAX 详情层不会重放正文脚本或复制全局样式，未适配组件统一回退到“打开原文”，避免重复初始化。基线来自共享契约 `halo-plugin-lightgallery`。 |
-| `ai-assistant` | 无主题依赖 | 无 | 2.2.3 disabled | isolated-disabled | 主题不加载此插件，站点插件的启停由管理员维护。 |
-| Halo Tracker（核心 API，不是插件） | 文章与瞬间点赞；`POST /apis/api.halo.run/v1alpha1/trackers/upvote`，主体分别为 `content.halo.run / posts / Post` 与 `moment.halo.run / moments / Moment` | `v1alpha1` | Halo 2.25.4 | isolated-write-confirmed | `src/js/upvote.js`、`src/post.html`、`src/moment.html`、`src/partials/moment-card.html`；按钮、计数同步、失败回滚和浏览器去重键通过契约，隔离瞬间与评论点赞均在刷新后确认计数增长。 |
+| `PluginMoments` | Finder、标签、详情、作者公开接口 | 1.19.0 | 1.19.0 | partial | 28 条公开瞬间。日常与影集切换、标签筛选、多图翻页、视频和音频、纯文及弹层返回。缺少 POST 附件和单作者超过 60 条的真站样本。 |
+| `PluginCommentWidget` | `halo:comment`、懒挂载、公开 CSS 变量 | 3.5.2 | 3.5.2 | read-only | 390 / 1440px 明暗模式下，文章、单页、瞬间和两类弹层各创建并挂载一个组件。手机展开后焦点进入正文，Tab 与 Shift+Tab 可往返。未提交表单。 |
+| `PluginSearchWidget` | `SearchWidget.open()`、开放 Shadow DOM | 1.8.0 | 1.8.0 | read-only | 桌面侧栏与手机顶栏打开后，search-modal 和 search-form 各有一份适配样式。输入框聚焦，Esc 返回入口，390px 两侧各留 8px。 |
+| `Shiki` | 服务端组件、局部导航 | 1.5.2 | 1.5.2 | read-only | 文章、单页、Swup 切页和文章弹层保留服务端 shiki-code，明暗模式下没有嵌套。瞬间脚本参数按下文核对，公开瞬间无代码样本。 |
+| `PluginLinks` | Halo 2.27 标准布局 | 2.5.0 | 2.5.0 | confirmed-layout | /links 在 320、390、1440px 四个导航项均可命中，可返回首页。未提交链接。 |
+| `plugin-ncm` | 小播放器默认位置 | 1.0.5 | 1.0.5 | confirmed-position | 320 / 390px 播放器距底栏 16px，1440px 右下角显示。使用 --ncm-player-bottom。部分歌词与歌曲搜索请求失败。未验证歌曲卡片和播放。 |
+| `PluginLightGallery` | 直达页注入与弹层隔离 | 1.2.1 | 1.2.1 | isolated | 直达瞬间加载插件 CSS、JS 和 zoom 脚本。从首页打开瞬间不复制灯箱脚本，主题图库独立翻页。未验证插件所有灯箱操作。 |
 
-## 续页与评论
+## 局部导航和配色
 
-- 作者影集初次由 `momentFinder.list` 渲染，续页从公开接口按作者、发布时间查询，核对公开状态和首个附件类型。影集计数只统计已加载的封面。
-- 在 3.3.2 的移动评论区，用户主动展开后最多等待 600ms 聚焦可写编辑框。挂载点持续为空 2.5 秒时提供原文入口。插件已显示内容时，加载及提交由插件处理。
-- 复核步骤见[隔离环境测试](runtime-e2e.md)。评论、回复及点赞写入仅可在专用测试内容上执行。
+- plugin-ncm 1.0.5 监听 Swup 4 在页面挂载后自动派发的 `swup:page:view`，主题不重复派发。目标含 `[data-music-card]` 或 `[data-ncm-card]` 且 `window.__haloMusicCard` 不是函数时，整页打开并保留锚点。文章阅读层隐藏未初始化卡片，提示打开原文。卡片分支由本地样本测试覆盖，未验证真实播放。
+- Shiki 1.5.2 的 `renderCodeBlock` 全页扫描 `pre > code`，监听 DOMContentLoaded 和 pjax:complete。局部导航只读目标页配置，跳过已有组件、卡片摘要和 excludedLanguages。映射 lightTheme、darkTheme、variant、fontSize。未发现 showLineNumbers、collapse、copy、defaultColor 或 theme 配置。插件自行观察根节点的 class 与 data-color-scheme。
+- 评论插件的 init 先注册可见性观察器。首屏交给原生模块，局部插入时才重放挂载脚本。手机主动展开后最多等待 600ms，沿 comment-widget → comment-form → base-form → comment-editor 查找可写框。挂载点持续为空 2.5 秒时提供原文入口。
+- 搜索和评论的暗色变量由主题根节点提供，避免后加载的插件 .dark 规则覆盖配色。搜索插件内部选择器变更时需复验安全区和键盘焦点。
+- 作者影集初次由 momentFinder.list 渲染，续页按作者和发布时间查询公开接口。已有封面和追加封面均按 pathname 去重。作者页实测 26 条中展示 23 个封面，按每页 10 条查询第 2 页返回 10 条，每页 60 条的第 2 页为空。60 条边界见 `scripts/profile-album.test.mjs`。
+
+## 补充样本
+
+仅在 Chrome 内修改一次瞬间弹层的响应，加入 JS 代码、排除语言和关联文章链接。实测仅包装一个代码块，保留全部四个属性，关联文章在 390px 可打开。Swup 测试在浏览器内把归档中的文章链接临时切换为 data-pjax，确认页面未刷新且切色同步。以上操作没有写入站点，不能证明服务端已渲染 POST 附件。
+
+## 验收边界
+
+本轮未执行评论、回复或 Tracker 点赞写入。主题不依赖 ai-assistant（disabled）。写入流程仅在[隔离环境](runtime-e2e.md)执行。

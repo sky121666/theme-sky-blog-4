@@ -70,7 +70,9 @@ test('运行态门禁实际请求资源并拒绝同名错误内容', async (t) =
     if (url.pathname === '/') {
       const jsUrl = mode === 'foreign' ? 'http://example.invalid/themes/theme-sky-blog-4/assets/main-fixture.js' : '/themes/theme-sky-blog-4/assets/main-fixture.js?v=0.1.1&amp;test=1'
       const cssTag = mode === 'missing-css' ? '' : '<link href="/themes/theme-sky-blog-4/assets/main-fixture.css?v=0.1.1">'
-      response.end(`<main id="page-root">${cssTag}<script src="${jsUrl}"></script><article data-moment-card data-moment-url="/moments/sample" data-comment-count="2"><a data-open-moment href="/moments/sample${url.search}">瞬间</a></article><a href="/moments?tag=sample">标签</a><a href="/moments/page/2">下一页</a></main>`)
+      const sidebar = mode === 'layout-map' ? '{&quot;sidebar_density&quot;:&quot;compact&quot;}' : 'compact'
+      const feed = mode === 'invalid-feed-density' ? 'balanced-extra' : 'balanced'
+      response.end(`<html data-sidebar-density="${sidebar}" data-feed-density="${feed}"><main id="page-root">${cssTag}<script src="${jsUrl}"></script><article data-moment-card data-moment-url="/moments/sample" data-comment-count="2"><a data-open-moment href="/moments/sample${url.search}">瞬间</a></article><a href="/moments?tag=sample">标签</a><a href="/moments/page/2">下一页</a></main></html>`)
     } else if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
       const isJs = url.pathname.endsWith('.js')
       response.setHeader('Content-Type', isJs ? 'text/javascript' : 'text/css')
@@ -134,6 +136,8 @@ test('运行态门禁实际请求资源并拒绝同名错误内容', async (t) =
     assert.ok(!requests.some(url => /^\/(?:apis|themes)\/|\.xml/.test(url) && url.includes(preview)))
   })
   for (const [scenario, expected] of [
+    ['layout-map', /FAIL 首页 data-sidebar-density/],
+    ['invalid-feed-density', /FAIL 首页 data-feed-density/],
     ['old-feed', /FAIL 真页资源内容与本地 SHA-256 一致：feed-fixture\.js/],
     ['old-feed-css', /FAIL 真页资源内容与本地 SHA-256 一致：feed-fixture\.css/],
     ['old-regions', /FAIL 真页资源内容与本地 SHA-256 一致：regions-fixture\.js/],

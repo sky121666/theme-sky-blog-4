@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginMoments surface=route,template contract=1.16.1 */
+/* @halo-contract plugin=PluginMoments surface=route,template contract=1.19.0 */
 const tagPattern = /(^|[\s，。！？、；：,.!?;:])#([\p{L}\p{N}_-]{1,48})/gu
 
 function createTagLink(tag) {

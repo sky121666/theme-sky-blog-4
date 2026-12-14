@@ -94,7 +94,15 @@ for (const file of readdirSync(join(root, 'templates')).filter(name => name.ends
   const html = read('templates/' + file)
   requireIncludes(file + ' 关闭明暗切换时跳过历史偏好', html, 'if (!canToggle) return null')
   requireIncludes(file + ' 安全回退标题', html, "#strings.isEmpty(siteTitle) ? 'S'")
-  requireIncludes(file + ' 未迁移布局保留旧设置', html, 'theme.config.layout == null')
+  requireIncludes(file + ' 使用外观布局', html, 'density=${theme.config.appearance?.layout}')
+  requireIncludes(file + ' 读取侧栏密度', html, 'data-sidebar-density=${density?.sidebar_density')
+  requireIncludes(file + ' 读取信息流密度', html, 'data-feed-density=${density?.feed_density')
+  for (const attribute of ['data-sidebar-density', 'data-feed-density']) {
+    requireExcludes(file + ' 禁止将布局对象写入 ' + attribute, html, attribute + '=${theme.config.appearance?.layout}')
+  }
+  for (const token of ['theme.config.layout', 'theme.config.brand', 'legacyBrand', '?.edited', "'combined'", "'mark'"]) {
+    requireExcludes(file + ' 禁止旧标识或布局分支', html, token)
+  }
   checks.push({ label: file + ' 桌面端和移动端保留备案图标', passed: html.match(/class="legal-icon"/g)?.length === 4 })
 }
 requireIncludes('备案信息可配置', settingsYaml, 'name: record_number')
@@ -118,8 +126,8 @@ requireIncludes('搜索弹层适配保持幂等', mainJs, 'data-skyblog4-search-
 requireIncludes('文章评论使用 Halo 原生组件', postDetail, '<halo:comment group="content.halo.run" kind="Post"')
 requireIncludes('瞬间评论使用正确主体', momentDetail, '<halo:comment group="moment.halo.run" kind="Moment"')
 requireIncludes('评论脚本支持动态内容初始化', pluginWidgetsJs, 'script[type="module"][data-pjax]')
-requireIncludes('统一内容运行时初始化评论组件', contentRuntimeJs, 'initialiseCommentWidgets(scope)')
-requireIncludes('评论组件初始化避免重复挂载', pluginWidgetsJs, 'target?.childElementCount > 0')
+requireIncludes('统一内容运行时初始化评论组件', contentRuntimeJs, 'initialiseCommentWidgets(scope, source)')
+requireIncludes('评论组件初始化避免重复挂载', pluginWidgetsJs, 'target.childElementCount > 0')
 requireIncludes('Shiki 仅处理局部导航新增代码块', shikiJs, "!code.closest('shiki-code')")
 requireIncludes('Shiki 运行时限制为同源', shikiJs, 'runtimeUrl.origin !== window.location.origin')
 requireIncludes('PJAX 通过统一内容运行时恢复插件', mainJs, 'initialiseContentRuntime(scope, source)')

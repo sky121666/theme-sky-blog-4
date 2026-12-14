@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { albumItems, albumUrl } from '../src/js/profile-album.js'
+import { albumItems, albumUrl, initialiseAlbum } from '../src/js/profile-album.js'
 
 const origin = 'https://example.org'
 const media = (type, url) => ({ type, url })
@@ -46,4 +46,49 @@ test('错页和异常响应不能当作影集末页，纯文字批次仍可继�
     assert.throws(() => albumItems(response, 'a', 2, new Set(), origin))
   }
   assert.deepEqual(albumItems({ page: 2, hasNext: true, items: [moment('text', [])] }, 'a', 2, new Set(), origin), [])
+})
+
+test('预览影集跨页重复项按路径去重，追加链接保留主题参数', async t => {
+  const { JSDOM } = await import('jsdom')
+  const { window } = new JSDOM(`
+    <div data-profile-grid></div>
+    <template data-album-tile><a aria-label="@index"><img alt="@index"><video></video>
+      <span class="profile-tile-badge--video"></span></a></template>
+    <button data-album-more data-owner="a" data-size="60" data-page="2"></button>
+    <span data-album-empty></span><span class="profile-media-ring"></span>
+    <input id="profile-tab-album" type="radio" checked>
+  `, { url: origin + '/authors/a?preview-theme=theme-sky-blog-4' })
+  const { document, location, history } = window
+  const originalSignal = globalThis.AbortSignal
+  globalThis.AbortSignal = window.AbortSignal
+  t.after(() => { globalThis.AbortSignal = originalSignal })
+  Object.assign(globalThis, { window, document, location, history })
+  t.after(() => {
+    window.close()
+    for (const key of ['window', 'document', 'location', 'history']) delete globalThis[key]
+  })
+  const grid = document.querySelector('[data-profile-grid]')
+  for (let i = 0; i < 60; i++) {
+    const tile = document.createElement('a')
+    tile.href = '/moments/m' + i + location.search
+    tile.dataset.mediaType = 'PHOTO'
+    grid.append(tile)
+  }
+  const button = document.querySelector('button')
+  Object.defineProperty(button, 'offsetHeight', { get: () => button.hidden ? 0 : 44 })
+  const pages = []
+  t.mock.method(globalThis, 'fetch', async url => {
+    const page = Number(new URL(url, origin).searchParams.get('page'))
+    pages.push(page)
+    return Response.json({ page, hasNext: page === 2, items: [moment('m60'), moment('m' + (58 + page))] })
+  })
+  initialiseAlbum(document.body, new window.AbortController().signal, {
+    announce() {}, translate: key => key, formatMessage: key => key,
+  })
+  button.click()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(pages, [2, 3])
+  assert.equal(grid.children.length, 62)
+  assert.equal(grid.lastElementChild.href, origin + '/moments/m61' + location.search)
+  assert.ok(button.hidden)
 })

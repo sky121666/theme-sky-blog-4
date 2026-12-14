@@ -180,7 +180,7 @@ spec:
           name: highlight_color
           label: 高光色
           value: "#FF6878"
-        # 旧站的标识和密度在独立分组。只给子控件默认值，避免重载时覆盖旧配置。
+        # 分区按需挂载，默认值由子控件提供，切换时保留整组输入。
         - $formkit: group
           name: brand
           id: sky4_brand
@@ -189,13 +189,6 @@ spec:
           preserve: true
           __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
           children:
-            # 仅浏览页签也会挂载子控件。实际改动后才取代旧分组。
-            - $formkit: hidden
-              name: edited
-              key: brand-edited
-              if: $get(sky4_brand).state.dirty
-              preserve: true
-              value: true
             - $formkit: radio
               id: brand_display
               key: brand-display
@@ -307,12 +300,6 @@ spec:
           preserve: true
           __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
           children:
-            - $formkit: hidden
-              name: edited
-              key: layout-edited
-              if: $get(sky4_layout).state.dirty
-              preserve: true
-              value: true
             - $formkit: radio
               name: sidebar_density
               key: layout-sidebar

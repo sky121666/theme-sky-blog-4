@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.16.1 */
+/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.19.0 */
 import { momentHref } from './moment-tags.js'
 
 // 公开接口默认按创建时间排序，普通 owner 参数不筛选。沿用作者页的发布时间顺序。
@@ -77,7 +77,7 @@ export function initialiseAlbum(body, signal, { initialiseMomentVideos, announce
     const top = body.hasAttribute('data-single-medium') && grid.getBoundingClientRect().top
     grid.append(...cards)
     for (const card of cards) {
-      known.add(card.getAttribute('href'))
+      known.add(card.pathname)
       if (card.dataset.mediaType === 'PHOTO') photos++
       else initialiseMomentVideos(card)
     }

@@ -23,7 +23,6 @@ import {
   prepareImages,
   restoreMasonry,
 } from './masonry.js'
-import { initialiseArchiveChart } from './archive-chart.js'
 import { initialiseMobileDock, syncMobileDock } from './mobile-dock.js'
 import { initialiseLifeView } from './life-view.js'
 import { activeNav } from './active-nav.js'
@@ -56,7 +55,7 @@ const pjaxHeadSelectors = [
   'meta[name^="twitter:"]',
   'link[rel="canonical"]',
   'link[rel="alternate"][hreflang]',
-]
+].join(',')
 
 function announceAppStatus(message, { visible = false, clearAfter = visible ? 4200 : 1200 } = {}) {
   const status = document.getElementById('app-status')
@@ -107,18 +106,24 @@ async function startProfile(root) {
 
 async function startFeed(root, saved) {
   const next = root.querySelector('[data-feed-pagination] > a[data-feed-next]')
-  if (!next) return
+  const chart = root.querySelector('[data-archive-chart]')
+  if (!next && !chart) return
   const generation = feedGeneration
   const module = await import('./feed.js').catch(() => null)
   // 下载失败时，保留服务端的普通分页链接。慢分包到达时页面也可能已经切换。
-  if (!module || generation !== feedGeneration || !next.isConnected) return
+  if (!module || generation !== feedGeneration || !root.isConnected) return
+  if (chart) {
+    const track = module.initialiseArchiveChart(root)
+    if (track) syncTrack(track, track.querySelector('[aria-current]'))
+  }
+  if (!next?.isConnected) return
   feed = module.createFeed(next, currentPageUrl, {
     translate, formatMessage,
     persist: saveCurrentPageState,
     announce: announceAppStatus,
     mount(grid, cards, source, restoring) {
       if (grid.classList.contains('archive-years')) {
-        const track = initialiseArchiveChart(grid.parentElement)
+        const track = module.initialiseArchiveChart(grid.parentElement)
         if (track) syncTrack(track, restoring && track.querySelector('[aria-current]'))
         return
       }
@@ -137,7 +142,6 @@ function preparePjaxContent(scope, source = document) {
   // 页面切换已有整体落位动效，避免数十张卡片同时重播入场动画造成掉帧。
   if (source !== document) scope.querySelectorAll('.animate-card-in').forEach((card) => card.classList.remove('animate-card-in'))
   prepareImages(scope)
-  initialiseArchiveChart(scope)
   initialiseMomentGalleries(scope)
   initialiseMomentContent(scope)
   initialiseMomentTags(scope)
@@ -157,7 +161,7 @@ function syncTrack(track, current) {
   track.classList.toggle('has-more', track.scrollWidth - track.clientWidth - track.scrollLeft > 1)
 }
 
-/* @halo-contract plugin=PluginMoments surface=route contract=1.16.1 */
+/* @halo-contract plugin=PluginMoments surface=route contract=1.19.0 */
 function syncChannelCurrent(track) {
   const current = new URL(currentPageUrl)
   // 翻页只改变列表页码。详情路径、其他栏目及带标签的筛选仍各自独立。
@@ -228,9 +232,7 @@ function syncHeaderElevation() {
 function captureDocumentHead(documentFragment = document) {
   return {
     lang: documentFragment.documentElement.lang,
-    nodes: pjaxHeadSelectors.flatMap((selector) => [
-      ...documentFragment.head.querySelectorAll(selector),
-    ].map((node) => node.outerHTML)),
+    nodes: Array.from(documentFragment.head.querySelectorAll(pjaxHeadSelectors), node => document.importNode(node, true)),
     title: documentFragment.querySelector('title')?.textContent?.trim() || document.title,
   }
 }
@@ -238,14 +240,9 @@ function captureDocumentHead(documentFragment = document) {
 function applyHeadSnapshot(snapshot) {
   if (!snapshot) return
   if (snapshot.title) document.title = snapshot.title
-  pjaxHeadSelectors.forEach((selector) => {
-    document.head.querySelectorAll(selector).forEach((node) => node.remove())
-  })
-  snapshot.nodes.forEach((markup) => {
-    const template = document.createElement('template')
-    template.innerHTML = markup
-    const node = template.content.firstElementChild
-    if (!node) return
+  document.head.querySelectorAll(pjaxHeadSelectors).forEach(node => node.remove())
+  snapshot.nodes.forEach((source) => {
+    const node = source.cloneNode(true)
     node.dataset.pjaxHead = 'true'
     document.head.append(node)
   })
@@ -291,7 +288,7 @@ async function mountPage(source, restoring, root) {
   // 普通切页不等续页分包。仅在需要恢复后续批次时等到内容足够高再定位。
   const ready = startFeed(root, restoring ? state : null)
   await startProfile(root)
-  if (restoring && state.feedPages?.length) return ready
+  if (restoring && (state.feedPages?.length || root.querySelector('[data-archive-chart]'))) return ready
 }
 
 let stopWarmup
@@ -389,6 +386,7 @@ function installShadowStyle(root, marker, css) {
   root.append(style)
 }
 
+/* @halo-contract plugin=PluginSearchWidget surface=shadow-dom contract=1.8.0 */
 function adaptSearchWidget(modal) {
   const modalRoot = modal?.shadowRoot
   if (!modalRoot) return
@@ -639,12 +637,15 @@ function installInteractions() {
     if (event.target.matches?.(tracks)) syncTrack(event.target)
   }, { capture: true, passive: true })
 
-  for (const label of document.querySelectorAll('.side-legal-records .legal-record-label')) {
-    const link = label.parentElement
-    new ResizeObserver(() => {
-      if (label.scrollWidth > label.clientWidth + 1) link.title = label.textContent.trim()
-      else link.removeAttribute('title')
-    }).observe(label)
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(entries => {
+      for (const { target: label } of entries) {
+        const link = label.parentElement
+        if (label.scrollWidth > label.clientWidth + 1) link.title = label.textContent.trim()
+        else link.removeAttribute('title')
+      }
+    })
+    document.querySelectorAll('.side-legal-records .legal-record-label').forEach(label => observer.observe(label))
   }
 
   window.addEventListener('resize', () => initialiseChannelScrolls())

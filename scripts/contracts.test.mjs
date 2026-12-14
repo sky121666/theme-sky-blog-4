@@ -34,7 +34,9 @@ test('主题元数据、依赖和版本一致', () => {
   assert.deepEqual(packageJson.dependencies, { swup: '4.10.0' })
   assert.match(read('THIRD_PARTY_NOTICES.md'), /Swup 4\.10\.0/)
   assert.equal(packageJson.license, 'GPL-3.0-only')
-  assert.ok(theme.spec.requires)
+  assert.equal(theme.spec.requires, '>=2.27.0')
+  assert.match(theme.spec.version, /^\d+\.\d+\.\d+(?:-cs[1-9]\d*)?$/)
+  assert.ok(read('CHANGELOG.md').includes('## ' + theme.spec.version + ' '))
   assert.match(packageJson.scripts['verify:release'], /verify:runtime/)
   assert.match(read('scripts/finalize-package.mjs'), /fixedTimestamp/)
   assert.match(read('scripts/verify-package.mjs'), /ZIP 条目时间戳未固定/)
@@ -95,28 +97,32 @@ test('后台保留五个短分组，外观分区只切换视图', () => {
   assert.match(read('src/partials/theme-mode.html'), /--brand-interactive-light/)
 })
 
-test('重载时不注入标识和布局默认值，未保存新分区的站点读取原分组', () => {
+test('标识和布局仅使用外观子组，默认值由子控件提供', () => {
   const appearance = parse(read('settings.yaml')).spec.forms.find(form => form.group === 'appearance')
   // Halo 只提取表单第一层同时带 name 和 value 的默认项。
   const keys = appearance.formSchema.filter(field => field.name && 'value' in field).map(field => field.name)
   assert.deepEqual(keys, ['color_scheme', 'palette', 'primary_color', 'secondary_color', 'highlight_color'])
   for (const name of ['brand', 'layout']) {
     const panel = appearance.formSchema.find(field => field.name === name)
-    const edited = panel.children.find(field => field.name === 'edited')
-    assert.equal(edited.$formkit, 'hidden')
-    assert.equal(edited.if, `$get(${panel.id}).state.dirty`)
-    assert.equal(edited.value, true)
+    assert.equal(panel.key, `sky4-${name}`)
+    assert.equal(panel.preserve, true)
+    assert.doesNotMatch(JSON.stringify(panel), /edited|state\.dirty/)
     const template = read(`src/partials/${name}.html`)
-    assert.ok(template.includes(`theme.config.appearance?.${name}?.edited == true`))
-    assert.ok(template.includes(`? theme.config.appearance?.${name} : theme.config.${name}`))
+    assert.ok(template.includes(`theme.config.appearance?.${name}`))
+    assert.doesNotMatch(template, /legacyBrand|edited|theme\.config\.(brand|layout)|'mark'|'combined'|brand_(display|name|subtitle|logo)|logo_url/)
   }
+  const layout = read('src/partials/layout.html')
+  assert.ok(layout.includes("data-sidebar-density=${density?.sidebar_density == 'compact' ? 'compact' : 'balanced'}"))
+  assert.ok(layout.includes("data-feed-density=${density?.feed_density == 'compact' ? 'compact' : 'balanced'}"))
+  assert.doesNotMatch(layout, /data-(sidebar|feed)-density=\${theme\.config\.appearance\?\.layout}/)
+  assert.ok(read('src/partials/brand.html').includes("brandDisplay=${brand?.display == 'logo' or brand?.display == 'image' ? brand.display : 'text'}"))
   const density = appearance.formSchema.find(field => field.name === 'layout')
   assert.deepEqual(density.children.filter(field => field.$formkit === 'radio').map(field => [field.name, field.value]), [
     ['sidebar_density', 'balanced'], ['feed_density', 'balanced'],
   ])
 })
 
-test('首次编辑标识或布局时，新增隐藏字段不会复用已有的预览控件', () => {
+test('标识和布局子控件的键稳定且唯一', () => {
   const appearance = parse(read('settings.yaml')).spec.forms.find(form => form.group === 'appearance')
   for (const name of ['brand', 'layout']) {
     const fields = appearance.formSchema.find(field => field.name === name).children
@@ -355,14 +361,17 @@ test('PluginMoments 媒体与缺失作者分支具有安全降级', () => {
 
 test('插件契约版本与依赖基线明确记录', () => {
   const contract = read('docs/plugin-adaptation.md')
-  assert.match(contract, /PluginSearchWidget[\s\S]*1\.7\.1/)
-  assert.match(contract, /PluginCommentWidget[\s\S]*3\.1\.2/)
-  assert.match(contract, /PluginMoments[\s\S]*1\.16\.1/)
-  assert.match(contract, /Shiki[\s\S]*1\.4\.1/)
-  assert.match(contract, /PluginLightGallery[\s\S]*1\.2\.1/)
-  assert.match(contract, /ai-assistant[\s\S]*disabled/)
-  assert.match(contract, /isolated-write-confirmed/)
-  assert.match(contract, /confirmed-all-media-boundaries/)
+  const versions = {
+    PluginMoments: '1.19.0', PluginCommentWidget: '3.5.2', PluginSearchWidget: '1.8.0',
+    Shiki: '1.5.2', PluginLinks: '2.5.0', 'plugin-ncm': '1.0.5', PluginLightGallery: '1.2.1',
+  }
+  for (const [name, version] of Object.entries(versions)) {
+    const row = contract.split('\n').find(line => line.startsWith('| `' + name + '` |'))
+    assert.deepEqual(row?.split('|').slice(3, 5).map(cell => cell.trim()), [version, version], name)
+  }
+  assert.match(contract, /ai-assistant.*disabled/)
+  assert.match(contract, /swup:page:view/)
+  assert.match(contract, /Halo Pro 2\.27\.4/)
   assert.doesNotThrow(() => read('scripts/verify-runtime.mjs'))
   assert.match(read('src/js/main.js'), /function adaptSearchWidget/)
   assert.match(read('src/js/main.js'), /data-skyblog4-search-modal/)
@@ -452,11 +461,63 @@ test('备案只接受 HTTP(S)，默认查询链接及图标在无脚本时也保
 test('标识、导航图标兼容对象，空白标题与图片有非空回退', () => {
   const brand = read('src/partials/brand.html')
   assert.match(brand, /#strings.isEmpty\(siteTitle\) \? 'S' : siteTitle/)
-  assert.match(brand, /#strings.isEmpty\(customImage\) \? #strings.trim\(site.logo/)
+  assert.match(brand, /#strings.isEmpty\(imageUrl\) \? #strings.trim\(site.logo/)
   assert.match(brand, /#strings.isEmpty\(subtitle\)/)
   for (const html of [brand, read('src/partials/navigation-items.html')]) {
     assert.match(html, /instanceof T\(java.util.Map\).+\['value'\]/)
   }
   assert.doesNotMatch(read('src/partials/layout.html'), /theme\.config\.appearance\./)
   assert.match(read('src/css/layout/feed.css'), /@media \(min-width: 640px\) \{\s*:root\[data-feed-density='compact'\] .masonry/)
+})
+
+test('预览参数不改变手机评论邀请，其他查询仍直达讨论区', async t => {
+  const { JSDOM } = await import('jsdom')
+  const { prepareCommentInvite } = await import('../src/js/comment-invite.js')
+  const { initialiseCommentWidgets } = await import('../src/js/plugin-widgets.js')
+  const { window } = new JSDOM(`<main>
+    <div class="moment-detail-layout"><div data-moment-gallery></div><div class="moment-detail-actions"></div>
+      <section class="moment-comments" data-comment-invite-eligible="true">
+        <button hidden data-comment-invite></button>
+        <div data-comment-invite-body><div id="comment-target"></div>
+          <script type="module" data-pjax>import { init } from "/plugins/PluginCommentWidget/assets/static/comment-widget.js?version=3.5.2"; init("#comment-target", {})</script>
+        </div>
+      </section>
+    </div>
+  </main>`, { url: 'https://example.org/' })
+  window.matchMedia = () => ({ matches: true })
+  const { document, location } = window
+  Object.assign(globalThis, { window, document, location })
+  t.after(() => {
+    window.close()
+    delete globalThis.window
+    delete globalThis.document
+    delete globalThis.location
+  })
+  const panel = document.querySelector('main')
+  const section = panel.querySelector('section')
+  const url = '/moments/test?preview-theme=theme-sky-blog-4'
+  for (const suffix of ['#halo-comment', '&page=2']) {
+    prepareCommentInvite(panel, url + suffix)
+    assert.equal(section.hidden, false)
+  }
+  prepareCommentInvite(panel, url)
+  assert.equal(section.hidden, true)
+  assert.equal(panel.querySelector('button').hidden, false)
+  initialiseCommentWidgets(panel, document)
+  assert.equal(document.head.childElementCount, 0)
+  const incoming = document.implementation.createHTMLDocument()
+  initialiseCommentWidgets(panel, incoming)
+  initialiseCommentWidgets(panel, incoming)
+  assert.equal(document.head.querySelectorAll('script').length, 1)
+})
+
+test('Shiki 1.5.2 只增量包装目标页裸代码，保留其显示属性与排除语言', () => {
+  const adapter = read('src/js/shiki.js')
+  assert.match(adapter, /runtimeUrl\.pathname !== shikiRuntime/)
+  assert.match(adapter, /const activeDescriptor = readDescriptor\(source\)\n/)
+  assert.match(adapter, /config\.excludedLanguages/)
+  for (const attribute of ['light-theme', 'dark-theme', 'variant', 'font-size']) {
+    assert.ok(adapter.includes("wrapper.setAttribute('" + attribute + "'"))
+  }
+  assert.match(read('src/css/foundation/base.css'), /html:root\s*\{[^}]*--halo-search-widget-modal-bg-color: var\(--color-surface\)/)
 })

@@ -73,7 +73,7 @@ test('白名单解析无命名空间的 SVG，移除事件和外链，切页后�
   window.close()
 })
 
-test('真实文章和瞬间弹窗逐项保留服务端的八种互动开关组合', async t => {
+test('文章和瞬间弹窗保留八种互动开关组合，音乐卡片引导打开原文', async t => {
   const { openSheet, openMomentSheet, closeSheet } = await import('../src/js/sheet.js')
   const { window } = new JSDOM('<main id="page-root"></main><div id="sheet-root"></div>', { url: 'https://example.org' })
   for (const key of ['window', 'document', 'DOMParser', 'HTMLElement', 'CustomEvent', 'Element', 'location']) globalThis[key] = window[key]
@@ -95,6 +95,16 @@ test('真实文章和瞬间弹窗逐项保留服务端的八种互动开关组�
       }
       closeSheet({ immediate: true })
     }
+  }
+  for (const marker of ['data-music-card', 'data-ncm-card']) {
+    html = `<article data-post-detail><div data-sheet-body><p>正文</p><div ${marker}>未初始化</div></div></article>`
+    await openSheet('/post/' + marker)
+    const dialog = document.querySelector('[role="dialog"]')
+    assert.match(dialog.textContent, /正文/)
+    assert.doesNotMatch(dialog.textContent, /未初始化/)
+    assert.match(dialog.querySelector('.sheet-plugin-note').textContent, /打开原文/)
+    assert.equal(dialog.querySelector('.sheet-toolbar a').href, 'https://example.org/post/' + marker)
+    closeSheet({ immediate: true })
   }
   window.close()
 })

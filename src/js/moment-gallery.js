@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginMoments surface=template contract=1.16.1 */
+/* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */
 import { translate, formatMessage } from './messages.js'
 import { bindGalleryImages } from './gallery-image.js'
 import { visibleGalleryIndexes } from './gallery-pagination.js'

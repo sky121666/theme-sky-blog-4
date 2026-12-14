@@ -116,7 +116,7 @@ span[data-upvote-count] { min-width: 2ch; font-variant-numeric: tabular-nums; te
 .moment-detail-stats .upvote-button { padding-inline: 6px; }
 .moment-detail-stats [data-upvote-count] > span { min-width: 1ch; }
 .moment-detail-stats .moment-comment-count { height: auto; }
-/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.1.2 */
+/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.5.2 */
 .moment-detail-stats .moment-comment-count:disabled {
   border-color: transparent;
   pointer-events: none;
