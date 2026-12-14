@@ -1,11 +1,11 @@
-<p align="center"><img src="public/assets/images/theme-icon.svg" width="64" height="64" alt=""></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/public/assets/images/theme-icon.svg" width="64" height="64" alt=""></p>
 <h1 align="center">sky-blog-3(ins风)</h1>
 <p align="center">集日常图文、照片影集与长文归档于一体的 Halo 主题。</p>
 <p align="center">
   <a href="https://www.5ee.net/?preview-theme=theme-sky-blog-4">在线预览</a> · <a href="https://github.com/sky121666/theme-sky-blog-4/releases/tag/v1.0.1">v1.0.1</a> · Halo ≥ 2.27.0 · Swup 4 · Tailwind CSS 4 · 简体中文 / English · <a href="LICENSE">GPL-3.0-only</a>
 </p>
 
-![浅色首页，左侧为站点导航，右侧以四栏瀑布流展示日常图文](docs/screenshots/desktop-daily.jpg)
+![浅色首页，左侧为站点导航，右侧以四栏瀑布流展示日常图文](https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/docs/screenshots/desktop-daily.jpg)
 
 ## 基本参数
 
@@ -24,15 +24,15 @@
 
 | 日常瀑布流 | 方格影集 |
 | :---: | :---: |
-| ![图文卡片与标签](docs/screenshots/desktop-daily.jpg) | ![按方形封面浏览影集](docs/screenshots/desktop-album.jpg) |
+| ![图文卡片与标签](https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/docs/screenshots/desktop-daily.jpg) | ![按方形封面浏览影集](https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/docs/screenshots/desktop-album.jpg) |
 | **图文阅读层** | **深色作者页** |
-| ![左侧看大图，右侧读正文与标签](docs/screenshots/desktop-photo.jpg) | ![深色模式下的作者简介与影集](docs/screenshots/desktop-author.jpg) |
+| ![左侧看大图，右侧读正文与标签](https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/docs/screenshots/desktop-photo.jpg) | ![深色模式下的作者简介与影集](https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/docs/screenshots/desktop-author.jpg) |
 
 <table align="center">
   <tr><th>手机日常与收展底栏</th><th>手机方格影集</th></tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/mobile-daily.jpg" width="230" alt="双栏图文与悬浮底栏"></td>
-    <td align="center"><img src="docs/screenshots/mobile-album.jpg" width="230" alt="三列方格影集"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/docs/screenshots/mobile-daily.jpg" width="230" alt="双栏图文与悬浮底栏"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/docs/screenshots/mobile-album.jpg" width="230" alt="三列方格影集"></td>
   </tr>
 </table>
 
