@@ -1,0 +1,132 @@
+/* 内容互动：点赞走 Halo Tracker，分享走浏览器能力。 */
+.upvote-button,
+.content-action-button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.upvote-button svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: transparent;
+  transition: fill var(--duration-fast) ease;
+}
+/* 仅在点赞成功后、被点击的那枚心上播放一次细微收放；恢复/首屏/失败不触发 */
+@keyframes upvote-heart-burst {
+  from { transform: scale(0.84); }
+  50% { transform: scale(1.16); }
+  to { transform: scale(1); }
+}
+.upvote-button svg.is-bursting { animation: upvote-heart-burst var(--duration-state) var(--ease-out); }
+
+.upvote-button.is-upvoted { color: var(--brand-interactive); }
+.upvote-button.is-upvoted svg { fill: currentColor; }
+.upvote-button.is-pending { cursor: wait; opacity: 0.58; }
+span[data-upvote-count] { min-width: 2ch; font-variant-numeric: tabular-nums; text-align: center; }
+[data-share] .share-icon { width: 19px; height: 19px; flex: none; }
+.share-done { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
+[data-share].is-copied .share-icon { color: var(--brand-interactive); }
+[data-share].is-copied .share-icon path:not(.share-done) { opacity: 0; }
+[data-share].is-copied .share-done {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--duration-state) var(--ease-out);
+}
+.upvote-button:focus-visible,
+.content-action-button:focus-visible {
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: 2px;
+}
+
+.moment-upvote-button {
+  display: inline-flex;
+  min-width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+}
+[data-upvote-plural="moments"][data-upvote-count="0"] > [data-upvote-count] { display: none; }
+@media (hover: hover) {
+  .moment-upvote-button:hover { background: var(--color-blush); color: var(--brand-interactive); }
+}
+.moment-upvote-button:active { transform: scale(0.9); }
+
+.moment-comment-count {
+  display: inline-flex;
+  min-width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1;
+}
+.moment-comment-count svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.content-action-button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-sub);
+  font-size: 13px;
+  line-height: 1;
+  transition: color var(--duration-fast) ease, border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .content-action-button:hover {
+    border-color: color-mix(in srgb, var(--brand-interactive) 52%, var(--color-line));
+    background: var(--color-blush);
+    color: var(--brand-interactive);
+  }
+}
+.content-action-button:active { transform: scale(0.94); }
+
+.post-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-line);
+}
+
+.moment-detail-stats .content-action-button { padding: 8px 12px; }
+.moment-detail-stats .upvote-button { padding-inline: 6px; }
+.moment-detail-stats [data-upvote-count] > span { min-width: 1ch; }
+.moment-detail-stats .moment-comment-count { height: auto; }
+/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.1.2 */
+.moment-detail-stats .moment-comment-count:disabled {
+  border-color: transparent;
+  pointer-events: none;
+}
+.moment-comments-body { scroll-margin-top: 12px; }
+@media (width < 1024px) {
+  #page-root .moment-comments-body { scroll-margin-top: calc(var(--app-bar-height) + 16px); }
+}
+
+@media (max-width: 359px) {
+  .post-detail-actions { gap: 6px; }
+  .content-action-button { padding-inline: 10px; }
+}

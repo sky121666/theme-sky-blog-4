@@ -1,0 +1,20 @@
+/* 直达文章和阅读层共用的头像与作者信息。 */
+.sheet-author-info {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0;
+}
+.sheet-avatar {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 40px; height: 40px;
+  border-radius: 999px; overflow: hidden;
+  background: var(--brand-gradient); color: #fff;
+  font-size: 16px; font-weight: 600;
+}
+.sheet-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sheet-avatar em { font-style: normal; line-height: 1; }
+.sheet-author-info p { margin: 0; }
+
+.moment-detail-side :is(.moment-comments, halo-comment, comment-widget) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}

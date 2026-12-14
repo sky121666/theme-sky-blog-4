@@ -1,0 +1,135 @@
+/* ── 品牌默认值与可配置色板 ─────────────────── */
+:root {
+  --brand-primary: #FF2442;
+  --brand-secondary: #E91536;
+  --brand-highlight: #FF6878;
+  --brand-action: #D90E32;
+  --brand-interactive-light: #D90E32;
+  --brand-interactive-dark: #FF2442;
+  --brand-interactive: var(--brand-interactive-light);
+  --brand-on-action: #FFFFFF;
+  --brand-gradient: linear-gradient(135deg, var(--brand-secondary), var(--brand-primary) 56%, var(--brand-highlight));
+
+  /* Halo CommentWidget：使用官方变量，组件的 Shadow DOM 也能继承当前主题。 */
+  --halo-cw-primary-1-color: var(--brand-action);
+  --halo-cw-primary-2-color: color-mix(in srgb, var(--brand-action) 82%, #000);
+  --halo-cw-primary-3-color: color-mix(in srgb, var(--brand-action) 12%, #fff);
+  --halo-cw-text-1-color: var(--color-ink);
+  --halo-cw-text-2-color: var(--color-sub);
+  --halo-cw-text-3-color: var(--color-faint);
+  --halo-cw-muted-1-color: color-mix(in srgb, var(--color-line) 64%, transparent);
+  --halo-cw-muted-2-color: var(--color-blush);
+  --halo-cw-muted-3-color: var(--color-peach);
+  --halo-cw-base-rounded: 10px;
+  --halo-cw-avatar-rounded: 999px;
+  --halo-cw-avatar-size: 36px;
+  --halo-cw-base-font-size: 14px;
+  --halo-cw-base-font-family: var(--font-sans);
+
+  /* PluginSearchWidget 1.7.1：全部引用主题 token，暗亮色会自动同步。 */
+  --halo-search-widget-base-font-size: 14px;
+  --halo-search-widget-base-font-family: var(--font-sans);
+  --halo-search-widget-base-rounded: 16px;
+  --halo-search-widget-base-bg-color: var(--color-page);
+  --halo-search-widget-primary-color: var(--color-ink);
+  --halo-search-widget-muted-color: var(--color-sub);
+  --halo-search-widget-content-color: var(--color-ink);
+  --halo-search-widget-modal-bg-color: var(--color-surface);
+  --halo-search-widget-modal-layer-color: rgb(0 0 0 / 0.58);
+  --halo-search-widget-hit-bg-color: var(--color-blush);
+  --halo-search-widget-divider-color: var(--color-line);
+  --halo-search-widget-kbd-border-color: var(--color-line);
+  --halo-search-widget-kbd-shadow: 0 2px 0 color-mix(in srgb, var(--color-ink) 10%, transparent);
+
+  /* 兼容现有 Tailwind red-* 工具类，同时让它们跟随主题主色。 */
+  --color-red-50: color-mix(in srgb, var(--brand-primary) 6%, #fff);
+  --color-red-100: color-mix(in srgb, var(--brand-primary) 14%, #fff);
+  --color-red-200: color-mix(in srgb, var(--brand-primary) 26%, #fff);
+  --color-red-300: color-mix(in srgb, var(--brand-primary) 42%, #fff);
+  --color-red-400: color-mix(in srgb, var(--brand-primary) 68%, #fff);
+  --color-red-500: var(--brand-primary);
+  --color-red-600: var(--brand-action);
+  --color-red-700: color-mix(in srgb, var(--brand-action) 82%, #000);
+}
+
+/* ── 深色模式：石墨底色和抬起的阅读表面 ── */
+.dark {
+  --brand-interactive: var(--brand-interactive-dark);
+  --color-page:    #101114;
+  --color-cream:   #000000;
+  --color-surface: #191B20;
+  --color-blush:   #24272D;
+  --color-peach:   #1A1A1A;
+  --color-ink:     #FFFFFF;
+  --color-sub:     #B3B3B3;
+  --color-faint:   #A0A0A0;
+  --color-line:    #262626;
+  --color-scroll:  #3A3A3A;
+  --color-link:    #70D7C3;
+
+  --halo-cw-primary-2-color: color-mix(in srgb, var(--brand-action) 74%, #000);
+  --halo-cw-primary-3-color: color-mix(in srgb, var(--brand-action) 20%, #141414);
+  --halo-cw-muted-1-color: color-mix(in srgb, var(--color-line) 64%, transparent);
+  --halo-cw-muted-2-color: #1F1F1F;
+  --halo-cw-muted-3-color: #181818;
+}
+
+/* ── 基础 ─────────────────────────────────────── */
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scrollbar-gutter: stable; }
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+  transition: background-color var(--duration-theme) var(--ease-soft), color var(--duration-theme) var(--ease-soft);
+}
+::selection { background: var(--brand-action); color: var(--brand-on-action); }
+
+/* 明暗模式：支持 View Transitions 的浏览器从触发按钮中心扩散；其余浏览器直接完成状态更新。 */
+html.is-theme-transitioning,
+html.is-theme-transitioning * { transition: none !important; }
+html.is-theme-transitioning::view-transition-group(root) {
+  animation-duration: var(--duration-theme);
+  animation-timing-function: var(--ease-out);
+}
+html.is-theme-transitioning::view-transition-old(root) { animation: none; }
+html.is-theme-transitioning::view-transition-new(root) {
+  animation: theme-reveal var(--duration-theme) var(--ease-out) both;
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-transition-x, 50%) var(--theme-transition-y, 50%)); }
+  to { clip-path: circle(150vmax at var(--theme-transition-x, 50%) var(--theme-transition-y, 50%)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.is-theme-transitioning::view-transition-old(root),
+  html.is-theme-transitioning::view-transition-new(root) { animation: none; }
+}
+
+body.no-scroll { overflow: hidden; }
+
+/* 细滚动条 */
+* { scrollbar-width: thin; scrollbar-color: var(--color-scroll) transparent; }
+*::-webkit-scrollbar { width: 5px; height: 5px; }
+*::-webkit-scrollbar-thumb { background: var(--color-scroll); border-radius: 99px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Tailwind v4 无内置 scrollbar 工具类，频道栏此前一直暴露横向滚动条 */
+.scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* 跳过导航：平时移出视口，获得焦点时滑入（WCAG 2.4.1） */
+.skip-link {
+  position: fixed; left: 12px; top: 12px; z-index: 200;
+  transform: translateY(-250%);
+  border-radius: 999px; padding: 10px 18px;
+  background: var(--brand-action); color: var(--brand-on-action);
+  font-size: 14px; font-weight: 500;
+  transition: transform var(--duration-state) var(--ease-out);
+}
+.skip-link:focus { transform: translateY(0); outline: 2px solid #fff; outline-offset: 2px; }
+#page-root:focus { outline: none; }
+
+html { -webkit-tap-highlight-color: transparent; }
+:lang(zh) { text-autospace: normal; }
+:where(h1, h2, h3) { text-wrap: balance; }
+:where(p) { text-wrap: pretty; }

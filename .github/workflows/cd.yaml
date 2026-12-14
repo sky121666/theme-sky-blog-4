@@ -1,0 +1,42 @@
+name: Publish theme
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: theme-release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+
+  publish:
+    needs: verify
+    permissions:
+      contents: write
+    uses: halo-sigs/reusable-workflows/.github/workflows/theme-cd.yaml@045a5dd72c61775ea923c0a3a58576f680143430 # v5.0.1
+    with:
+      node-version: "22"
+      pnpm-version: ""
+      # 首次上架由开发者中心审核。通过前不向市场发送制品或 README。
+      skip-appstore-release: true
+      sync-github-readme: false
+
+  verify-upload:
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      ARCHIVE: ${{ needs.verify.outputs.archive }}
+      DIGEST: ${{ needs.verify.outputs.digest }}
+    steps:
+      - name: Compare the published ZIP with the verified build
+        run: |
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ARCHIVE"
+          echo "$DIGEST  $ARCHIVE" | sha256sum --check

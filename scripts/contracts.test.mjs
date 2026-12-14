@@ -1,0 +1,462 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import test from 'node:test'
+import { parse } from 'yaml'
+
+const root = process.cwd()
+const read = (file) => readFileSync(join(root, file), 'utf8')
+
+function nestedFields(schema) {
+  return schema.flatMap((field) => field.$formkit === 'group' ? [field, ...nestedFields(field.children)] : [field])
+}
+
+function messages(file) {
+  const result = new Map()
+  read(file).split(/\r?\n/).forEach((line, index) => {
+    if (!line || line.startsWith('#')) return
+    const separator = line.indexOf('=')
+    assert.notEqual(separator, -1, `${file}:${index + 1} 缺少 =`)
+    const key = line.slice(0, separator).trim()
+    assert.ok(key, `${file}:${index + 1} 缺少 key`)
+    assert.ok(!result.has(key), `${file}:${index + 1} 重复 key: ${key}`)
+    result.set(key, line.slice(separator + 1))
+  })
+  return result
+}
+
+test('主题元数据、依赖和版本一致', () => {
+  const theme = parse(read('theme.yaml'))
+  const packageJson = JSON.parse(read('package.json'))
+  assert.equal(theme.metadata.name, 'theme-sky-blog-4')
+  assert.equal(theme.spec.displayName, 'sky-blog-3(ins风)')
+  assert.equal(theme.spec.version, packageJson.version)
+  assert.deepEqual(packageJson.dependencies, { swup: '4.10.0' })
+  assert.match(read('THIRD_PARTY_NOTICES.md'), /Swup 4\.10\.0/)
+  assert.equal(packageJson.license, 'GPL-3.0-only')
+  assert.ok(theme.spec.requires)
+  assert.match(packageJson.scripts['verify:release'], /verify:runtime/)
+  assert.match(read('scripts/finalize-package.mjs'), /fixedTimestamp/)
+  assert.match(read('scripts/verify-package.mjs'), /ZIP 条目时间戳未固定/)
+})
+
+test('首发只上传已验包的 GitHub 附件，不向市场发送版本或凭据', () => {
+  const workflow = parse(read('.github/workflows/cd.yaml'))
+  const { publish } = workflow.jobs
+  assert.deepEqual(workflow.on.release.types, ['published'])
+  assert.equal(publish.needs, 'verify')
+  assert.equal(publish.with['skip-appstore-release'], true)
+  assert.equal(publish.with['sync-github-readme'], false)
+  assert.equal(publish.with['app-id'], undefined)
+  assert.equal(publish.secrets, undefined)
+  assert.deepEqual(workflow.jobs['verify-upload'].needs, ['verify', 'publish'])
+})
+
+test('新装使用本站标题，备案号码与开关保持空白和关闭', () => {
+  const { forms } = parse(read('settings.yaml')).spec
+  const fields = (group) => Object.fromEntries(forms.find((form) => form.group === group)
+    .formSchema.map(({ name, value }) => [name, value]))
+  const appearance = forms.find(form => form.group === 'appearance').formSchema
+  const brand = appearance.find(field => field.name === 'brand')
+  assert.deepEqual(brand.children.find(field => field.name === 'text').value, { title: '', subtitle: '' })
+  const footer = fields('footer')
+  assert.equal(footer.show_record, false)
+  assert.equal(footer.show_public_security, false)
+  assert.equal(footer.record_number, '')
+  assert.equal(footer.public_security_number, '')
+})
+
+test('后台保留五个短分组，外观分区只切换视图', () => {
+  const settings = parse(read('settings.yaml'))
+  const groups = settings.spec.forms
+  assert.deepEqual(groups.map(({ group, label }) => [group, label]), [
+    ['appearance', '外观'], ['content', '首页'], ['navigation', '导航'], ['behavior', '功能'], ['footer', '备案'],
+  ])
+  const appearance = groups[0].formSchema
+  const tabs = appearance.find(field => field.id === 'sky4_section')
+  assert.equal(tabs.ignore, true)
+  assert.equal(tabs.name, undefined)
+  assert.deepEqual(tabs.options.map(option => option.label), ['配色', '标识', '布局'])
+  assert.equal(tabs.value, 'colors')
+  for (const { value } of tabs.options) {
+    assert.ok(appearance.some(field => field.if?.includes(`$get(sky4_section).value === '${value}'`)))
+  }
+  const brand = appearance.find(field => field.name === 'brand')
+  const display = brand.children.find(field => field.name === 'display')
+  assert.deepEqual(display.options.map((option) => option.value), ['logo', 'text', 'image'])
+  assert.equal(display.value, 'text')
+  assert.match(read('src/partials/brand.html'), /data-brand-svg/)
+  assert.doesNotMatch(read('src/partials/brand.html'), /th:utext="\$\{brandLogo/)
+  assert.match(read('src/js/brand.js'), /allowedSvgElements/)
+  assert.match(read('src/js/brand.js'), /attributeName\.startsWith\('on'\)/)
+  assert.doesNotMatch(read('src/partials/layout.html'), /th:style="\|--brand-/)
+  assert.match(read('src/partials/theme-mode.html'), /colorPattern/)
+  assert.match(read('src/partials/theme-mode.html'), /ensureContrast/)
+  assert.match(read('src/partials/theme-mode.html'), /--brand-interactive-light/)
+})
+
+test('重载时不注入标识和布局默认值，未保存新分区的站点读取原分组', () => {
+  const appearance = parse(read('settings.yaml')).spec.forms.find(form => form.group === 'appearance')
+  // Halo 只提取表单第一层同时带 name 和 value 的默认项。
+  const keys = appearance.formSchema.filter(field => field.name && 'value' in field).map(field => field.name)
+  assert.deepEqual(keys, ['color_scheme', 'palette', 'primary_color', 'secondary_color', 'highlight_color'])
+  for (const name of ['brand', 'layout']) {
+    const panel = appearance.formSchema.find(field => field.name === name)
+    const edited = panel.children.find(field => field.name === 'edited')
+    assert.equal(edited.$formkit, 'hidden')
+    assert.equal(edited.if, `$get(${panel.id}).state.dirty`)
+    assert.equal(edited.value, true)
+    const template = read(`src/partials/${name}.html`)
+    assert.ok(template.includes(`theme.config.appearance?.${name}?.edited == true`))
+    assert.ok(template.includes(`? theme.config.appearance?.${name} : theme.config.${name}`))
+  }
+  const density = appearance.formSchema.find(field => field.name === 'layout')
+  assert.deepEqual(density.children.filter(field => field.$formkit === 'radio').map(field => [field.name, field.value]), [
+    ['sidebar_density', 'balanced'], ['feed_density', 'balanced'],
+  ])
+})
+
+test('首次编辑标识或布局时，新增隐藏字段不会复用已有的预览控件', () => {
+  const appearance = parse(read('settings.yaml')).spec.forms.find(form => form.group === 'appearance')
+  for (const name of ['brand', 'layout']) {
+    const fields = appearance.formSchema.find(field => field.name === name).children
+    const keys = fields.map(field => field.key)
+    assert.ok(keys.every(Boolean), `${name} 的条件控件和相邻输入都需要稳定的 key`)
+    assert.equal(new Set(keys).size, fields.length)
+  }
+})
+
+test('按需显示的设置保留原值，字段引用只读取本组控件', () => {
+  const { forms } = parse(read('settings.yaml')).spec
+  for (const { formSchema } of forms) {
+    const fields = nestedFields(formSchema)
+    for (const siblings of [formSchema, ...fields.filter(field => field.$formkit === 'group').map(field => field.children)]) {
+      const names = siblings.map(field => field.name).filter(Boolean)
+      assert.equal(new Set(names).size, names.length, '同组存在重复字段')
+    }
+    const ids = new Set(fields.map((field) => field.id).filter(Boolean))
+    for (const field of fields) {
+      if (field.if) assert.equal(field.preserve, true, field.name)
+      for (const [, id] of JSON.stringify(field).matchAll(/\$get\((\w+)\)/g)) {
+        assert.ok(ids.has(id), `设置引用了不存在的字段 ${id}`)
+      }
+    }
+  }
+})
+
+test('默认显示四个可排序的栏目，内置链接和图标与前台一致', () => {
+  const { forms } = parse(read('settings.yaml')).spec
+  const fields = forms.find(form => form.group === 'navigation').formSchema
+  const list = fields.find(field => field.name === 'items')
+  assert.equal(list.$formkit, 'array')
+  assert.equal(list.max, 4)
+  assert.equal(list.min, 0)
+  assert.equal(list.__raw__sectionsSchema.label.children[1].children, '$: $value.length + "/4"')
+  assert.equal(list.children.find(field => field.name === 'blank').label, '新窗口')
+  assert.deepEqual(list.itemLabels.map(item => item.label), ['$value.icon', '$value.name', '$value.href'])
+  assert.deepEqual(list.value.map(({ name, href }) => [name, href]), [
+    ['首页', '/'], ['文章', '/archives'], ['分类', '/categories'], ['标签', '/tags'],
+  ])
+  assert.deepEqual(list.children.map(item => item.name), ['name', 'href', 'icon', 'blank'])
+  assert.ok(list.children.find(item => item.name === 'icon')['value-only'])
+  const [, [rule, ...prefixes]] = list.children.find(item => item.name === 'href').validation
+  assert.equal(rule, 'starts_with')
+  assert.deepEqual(prefixes, ['/', 'https://', 'http://', 'mailto:', 'tel:'])
+  for (const prefix of prefixes) assert.ok(read('src/partials/layout.html').includes(`startsWith('${prefix}')`))
+  const template = read('src/partials/navigation-items.html')
+  for (const [index, item] of list.value.entries()) {
+    const section = ['home', 'archives', 'categories', 'topics'][index]
+    const geometry = template.split(`th:case="'${section}'">`)[1].split('</g>')[0].trim().replace(/>\s+</g, '><')
+    assert.ok(item.icon.includes(geometry), `默认图标与前台不一致 ${section}`)
+    assert.equal(item.blank, false)
+  }
+})
+
+test('清空列表后按实际路径恢复本地化标题和 Halo 路由', () => {
+  const layout = read('src/partials/layout.html')
+  const template = read('src/partials/navigation-items.html')
+  assert.match(layout, /fallbackNav \? \{ '\/', '\/archives', '\/categories', '\/tags' \}/)
+  for (const route of ['archives', 'categories', 'tags']) {
+    assert.ok(layout.includes(`'/${route}': site.routes.${route}Uri`))
+  }
+  // SpEL 在 Map 的 [] 中把裸标识符当字面键，动态路径必须明确取上下文变量。
+  for (const map of ['presetRoutes', 'presetTitles', 'presetLabels']) {
+    assert.ok(template.includes(`${map}[#root.navPath]`), map)
+  }
+})
+
+test('站点菜单为可选同步项，保留两套配置，无菜单单选组', () => {
+  const { forms } = parse(read('settings.yaml')).spec
+  const schema = name => forms.find(form => form.group === name).formSchema
+  const nav = schema('navigation').filter(item => item.$formkit)
+  assert.deepEqual(nav.map(item => [item.name, item.$formkit]), [
+    ['sync_menu', 'switch'], ['items', 'array'], ['menu', 'menuSelect'],
+  ])
+  assert.equal(nav[0].value, false)
+  assert.equal(nav[0].label, '使用站点菜单')
+  assert.equal(nav[2].autoSelect, false)
+  assert.equal(nav[2].clearable, true)
+  assert.equal(nav[1].__raw__sectionsSchema.outer.attrs.hidden, '$get(sky4_sync_menu).value === true')
+  assert.equal(nav[2].__raw__sectionsSchema.outer.attrs.hidden, '$get(sky4_sync_menu).value !== true')
+  assert.deepEqual(schema('behavior').filter(item => item.$formkit).map(item => item.name),
+    ['show_search', 'show_login', 'show_theme_toggle', 'show_comments', 'show_upvotes', 'show_share'])
+  assert.doesNotMatch(read('settings.yaml') + read('src/partials/navigation-items.html'), /show_about|show_topics/)
+  const icons = parse(read('annotation-setting.yaml'))
+  assert.deepEqual(icons.spec.targetRef, { group: '', kind: 'MenuItem' })
+  assert.equal(icons.spec.formSchema[0].$formkit, 'iconify')
+  assert.equal(icons.spec.formSchema[0].name, 'icon')
+  assert.match(read('src/partials/navigation-items.html'), /#annotations.get\(entry\['source'\], 'icon'\)/)
+  assert.doesNotMatch(read('src/partials/navigation-items.html'), /th:utext/)
+})
+
+test('互动开关同时控制列表计数、详情、作者分享', () => {
+  const card = read('src/partials/moment-card.html')
+  for (const file of ['src/partials/moment-card.html', 'src/moment.html']) {
+    assert.match(read(file), /showComments and commentCount > 0/)
+  }
+  for (const file of ['src/post.html', 'src/moment.html', 'src/partials/profile-header.html']) {
+    assert.match(read(file), /th:if="\$\{showShare\}"/)
+  }
+  assert.match(card, /th:if="\$\{showVotes\}"/)
+  assert.match(read('src/partials/post-card.html'), /showVotes and post.stats/)
+})
+
+test('设置图示从主题加载，强调色预览与前台配色一致', () => {
+  const { forms } = parse(read('settings.yaml')).spec
+  const prefix = '/themes/' + parse(read('theme.yaml')).metadata.name + '/'
+  const layout = read('src/partials/theme-mode.html')
+  const choices = forms.flatMap(form => nestedFields(form.formSchema))
+    .filter(field => field.$formkit === 'radio' && field.__raw__sectionsSchema?.label)
+  assert.deepEqual(choices.map(field => field.name), ['color_scheme', 'palette', 'display', 'sidebar_density', 'feed_density'])
+  const palette = choices.find((field) => field.name === 'palette')
+  assert.equal(palette.value, 'custom')
+  for (const field of choices) {
+    assert.ok(field.options.some((option) => option.value === field.value))
+    for (const { value, render } of field.options) {
+      assert.ok(render.startsWith(prefix + 'assets/settings/'), render)
+      const svg = read('public/' + render.slice(prefix.length))
+      assert.match(svg, /^<svg\b/)
+      if (field === palette && value !== 'custom') {
+        const colors = [...svg.matchAll(/fill="(#[a-f\d]{6})"/gi)].map((match) => match[1])
+        assert.equal(colors.length, 3)
+        assert.ok(layout.includes(`${value}: ['${colors.join("', '")}']`), value)
+      }
+    }
+  }
+})
+
+test('移动 App 壳层保留独立导航、备案与可靠滚动锁', () => {
+  const layout = read('src/partials/layout.html')
+  const legalRecords = read('src/partials/legal-records.html')
+  const shell = read('src/css/layout/shell.css')
+  const base = read('src/css/foundation/base.css')
+  assert.equal(layout.match(/<include src="legal-records\.html"><\/include>/g)?.length, 2)
+  assert.match(layout, /class="mobile-legal-footer lg:hidden"/)
+  assert.match(legalRecords, /name|recordNumber/)
+  assert.match(legalRecords, /publicSecurityNumber/)
+  assert.match(shell, /\.mobile-legal-footer/)
+  assert.match(shell, /@media \(min-width: 1024px\)[\s\S]*\.mobile-legal-footer \{ display: none; \}/)
+  assert.match(base, /body\.no-scroll \{ overflow: hidden; \}/)
+  assert.doesNotMatch(base, /body\.no-scroll\s*,/)
+})
+
+test('中英文国际化 key 完全一致', () => {
+  const fallback = messages('i18n/default.properties')
+  const chinese = messages('i18n/zh_CN.properties')
+  const english = messages('i18n/en_US.properties')
+  assert.deepEqual([...chinese.keys()], [...fallback.keys()])
+  assert.deepEqual([...english.keys()], [...fallback.keys()])
+  for (const [key, value] of english) assert.ok(value.trim(), `英文翻译为空：${key}`)
+  for (const [key, value] of english) {
+    assert.doesNotMatch(value, /(?<!')'(?!')/, `英文 MessageFormat 单引号需写成两个：${key}`)
+  }
+
+  const placeholderSignature = (value, file, key) => [...value.matchAll(/\{([^{}]+)\}/g)]
+    .map((match) => {
+      assert.match(match[1], /^\d+(?:,[^{}]+)?$/, `${file} 的 ${key} 必须使用 MessageFormat 数字占位符`)
+      return match[1].split(',')[0]
+    })
+    .sort()
+
+  for (const [key, value] of fallback) {
+    const expected = placeholderSignature(value, 'i18n/default.properties', key)
+    assert.deepEqual(
+      placeholderSignature(chinese.get(key), 'i18n/zh_CN.properties', key),
+      expected,
+      `中文占位符不一致：${key}`,
+    )
+    assert.deepEqual(
+      placeholderSignature(english.get(key), 'i18n/en_US.properties', key),
+      expected,
+      `英文占位符不一致：${key}`,
+    )
+  }
+})
+
+test('Halo 必需路由和错误模板齐全', () => {
+  const templates = [
+    'index.html', 'post.html', 'page.html', 'archives.html', 'category.html',
+    'categories.html', 'tag.html', 'tags.html', 'author.html', 'moment.html', 'moments.html',
+    'error/404.html', 'error/4xx.html', 'error/5xx.html', 'error/error.html',
+  ]
+  templates.forEach((file) => assert.doesNotThrow(() => read(`src/${file}`), file))
+  const categories = read('src/categories.html')
+  const grid = read('src/partials/topic-grid.html')
+  assert.match(categories, /topics=\$\{categories\}/, 'Halo 分类集合路由直接提供 List')
+  assert.match(categories, /<include src="topic-grid.html"/)
+  assert.match(grid, /topic : \$\{topics\}/)
+  assert.doesNotMatch(categories + grid, /(?:categories|topics)\.(?:items|hasPrevious|hasNext|prevUrl|nextUrl)/)
+})
+
+test('标签与分类共用服务端计数，文章单位只在读屏时出现', () => {
+  const tags = read('src/tags.html')
+  const grid = read('src/partials/topic-grid.html')
+  assert.match(tags, /topics=\$\{tags\.\?\[postCount > 0\]\}/)
+  assert.match(tags, /<include src="topic-grid.html"/)
+  assert.match(grid, /--peak: \$\{counts\[#lists.size\(counts\) - 1\]\}/)
+  assert.match(grid, /data-post-count=\$\{count\}.*--bar: \$\{count\}/)
+  assert.match(grid, /class="sr-only" th:text="#\{article.count\(\$\{count\}\)\}"/)
+  assert.match(grid, /aria-hidden="true" th:text="\$\{count\}"/)
+  assert.match(grid, /class="topic-summary [^"]*">\s*<span [^>]*topic.spec.displayName[^>]*>[^<]*<\/span>\s*<span [^>]*\$\{count\}/)
+  assert.match(read('src/css/pages/halo-pages.css'), /max\(1, var\(--peak\)\)/)
+})
+
+test('追加分页时视频角标与描述以瞬间标识配对', () => {
+  const id = 'video-info-${moment.metadata.name}'
+  assert.ok(read('src/partials/video-badge.html').includes('th:id="|' + id + '|"'))
+  for (const path of ['src/partials/moment-card.html', 'src/author.html']) {
+    const link = read(path).split('aria-describedby=')[1]?.split('"')[0]
+    assert.ok(link?.includes('|' + id + '|'), path)
+  }
+})
+
+test('PluginMoments 媒体与缺失作者分支具有安全降级', () => {
+  const card = read('src/partials/moment-card.html')
+  const detail = read('src/moment.html')
+  for (const type of ['PHOTO', 'VIDEO', 'AUDIO', 'POST']) {
+    assert.match(card, new RegExp(`medium\\.type\\.name == '${type}'`), `卡片缺少 ${type} 分支`)
+    assert.match(detail, new RegExp(`medium\\.type\\.name == '${type}'`), `详情缺少 ${type} 分支`)
+  }
+  for (const template of [card, detail]) {
+    assert.match(template, /moment\.owner\?\.displayName \?: #messages\.msg\('common\.anonymous'\)/)
+    assert.match(template, /moment\.owner != null/)
+    assert.match(template, /moment\.owner\?\.displayName/)
+  }
+  assert.match(detail, /<halo:comment group="moment\.halo\.run" kind="Moment"/)
+  assert.match(detail, /data-upvote-group="moment\.halo\.run"/)
+  for (const template of [card, detail]) {
+    assert.match(template, /moment\.stats\.approvedComment != null \? moment\.stats\.approvedComment/)
+    assert.match(template, /class="(?:content-action-button )?moment-comment-count"/)
+    assert.doesNotMatch(template, /◌/)
+  }
+  assert.doesNotMatch(card, /moment\.stats\.totalComment > 0/)
+  assert.doesNotMatch(detail, /moment\.stats\.totalComment == 0/)
+})
+
+test('插件契约版本与依赖基线明确记录', () => {
+  const contract = read('docs/plugin-adaptation.md')
+  assert.match(contract, /PluginSearchWidget[\s\S]*1\.7\.1/)
+  assert.match(contract, /PluginCommentWidget[\s\S]*3\.1\.2/)
+  assert.match(contract, /PluginMoments[\s\S]*1\.16\.1/)
+  assert.match(contract, /Shiki[\s\S]*1\.4\.1/)
+  assert.match(contract, /PluginLightGallery[\s\S]*1\.2\.1/)
+  assert.match(contract, /ai-assistant[\s\S]*disabled/)
+  assert.match(contract, /isolated-write-confirmed/)
+  assert.match(contract, /confirmed-all-media-boundaries/)
+  assert.doesNotThrow(() => read('scripts/verify-runtime.mjs'))
+  assert.match(read('src/js/main.js'), /function adaptSearchWidget/)
+  assert.match(read('src/js/main.js'), /data-skyblog4-search-modal/)
+  assert.match(read('src/js/main.js'), /data-skyblog4-search-form/)
+})
+
+test('评论区使用公开变量弱化静态边界并保留插件聚焦态', () => {
+  const base = read('src/css/foundation/base.css')
+  const interaction = read('src/css/runtime/interaction.css')
+  const cards = read('src/css/components/cards.css')
+  assert.match(base, /--halo-cw-muted-1-color:\s*color-mix\(in srgb, var\(--color-line\) 64%, transparent\)/)
+  assert.match(interaction, /comment-widget\s*\{[\s\S]*--halo-cw-primary-1-color:[\s\S]*--halo-cw-muted-1-color:/)
+  assert.match(interaction, /\.post-comments\s*\{[\s\S]*border-top:\s*1px solid color-mix\(in srgb, var\(--color-line\) 44%, transparent\)/)
+  assert.match(cards, /\.moment-comments\s*\{[\s\S]*border-top:\s*1px solid color-mix\(in srgb, var\(--color-line\) 44%, transparent\)/)
+  assert.doesNotMatch(read('src/js/plugin-widgets.js'), /shadowRoot/)
+})
+
+test('开关控制两套工具栏，详情复用服务端实际返回的操作和评论', () => {
+  const layout = read('src/partials/layout.html')
+  assert.equal(layout.match(/th:if="\$\{showSearch or showLogin or showMode\}"/g)?.length, 2)
+  for (const name of ['showSearch', 'showLogin', 'showMode']) {
+    assert.ok(read('src/partials/utility-items.html').includes('th:if="${' + name + '}"'))
+  }
+  assert.match(read('src/post.html'), /showVotes or showShare/)
+  assert.match(read('src/post.html'), /allowComment and showComments/)
+  assert.match(read('src/page.html'), /haloCommentEnabled and showComments and singlePage.spec.allowComment != false/)
+  assert.match(read('src/moment.html'), /showShare or showVotes or \(showComments and commentCount > 0\)/)
+  assert.match(read('src/partials/moment-card.html'), /showComments \? commentCount : null/)
+  const sheet = read('src/js/sheet.js')
+  for (const field of ['actions', 'comments']) {
+    assert.ok(sheet.includes("article.querySelector('[data-sheet-" + field + "]')?.outerHTML || ''"))
+    assert.ok(sheet.includes('${parts.' + field + '}'))
+  }
+  assert.ok(sheet.includes('${moment.outerHTML}'))
+  for (const file of ['detail', 'detail-loader', 'sheet']) {
+    assert.doesNotMatch(read('src/js/' + file + '.js'), /<button[^>]+data-(share|upvote)|<halo:comment/)
+  }
+})
+
+test('错误页在 Thymeleaf 内联阶段为缺失的配色配置提供默认值', () => {
+  const html = read('src/partials/error-appearance.html')
+  for (const [key, fallback] of Object.entries({
+    color_scheme: 'auto', palette: 'custom', primary_color: '', secondary_color: '', highlight_color: '',
+  })) {
+    assert.ok(html.includes("/*[[${colors?." + key + " ?: '" + fallback + "'}]]*/"), key)
+  }
+})
+
+test('备案开关开启时显示所有非空号码，包括以“示例”开头的旧值', () => {
+  const html = read('src/partials/legal-records.html')
+  assert.doesNotMatch(html, /示例|startsWith|endsWith|contains|th:unless/)
+  const conditions = [...html.matchAll(/th:if="([^"]+)"/g)].map(match => match[1])
+  assert.deepEqual(conditions, [
+    '${footer?.show_record == true and !#strings.isEmpty(recordNumber)}',
+    '${footer?.show_public_security == true and !#strings.isEmpty(publicSecurityNumber)}',
+  ])
+  for (const [name, variable] of [['record', 'recordNumber'], ['public_security', 'publicSecurityNumber']]) {
+    assert.ok(html.includes(variable + "=\${#strings.trim(footer?." + name + "_number ?: '')}"))
+    assert.ok(html.includes('class="legal-record-label" th:text="${' + variable + '}"'))
+  }
+})
+
+test('备案只接受 HTTP(S)，默认查询链接及图标在无脚本时也保留', () => {
+  const html = read('src/partials/legal-records.html')
+  const schema = parse(read('settings.yaml')).spec.forms.find(f => f.group === 'footer').formSchema
+  for (const name of ['record', 'public_security']) {
+    const field = key => schema.find(f => f.name === name + '_' + key)
+    assert.equal(field('icon').$formkit, 'iconify')
+    assert.equal(field('icon').format, 'svg')
+    assert.equal(field('icon')['value-only'], true)
+    assert.equal(field('icon').value, '')
+    assert.equal(field('icon').preserve, true)
+    assert.deepEqual(field('link').validation, [['starts_with', 'https://', 'http://']])
+    assert.ok(html.includes('rawIcon=${footer?.' + name + '_icon}'))
+  }
+  assert.equal(html.split("#strings.trim((rawIcon instanceof T(java.util.Map) ? rawIcon['value'] : rawIcon) ?: '')").length - 1, 2)
+  assert.equal(html.split('data-brand-svg=${#strings.isEmpty(icon) ? null : icon}').length - 1, 2)
+  assert.equal(html.match(/<svg viewBox=/g)?.length, 2)
+  assert.equal(html.match(/matches\(validLink\)/g)?.length, 2)
+  assert.ok(html.includes('(?i)https?://'))
+  assert.ok(html.includes("code.length() == 14 ? policeHome + '#/query/webSearch?code=' + code"))
+  assert.ok(html.includes("recordLink : 'https://beian.miit.gov.cn/'"))
+  assert.doesNotMatch(html, /th:utext/)
+  assert.match(read('src/js/main.js'), /async function mountPage[\s\S]*initialiseBrandIcons\(root\)/)
+})
+
+test('标识、导航图标兼容对象，空白标题与图片有非空回退', () => {
+  const brand = read('src/partials/brand.html')
+  assert.match(brand, /#strings.isEmpty\(siteTitle\) \? 'S' : siteTitle/)
+  assert.match(brand, /#strings.isEmpty\(customImage\) \? #strings.trim\(site.logo/)
+  assert.match(brand, /#strings.isEmpty\(subtitle\)/)
+  for (const html of [brand, read('src/partials/navigation-items.html')]) {
+    assert.match(html, /instanceof T\(java.util.Map\).+\['value'\]/)
+  }
+  assert.doesNotMatch(read('src/partials/layout.html'), /theme\.config\.appearance\./)
+  assert.match(read('src/css/layout/feed.css'), /@media \(min-width: 640px\) \{\s*:root\[data-feed-density='compact'\] .masonry/)
+})

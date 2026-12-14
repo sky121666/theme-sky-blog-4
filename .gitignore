@@ -1,0 +1,24 @@
+node_modules/
+templates/
+!templates/.gitkeep
+dist/
+.DS_Store
+.playwright-mcp/
+*.log
+.env*
+!.env.example
+/output/
+/.workbuddy/
+/.local-qa/
+/kubai-tasks/
+/design-qa.md
+/.pnpm-store/
+
+# 本地验收记录和历史发布草稿
+/docs/halo-2.26*.md
+/docs/frontend-*.md
+/docs/quality-target.md
+/docs/plugin-adaptation-history.md
+/docs/release-0.4.*.md
+/docs/release-checklist.md
+/docs/settings-audit-*.md

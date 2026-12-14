@@ -1,0 +1,93 @@
+<div class="masonry pt-1" data-masonry>
+  <article
+    th:each="post, postStat : ${posts.items}"
+    class="xhs-card animate-card-in"
+    th:classappend="${#strings.isEmpty(post.spec.cover)} ? ' post-card--text'"
+    th:attr="data-post-name=${post.metadata.name},data-post-url=${post.status.permalink}"
+  >
+    <div class="cover" th:if="${not #strings.isEmpty(post.spec.cover)}">
+      <a
+        class="block outline-none"
+        th:href="@{${post.status.permalink}}"
+        data-open-post
+        th:attr="data-post-name=${post.metadata.name}"
+        th:aria-label="#{article.openNamed(${post.spec.title})}"
+      >
+        <img
+          th:src="${post.spec.cover}"
+          th:alt="${post.spec.title}"
+          width="600"
+          height="760"
+          th:loading="${postStat.index == 0} ? 'eager' : 'lazy'"
+          th:attr="fetchpriority=${postStat.index == 0 ? 'high' : 'auto'}"
+          decoding="async"
+          class="block w-full"
+        />
+      </a>
+    </div>
+
+    <div class="post-card-body px-1 pb-1 pt-2">
+      <h2 class="line-clamp-2 text-sm font-medium leading-normal text-ink">
+        <a
+          th:href="@{${post.status.permalink}}"
+          data-open-post
+          th:attr="data-post-name=${post.metadata.name}"
+          th:text="${post.spec.title}"
+        >文章标题</a>
+      </h2>
+
+      <p th:if="${#strings.isEmpty(post.spec.cover) and not #strings.isEmpty(post.status.excerpt)}" class="post-card-excerpt" th:text="${post.status.excerpt}">文章摘要</p>
+      <a th:if="${#strings.isEmpty(post.spec.cover)}" class="card-read-more" th:href="@{${post.status.permalink}}" data-open-post th:aria-label="|#{action.readMore} · ${post.spec.title}|">
+        <span th:text="#{action.readMore}">阅读全文</span><span aria-hidden="true">↗</span>
+      </a>
+      <div
+        class="post-card-meta"
+        th:with="authorRoleNames=${post.owner != null and post.owner.metadata != null and post.owner.metadata.annotations != null ? post.owner.metadata.annotations['rbac.authorization.halo.run/role-names'] : null},
+          authorHasAccessRole=${authorRoleNames != null and profileRoles.^[#strings.contains(#root.authorRoleNames, #this)] != null},
+          authorHref=${post.owner != null and not #strings.isEmpty(post.owner.name) and post.owner.name != 'ghost' and not #strings.isEmpty(post.owner.permalink) and authorHasAccessRole ? post.owner.permalink : null}"
+      >
+        <a
+          th:if="${authorHref != null}"
+          class="post-card-owner"
+          th:href="@{${authorHref}}"
+          data-author-link
+          data-pjax
+          th:aria-label="${#strings.isEmpty(post.owner.displayName) ? post.owner.name : post.owner.displayName}"
+        >
+          <img
+            th:if="${not #strings.isEmpty(post.owner.avatar)}"
+            th:src="${post.owner.avatar}"
+            th:alt="#{common.avatar(${post.owner.displayName})}"
+            class="h-6 w-6 shrink-0 rounded-full object-cover"
+            width="24"
+            height="24"
+          />
+          <span th:unless="${not #strings.isEmpty(post.owner.avatar)}" class="post-owner-avatar" aria-hidden="true" th:text="${#strings.isEmpty(post.owner.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</span>
+          <span class="truncate text-sub" th:text="${post.owner.displayName}">作者</span>
+        </a>
+        <div th:unless="${authorHref != null}" class="post-card-owner">
+          <img
+            th:if="${post.owner != null and not #strings.isEmpty(post.owner.avatar)}"
+            th:src="${post.owner.avatar}"
+            th:alt="#{common.avatar(${post.owner.displayName})}"
+            class="h-6 w-6 shrink-0 rounded-full object-cover"
+            width="24"
+            height="24"
+          />
+          <span th:unless="${post.owner != null and not #strings.isEmpty(post.owner.avatar)}" class="post-owner-avatar" aria-hidden="true" th:text="${#strings.isEmpty(post.owner?.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</span>
+          <span
+            class="truncate text-sub"
+            th:text="${post.owner != null ? post.owner.displayName : #messages.msg('common.author')}"
+          >作者</span>
+        </div>
+
+        <span th:if="${showVotes and post.stats != null and post.stats.upvote > 0}" class="inline-flex shrink-0 items-center gap-1 text-faint" th:aria-label="#{article.upvotes}">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.4-8.8 10.2-8.8 10.2S3.2 14.1 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>
+          <span th:text="${post.stats != null ? post.stats.upvote : 0}">0</span>
+        </span>
+      </div>
+      <time class="moment-card-date" th:if="${post.spec.publishTime}" th:datetime="${post.spec.publishTime}" th:text="${#temporals.format(post.spec.publishTime, 'MM-dd')}">08-04</time>
+    </div>
+  </article>
+</div>
+<include src="empty-state.html" when="${#lists.isEmpty(posts.items)}" message="#{article.emptyArchives}"></include>

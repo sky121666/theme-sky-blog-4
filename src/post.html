@@ -1,0 +1,102 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|${post.spec.title} · ${site.title}|">文章详情</title>
+  </template>
+
+  <article class="post-detail content-reader" data-post-detail th:with="upvoteCount=${post.stats != null and post.stats.upvote != null ? post.stats.upvote : 0}">
+    <div class="post-hero" data-sheet-cover th:if="${not #strings.isEmpty(post.spec.cover)}">
+      <img th:src="${post.spec.cover}" th:alt="${post.spec.title}" width="1200" height="760" fetchpriority="high" decoding="async" />
+    </div>
+
+    <!-- 作者信息：Sheet 头部使用；post 详情页也作为顶部信息条 -->
+    <div
+      data-sheet-author
+      class="post-author-bar sheet-author-info"
+      th:with="authorRoleNames=${post.owner != null and post.owner.metadata != null and post.owner.metadata.annotations != null ? post.owner.metadata.annotations['rbac.authorization.halo.run/role-names'] : null},
+        authorHasAccessRole=${authorRoleNames != null and profileRoles.^[#strings.contains(#root.authorRoleNames, #this)] != null},
+        authorHref=${post.owner != null and not #strings.isEmpty(post.owner.name) and post.owner.name != 'ghost' and not #strings.isEmpty(post.owner.permalink) and authorHasAccessRole ? post.owner.permalink : null}"
+    >
+      <a
+        th:if="${authorHref != null}"
+        class="sheet-avatar"
+        data-sheet-avatar
+        th:href="@{${authorHref}}"
+        data-author-link
+        data-pjax
+        th:aria-label="#{common.avatar(${post.owner.displayName})}"
+      >
+        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="40" height="40" loading="lazy" />
+        <em th:if="${#strings.isEmpty(post.owner.avatar)}" th:text="${#strings.isEmpty(post.owner.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</em>
+      </a>
+      <span th:if="${authorHref == null and post.owner != null}" class="sheet-avatar" data-sheet-avatar aria-hidden="true">
+        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="40" height="40" loading="lazy" />
+        <em th:if="${#strings.isEmpty(post.owner.avatar)}" th:text="${#strings.isEmpty(post.owner.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</em>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-medium leading-tight text-ink sm:text-[15px]">
+          <a
+            th:if="${authorHref != null}"
+            th:href="@{${authorHref}}"
+            data-author-link
+            data-pjax
+            th:text="${post.owner?.displayName ?: '匿名'}"
+          >作者</a>
+          <span th:unless="${authorHref != null}" th:text="${post.owner?.displayName ?: '匿名'}">作者</span>
+        </p>
+        <p class="mt-0.5 text-xs leading-tight text-faint">
+          <time th:if="${post.spec.publishTime}" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">2026-08-03</time>
+          <span th:if="${not #lists.isEmpty(post.categories)}" class="mx-1.5 text-faint/60">·</span>
+          <a
+            th:each="category,iter : ${post.categories}"
+            th:href="@{${category.status.permalink}}"
+            data-pjax
+            class="topic-link"
+            th:text="${category.spec.displayName}"
+          >分类</a>
+        </p>
+      </div>
+    </div>
+
+    <h1 class="post-title" data-sheet-title th:text="${post.spec.title}">文章标题</h1>
+
+    <p class="post-excerpt" data-sheet-excerpt th:if="${post.spec.excerpt?.autoGenerate != true and not #strings.isEmpty(post.status.excerpt)}" th:text="${post.status.excerpt}">文章摘要</p>
+
+    <div class="prose-xhs post-body" data-sheet-body th:utext="${post.content.content}">
+      <p>文章正文</p>
+    </div>
+
+    <div class="post-tags" data-sheet-tags th:if="${not #lists.isEmpty(post.tags)}">
+      <a th:each="tag : ${post.tags}" th:href="@{${tag.status.permalink}}" data-pjax class="topic-link" th:text="|# ${tag.spec.displayName}|"># 话题</a>
+    </div>
+
+    <div th:if="${showVotes or showShare}" class="post-detail-actions" data-sheet-actions>
+      <button
+        th:if="${showVotes}"
+        type="button"
+        class="upvote-button content-action-button"
+        data-upvote
+        data-upvote-group="content.halo.run"
+        data-upvote-plural="posts"
+        th:attr="data-upvote-name=${post.metadata.name},data-upvote-count=${upvoteCount}"
+        th:aria-label="#{action.likeCount(${upvoteCount})}"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.4-8.8 10.2-8.8 10.2S3.2 14.1 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>
+        <span data-upvote-count th:text="${upvoteCount}">0</span>
+      </button>
+      <button th:if="${showShare}" type="button" class="content-action-button" data-share th:attr="data-share-url=${post.status.permalink},data-share-title=${post.spec.title}" th:aria-label="#{action.share}">
+        <include src="share-icon.html"></include>
+        <span th:text="#{action.share}">分享</span>
+      </button>
+    </div>
+
+    <section class="post-comments" data-sheet-comments th:if="${haloCommentEnabled and post.spec.allowComment and showComments}">
+      <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
+    </section>
+
+    <nav class="mt-10 grid gap-3 border-t border-line pt-5 text-sm sm:grid-cols-2" th:with="cursor=${postFinder.cursor(post.metadata.name)}">
+      <a th:if="${cursor.hasPrevious()}" th:href="@{${cursor.previous.status.permalink}}" data-pjax class="rounded-xl bg-blush p-4 text-sub transition-colors hover:text-ink" th:aria-label="#{article.previous}">← <span th:text="${cursor.previous.spec.title}">上一篇</span></a>
+      <a th:if="${cursor.hasNext()}" th:href="@{${cursor.next.status.permalink}}" data-pjax class="rounded-xl bg-blush p-4 text-right text-sub transition-colors hover:text-ink" th:aria-label="#{article.next}"><span th:text="${cursor.next.spec.title}">下一篇</span> →</a>
+    </nav>
+  </article>
+</include>

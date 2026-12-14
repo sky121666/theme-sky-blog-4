@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="48" viewBox="0 0 72 48">
+  <title>文字</title>
+  <rect x="0" y="0" width="72" height="48" rx="6" fill="#f3f5f9"/>
+  <path d="M17 33l7-18 7 18M20 27h8" fill="none" stroke="#38475b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="37" y="17" width="19" height="5" rx="2" fill="#38475b"/>
+  <rect x="37" y="27" width="13" height="4" rx="2" fill="#9caec4"/>
+</svg>

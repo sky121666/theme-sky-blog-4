@@ -1,0 +1,602 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: theme-sky-blog-4-setting
+spec:
+  forms:
+    - group: appearance
+      label: 外观
+      formSchema:
+        - $el: style
+          attrs: { hidden: true, class: sky4-settings }
+          children: &sky4_css |
+            /* 样式随当前表单挂载，只作用于本主题的设置。 */
+            form:has(> .sky4-settings) {
+              --sky4-ink: #243249;
+              --sky4-line: #e1e6ec;
+              --sky4-focus: #087463;
+              --sky4-selected: #eef9f6;
+              max-width: 36rem;
+              container-type: inline-size;
+            }
+            form:has(> .sky4-settings) > .formkit-outer { transition: none; }
+            form:has(> .sky4-settings) > style + * { border-top: 0; padding-top: 0; }
+            form:has(> .sky4-sections) [data-type="group"] { padding: 0; border: 0; margin: 0; }
+            .sky4-choice .formkit-fieldset { max-width: 100%; border: 0; padding: 0; min-width: 0; }
+            .sky4-choice .formkit-legend { padding: 0; }
+            .sky4-choice .formkit-options {
+              display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+              max-width: 24rem; margin-top: 8px; padding: 0;
+            }
+            .sky4-choice .formkit-option { margin: 0; padding: 0; min-width: 0; }
+            .sky4-choice .formkit-wrapper {
+              position: relative; display: flex; align-items: center; justify-content: center;
+              min-height: 44px; padding: 4px; margin: 0; cursor: pointer;
+              border: 1px solid var(--sky4-line); border-radius: 12px;
+            }
+            .sky4-choice .formkit-inner { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+            .sky4-choice .formkit-label {
+              display: grid; justify-items: center; gap: 6px; margin: 0; min-width: 0; width: 100%;
+              color: var(--sky4-ink); font-size: 13px; text-align: center;
+            }
+            .sky4-choice img { width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; }
+            .sky4-density .formkit-options, .sky4-source .formkit-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sky4-source .formkit-options { max-width: 14rem; }
+            .sky4-density img { aspect-ratio: 104 / 62; }
+            .sky4-palette .formkit-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .sky4-palette img { aspect-ratio: 2.1; }
+            .sky4-choice .formkit-wrapper:has(input:checked) {
+              background: var(--sky4-selected); border-color: var(--sky4-focus); box-shadow: inset 0 0 0 1px var(--sky4-focus);
+            }
+            .sky4-choice .formkit-wrapper:has(input:focus-visible) { outline: 2px solid var(--sky4-focus); outline-offset: 3px; }
+            .sky4-sections .formkit-options { margin: 0; padding: 4px; gap: 4px; border-radius: 12px; background: #f3f5f9; }
+            .sky4-sections .formkit-wrapper { border-color: transparent; border-radius: 8px; }
+            .sky4-sections .formkit-wrapper:has(input:checked) { background: white; border-color: var(--sky4-line); box-shadow: 0 1px 3px #24324912; }
+            .sky4-sections .formkit-wrapper:has(input:checked) .formkit-label { color: var(--sky4-focus); font-weight: 600; }
+            .sky4-color, .sky4-feature { display: inline-block; vertical-align: top; width: 33.3333%; padding: 8px 0; border: 0; }
+            form:has(> .sky4-settings) [data-type="checkbox"] .formkit-wrapper { min-height: 44px; margin: 0; }
+            form:has(> .sky4-settings) [data-type="checkbox"] .formkit-input { accent-color: var(--sky4-focus); }
+            form:has(> .sky4-settings) [data-type="checkbox"]:not(.sky4-feature) { padding-block: 4px; }
+            .sky4-limit .formkit-label { display: flex; justify-content: space-between; }
+            .sky4-limit .formkit-wrapper { gap: 6px; }
+            .sky4-limit .formkit-inner { max-width: none; }
+            .sky4-limit input[type="range"] {
+              width: 100%; height: 44px; appearance: auto; background: transparent; accent-color: var(--sky4-focus);
+            }
+            .sky4-limit input[type="range"]:focus-visible { outline: 2px solid var(--sky4-focus); outline-offset: 1px; }
+            .sky4-limit output, .sky4-nav output { color: var(--sky4-focus); font-variant-numeric: tabular-nums; white-space: nowrap; }
+            .sky4-color button:focus-visible { opacity: 1; }
+            @container (max-width: 27rem) {
+              .sky4-color { display: block; width: 100%; padding-block: 6px; }
+              .sky4-color .formkit-wrapper { flex-direction: row; align-items: center; justify-content: space-between; }
+              .sky4-color button { opacity: 1; min-width: 44px; min-height: 44px; }
+            }
+            @container (max-width: 17rem) {
+              .sky4-palette .formkit-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+              .sky4-feature { width: 100%; padding-block: 0; }
+            }
+            .sky4-feature .formkit-help { margin: 0 0 0 24px; }
+            .sky4-summary { display: flex; gap: 8px; align-items: center; padding: 16px 0 4px; color: var(--sky4-ink); font-size: 14px; font-weight: 600; }
+            .sky4-record, .sky4-record :is(.formkit-wrapper, .formkit-inner, input) {
+              box-sizing: border-box; max-width: 100%; min-width: 0;
+            }
+            .sky4-nav[hidden] { display: none; }
+            .sky4-nav .formkit-wrapper { max-width: 100%; }
+            .sky4-nav .formkit-label { display: flex; align-items: center; justify-content: space-between; }
+            .sky4-nav .drag-handle + div { display: flex; min-width: 0; }
+            .sky4-nav .drag-handle + div > div { flex: none; color: var(--sky4-focus); }
+            .sky4-nav .drag-handle + div > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            .sky4-nav .drag-handle + div > span:first-of-type { flex: none; max-width: 48%; font-weight: 500; }
+            .sky4-nav .drag-handle + div > span + span { margin-inline-start: auto; color: #657286; font-size: 12px; }
+            @media (hover: none) {
+              .sky4-nav .drag-handle, .sky4-nav .drag-handle ~ svg:last-child {
+                box-sizing: border-box; width: 44px; height: 44px; margin-inline: -12px; padding: 13px; opacity: 1;
+              }
+            }
+            @media (hover: hover) {
+              .sky4-choice .formkit-wrapper:hover { border-color: var(--sky4-focus); }
+            }
+            @media (prefers-reduced-motion: no-preference) {
+              .sky4-choice .formkit-wrapper { transition: background-color 120ms ease-out, border-color 120ms ease-out; }
+              .sky4-choice img { transition: transform 120ms ease-out; }
+              .sky4-choice .formkit-wrapper:active img { transform: scale(.96); }
+            }
+        - $formkit: radio
+          id: sky4_section
+          label: 外观分区
+          legend-class: "$reset sr-only"
+          outer-class: sky4-choice sky4-sections
+          ignore: true
+          value: colors
+          options:
+            - { label: 配色, value: colors }
+            - { label: 标识, value: brand }
+            - { label: 布局, value: layout }
+        - $formkit: radio
+          name: color_scheme
+          if: $get(sky4_section).value === 'colors'
+          preserve: true
+          label: 明暗模式
+          value: auto
+          outer-class: sky4-choice
+          __raw__sectionsSchema: &sky4_options
+            label:
+              children:
+                - $el: img
+                  attrs:
+                    src: $option.render
+                    alt: ""
+                - $option.label
+          options:
+            - label: 跟随系统
+              value: auto
+              render: /themes/theme-sky-blog-4/assets/settings/mode-auto.svg
+            - label: 浅色
+              value: light
+              render: /themes/theme-sky-blog-4/assets/settings/mode-light.svg
+            - label: 深色
+              value: dark
+              render: /themes/theme-sky-blog-4/assets/settings/mode-dark.svg
+        - $formkit: radio
+          id: sky4_palette
+          name: palette
+          if: $get(sky4_section).value === 'colors'
+          preserve: true
+          label: 强调色
+          value: custom
+          outer-class: sky4-choice sky4-palette
+          __raw__sectionsSchema: *sky4_options
+          options:
+            - label: 珊瑚
+              value: coral
+              render: /themes/theme-sky-blog-4/assets/settings/palette-coral.svg
+            - label: 松绿
+              value: pine
+              render: /themes/theme-sky-blog-4/assets/settings/palette-pine.svg
+            - label: 靛蓝
+              value: indigo
+              render: /themes/theme-sky-blog-4/assets/settings/palette-indigo.svg
+            - label: 自定义
+              value: custom
+              render: /themes/theme-sky-blog-4/assets/settings/palette-custom.svg
+        - $formkit: color
+          outer-class: sky4-color
+          if: $get(sky4_section).value === 'colors' && $get(sky4_palette).value === 'custom'
+          preserve: true
+          name: primary_color
+          label: 主色
+          value: "#FF2442"
+        - $formkit: color
+          outer-class: sky4-color
+          if: $get(sky4_section).value === 'colors' && $get(sky4_palette).value === 'custom'
+          preserve: true
+          name: secondary_color
+          label: 辅助色
+          value: "#E91536"
+        - $formkit: color
+          outer-class: sky4-color
+          if: $get(sky4_section).value === 'colors' && $get(sky4_palette).value === 'custom'
+          preserve: true
+          name: highlight_color
+          label: 高光色
+          value: "#FF6878"
+        # 旧站的标识和密度在独立分组。只给子控件默认值，避免重载时覆盖旧配置。
+        - $formkit: group
+          name: brand
+          id: sky4_brand
+          key: sky4-brand
+          if: $get(sky4_section).value === 'brand'
+          preserve: true
+          __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
+          children:
+            # 仅浏览页签也会挂载子控件。实际改动后才取代旧分组。
+            - $formkit: hidden
+              name: edited
+              key: brand-edited
+              if: $get(sky4_brand).state.dirty
+              preserve: true
+              value: true
+            - $formkit: radio
+              id: brand_display
+              key: brand-display
+              name: display
+              label: 显示方式
+              value: text
+              outer-class: sky4-choice
+              __raw__sectionsSchema: *sky4_options
+              options:
+                - label: 图标
+                  value: logo
+                  render: /themes/theme-sky-blog-4/assets/settings/brand-icon.svg
+                - label: 文字
+                  value: text
+                  render: /themes/theme-sky-blog-4/assets/settings/brand-text.svg
+                - label: 图片
+                  value: image
+                  render: /themes/theme-sky-blog-4/assets/settings/brand-image.svg
+            - $formkit: group
+              __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
+              id: brand_logo_settings
+              name: logo
+              key: brand-logo-settings
+              preserve: true
+              if: $get(brand_display).value === 'logo'
+              value:
+                source: iconify
+                icon: ""
+                svg: ""
+              children:
+                - $formkit: radio
+                  outer-class: sky4-choice sky4-source
+                  id: brand_logo_source
+                  name: source
+                  label: 来源
+                  value: iconify
+                  options:
+                    - label: 图标库
+                      value: iconify
+                    - label: 自定义
+                      value: svg
+                - $formkit: iconify
+                  id: brand_logo_icon
+                  name: icon
+                  key: brand-logo-icon
+                  preserve: true
+                  if: $get(brand_logo_source).value === 'iconify'
+                  label: 图标
+                  format: svg
+                  value-only: true
+                - $formkit: code
+                  id: brand_logo_svg
+                  name: svg
+                  key: brand-logo-svg
+                  preserve: true
+                  if: $get(brand_logo_source).value === 'svg'
+                  label: SVG 代码
+                  help: 仅支持静态图形
+                  language: html
+                  height: 120
+                  value: ""
+            - $formkit: group
+              __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
+              id: brand_text_settings
+              name: text
+              key: brand-text-settings
+              preserve: true
+              if: $get(brand_display).value === 'text'
+              value:
+                title: ""
+                subtitle: ""
+              children:
+                - $formkit: text
+                  name: title
+                  key: brand-title
+                  label: 标题
+                  value: ""
+                  placeholder: 默认使用站点标题
+                - $formkit: text
+                  name: subtitle
+                  key: brand-subtitle
+                  label: 副标题
+                  value: ""
+                  placeholder: 选填
+            - $formkit: group
+              __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
+              id: brand_image_settings
+              name: image
+              key: brand-image-settings
+              preserve: true
+              if: $get(brand_display).value === 'image'
+              value:
+                url: ""
+              children:
+                - $formkit: attachment
+                  name: url
+                  key: brand-image-url
+                  label: 图片
+                  accepts:
+                    - image/*
+                  width: 104
+                  aspectRatio: 1/1
+                  help: 正方形，默认用站点 Logo
+        - $formkit: group
+          name: layout
+          id: sky4_layout
+          key: sky4-layout
+          if: $get(sky4_section).value === 'layout'
+          preserve: true
+          __raw__sectionsSchema: { outer: { $el: div, children: $slots.default } }
+          children:
+            - $formkit: hidden
+              name: edited
+              key: layout-edited
+              if: $get(sky4_layout).state.dirty
+              preserve: true
+              value: true
+            - $formkit: radio
+              name: sidebar_density
+              key: layout-sidebar
+              label: 桌面侧栏
+              outer-class: sky4-choice sky4-density
+              __raw__sectionsSchema: *sky4_options
+              value: balanced
+              options:
+                - label: 标准
+                  value: balanced
+                  render: /themes/theme-sky-blog-4/assets/settings/sidebar-balanced.svg
+                - label: 紧凑
+                  value: compact
+                  render: /themes/theme-sky-blog-4/assets/settings/sidebar-compact.svg
+            - $formkit: radio
+              name: feed_density
+              key: layout-feed
+              label: 卡片间距
+              outer-class: sky4-choice sky4-density
+              __raw__sectionsSchema: *sky4_options
+              value: balanced
+              options:
+                - label: 标准
+                  value: balanced
+                  render: /themes/theme-sky-blog-4/assets/settings/feed-balanced.svg
+                - label: 紧凑
+                  value: compact
+                  render: /themes/theme-sky-blog-4/assets/settings/feed-compact.svg
+    - group: content
+      label: 首页
+      formSchema:
+        - $el: style
+          attrs: { hidden: true, class: sky4-settings }
+          children: *sky4_css
+        - $formkit: range
+          name: home_moment_count
+          id: sky4_moments
+          number: integer
+          outer-class: sky4-limit
+          label: 首批瞬间
+          __raw__sectionsSchema:
+            label:
+              children:
+                - $label
+                - $el: output
+                  attrs: { for: sky4_moments }
+                  children: '$: $value + " 条"'
+          value: 24
+          min: 6
+          max: 60
+          step: 1
+          help: 需瞬间插件
+        - $formkit: checkbox
+          name: show_home_channels
+          label: 视图切换
+          value: true
+          help: 日常和影集，或文章分类
+    - group: navigation
+      label: 导航
+      formSchema:
+        - $el: style
+          attrs: { hidden: true, class: sky4-settings }
+          children: *sky4_css
+        - $formkit: switch
+          id: sky4_sync_menu
+          name: sync_menu
+          label: 使用站点菜单
+          value: false
+        - $formkit: array
+          name: items
+          id: sky4_nav_items
+          label: 栏目
+          outer-class: sky4-nav
+          addLabel: 添加栏目
+          emptyText: 使用默认栏目
+          min: 0
+          max: 4
+          itemLabels:
+            - { type: iconify, label: $value.icon }
+            - { type: text, label: $value.name }
+            - { type: text, label: $value.href }
+          value:
+            - name: 首页
+              href: /
+              icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path fill="currentColor" fill-opacity=".14" d="M2.8 10.4 12 2.4l9.2 8v9.3a1.7 1.7 0 0 1-1.7 1.7H4.5a1.7 1.7 0 0 1-1.7-1.7z"/><path d="M9.4 21.4v-5.9a1.4 1.4 0 0 1 1.4-1.4h2.4a1.4 1.4 0 0 1 1.4 1.4v5.9"/></svg>'
+              blank: false
+            - name: 文章
+              href: /archives
+              icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect fill="currentColor" fill-opacity=".14" x="3.1" y="2.4" width="17.8" height="19.2" rx="3"/><path d="M7.8 8h8.4M7.8 12h8.4M7.8 16h5.4"/></svg>'
+              blank: false
+            - name: 分类
+              href: /categories
+              icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.7" fill="currentColor" fill-opacity=".14"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7" fill="currentColor" fill-opacity=".14"/></svg>'
+              blank: false
+            - name: 标签
+              href: /tags
+              icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path fill="currentColor" fill-opacity=".14" d="M21.3 14.1 14.1 21.3a2 2 0 0 1-2.8 0L2.7 12.7V2.7h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.7" cy="7.7" r="1.3" fill="currentColor" stroke="none"/></svg>'
+              blank: false
+          children:
+            - $formkit: text
+              name: name
+              label: 名称
+              validation: required
+              placeholder: 关于
+            - $formkit: text
+              name: href
+              label: 链接
+              placeholder: /about
+              validation:
+                - [required]
+                - [starts_with, "/", "https://", "http://", "mailto:", "tel:"]
+              validationMessages: { starts_with: 请以 / 开头，或填写完整链接 }
+            - $formkit: iconify
+              name: icon
+              label: 图标
+              format: svg
+              value-only: true
+              value: ""
+            - $formkit: switch
+              name: blank
+              label: 新窗口
+              value: false
+          __raw__sectionsSchema:
+            outer:
+              attrs:
+                hidden: $get(sky4_sync_menu).value === true
+            label:
+              children:
+                - $label
+                - $el: output
+                  children: '$: $value.length + "/4"'
+        - $formkit: menuSelect
+          name: menu
+          label: 菜单
+          outer-class: sky4-nav
+          placeholder: 主菜单
+          searchable: true
+          clearable: true
+          autoSelect: false
+          value: ""
+          help: 只显示前 4 个一级栏目
+          __raw__sectionsSchema:
+            outer:
+              attrs:
+                hidden: $get(sky4_sync_menu).value !== true
+    - group: behavior
+      label: 功能
+      formSchema:
+        - $el: style
+          attrs: { hidden: true, class: sky4-settings }
+          children: *sky4_css
+        - $el: h3
+          attrs: { class: sky4-summary }
+          children:
+            - $el: img
+              attrs: { src: /themes/theme-sky-blog-4/assets/settings/navigation.svg, alt: "", width: 18, height: 18 }
+            - 工具
+        - $formkit: checkbox
+          name: show_search
+          outer-class: sky4-feature
+          label: 搜索
+          value: true
+          help: 需搜索组件
+        - $formkit: checkbox
+          name: show_login
+          outer-class: sky4-feature
+          label: 登录
+          value: true
+        - $formkit: checkbox
+          name: show_theme_toggle
+          outer-class: sky4-feature
+          label: 明暗切换
+          value: true
+        - $el: h3
+          attrs: { class: sky4-summary }
+          children:
+            - $el: img
+              attrs: { src: /themes/theme-sky-blog-4/assets/settings/interaction.svg, alt: "", width: 18, height: 18 }
+            - 互动
+        - $formkit: checkbox
+          name: show_comments
+          outer-class: sky4-feature
+          label: 评论
+          value: true
+          help: 需评论组件
+        - $formkit: checkbox
+          name: show_upvotes
+          outer-class: sky4-feature
+          label: 点赞
+          value: true
+        - $formkit: checkbox
+          name: show_share
+          outer-class: sky4-feature
+          label: 分享
+          value: true
+    - group: footer
+      label: 备案
+      formSchema:
+        - $el: style
+          attrs: { hidden: true, class: sky4-settings }
+          children: *sky4_css
+        - $el: h3
+          attrs: { class: sky4-summary }
+          children:
+            - $el: img
+              attrs: { src: /themes/theme-sky-blog-4/assets/settings/icp.svg, alt: "", width: 18, height: 18 }
+            - ICP 备案
+        - $formkit: checkbox
+          id: footer_icp
+          name: show_record
+          label: 显示号码
+          value: false
+        - $formkit: text
+          name: record_number
+          key: footer-icp-number
+          preserve: true
+          if: $get(footer_icp).value === true
+          label: 备案号
+          outer-class: sky4-record
+          placeholder: 京ICP备XXXXXXXX号
+          value: ""
+        - $formkit: url
+          name: record_link
+          key: footer-icp-link
+          preserve: true
+          if: $get(footer_icp).value === true
+          label: 查询链接
+          value: "https://beian.miit.gov.cn/"
+          outer-class: sky4-record
+          validation:
+            - [starts_with, "https://", "http://"]
+          validationMessages: { starts_with: 仅支持 HTTP 或 HTTPS }
+          help: 留空用工信部官网
+        - $formkit: iconify
+          name: record_icon
+          key: footer-icp-icon
+          outer-class: sky4-record
+          preserve: true
+          if: $get(footer_icp).value === true
+          label: 图标
+          format: svg
+          value-only: true
+          help: 留空用内置图标
+          value: ""
+        - $el: h3
+          attrs: { class: sky4-summary }
+          children:
+            - $el: img
+              attrs: { src: /themes/theme-sky-blog-4/assets/settings/police.svg, alt: "", width: 18, height: 18 }
+            - 公网安备
+        - $formkit: checkbox
+          id: footer_police
+          name: show_public_security
+          label: 显示号码
+          value: false
+        - $formkit: text
+          name: public_security_number
+          key: footer-police-number
+          preserve: true
+          if: $get(footer_police).value === true
+          label: 备案号
+          outer-class: sky4-record
+          placeholder: 京公网安备XXXXXXXXXXXXXX号
+          value: ""
+        - $formkit: url
+          name: public_security_link
+          key: footer-police-link
+          preserve: true
+          if: $get(footer_police).value === true
+          label: 查询链接
+          value: "https://beian.mps.gov.cn/"
+          outer-class: sky4-record
+          validation:
+            - [starts_with, "https://", "http://"]
+          validationMessages: { starts_with: 仅支持 HTTP 或 HTTPS }
+          help: 默认按 14 位号码查询
+        - $formkit: iconify
+          name: public_security_icon
+          key: footer-police-icon
+          outer-class: sky4-record
+          preserve: true
+          if: $get(footer_police).value === true
+          label: 图标
+          format: svg
+          value-only: true
+          help: 留空用内置图标
+          value: ""

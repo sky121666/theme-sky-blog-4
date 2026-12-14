@@ -1,0 +1,92 @@
+<header class="profile-header">
+  <span
+    class="profile-avatar"
+    th:classappend="${#strings.isEmpty(author.spec.avatar)} ? 'profile-avatar--initial'"
+  >
+    <img
+      th:if="${not #strings.isEmpty(author.spec.avatar)}"
+      th:src="${author.spec.avatar}"
+      th:alt="#{common.avatar(${displayName})}"
+      width="96"
+      height="96"
+      decoding="async"
+    />
+    <span
+      th:unless="${not #strings.isEmpty(author.spec.avatar)}"
+      class="profile-initial"
+      aria-hidden="true"
+      th:text="${#strings.substring(displayName, 0, 1)}"
+    >A</span>
+  </span>
+
+  <div class="profile-heading">
+    <h1 class="profile-name" th:text="${displayName}">作者</h1>
+    <p class="profile-handle" th:text="|@${authorName}|">@author</p>
+    <p class="profile-stats">
+      <!-- 全部瞬间包含纯文字，影集另行统计。 -->
+      <span class="profile-stat" th:if="${hasMoments and momentsTotal != null}">
+        <svg
+          class="profile-stat-icon"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3.6c.8 5 3.4 7.6 8.4 8.4-5 .8-7.6 3.4-8.4 8.4-.8-5-3.4-7.6-8.4-8.4 5-.8 7.6-3.4 8.4-8.4Z" />
+        </svg>
+        <strong th:text="${momentsTotal}">0</strong>
+        <span class="profile-stat-label" th:text="#{nav.moments}">瞬间</span>
+      </span>
+      <span class="profile-stat">
+        <svg
+          class="profile-stat-icon"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6.3 3.6h6.4l5 5v11.8H6.3z" />
+          <path d="M12.7 3.6v5h5" />
+          <path d="M9.1 13.2h5.4M9.1 16.4h3.4" />
+        </svg>
+        <strong th:text="${posts.total}">0</strong>
+        <span class="profile-stat-label" th:text="#{profile.posts}">文章</span>
+      </span>
+    </p>
+  </div>
+
+  <button
+    type="button"
+    th:if="${showShare}"
+    class="profile-share"
+    data-share
+    th:attr="data-share-url=${author.status?.permalink},data-share-title=${displayName}"
+    th:aria-label="#{profile.shareProfile}"
+  >
+    <include src="share-icon.html"></include>
+    <span class="profile-share-label" aria-hidden="true" th:text="#{profile.shareProfile}">分享主页</span>
+  </button>
+
+  <div class="profile-bio-wrap" th:if="${not #strings.isEmpty(author.spec.bio)}">
+    <p class="profile-bio" id="profile-bio" th:text="${author.spec.bio}">作者简介</p>
+    <button
+      type="button"
+      class="profile-bio-toggle"
+      hidden
+      aria-controls="profile-bio"
+      aria-expanded="false"
+      th:text="#{profile.bioExpand}"
+      th:attr="data-expand=#{profile.bioExpand},data-collapse=#{profile.bioCollapse}"
+    >展开</button>
+  </div>
+</header>

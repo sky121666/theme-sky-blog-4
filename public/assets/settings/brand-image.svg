@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="48" viewBox="0 0 72 48">
+  <title>图片</title>
+  <rect x="0" y="0" width="72" height="48" rx="6" fill="#f3f5f9"/>
+  <rect x="19" y="11" width="34" height="26" rx="5" fill="#dce3ed"/>
+  <path d="m19 30 8-9q1.5-2 3 0l9 10 6-6q1.5-2 3 0l5 6v1q0 5-5 5H24q-5 0-5-5Z" fill="#657a95"/>
+  <circle cx="41.5" cy="18" r="3.5" fill="#ff465d"/>
+</svg>

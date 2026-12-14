@@ -1,0 +1,23 @@
+    <meta name="theme-color" content="#FAFAFB" />
+    <th:block th:with="colors=${theme?.config?.appearance}">
+      <script th:inline="javascript">
+        Object.assign(document.documentElement.dataset, {
+          colorScheme: /*[[${colors?.color_scheme ?: 'auto'}]]*/ 'auto',
+          themeToggleEnabled: /*[[${theme?.config?.behavior?.show_theme_toggle != false}]]*/ true,
+          brandPalette: /*[[${colors?.palette ?: 'custom'}]]*/ 'custom',
+          brandPrimary: /*[[${colors?.primary_color ?: ''}]]*/ '',
+          brandSecondary: /*[[${colors?.secondary_color ?: ''}]]*/ '',
+          brandHighlight: /*[[${colors?.highlight_color ?: ''}]]*/ '',
+        })
+      </script>
+    </th:block>
+    <include src="theme-mode.html"></include>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, -apple-system, "PingFang SC", sans-serif; }
+      body { box-sizing: border-box; min-height: 100dvh; margin: 0; display: grid; place-items: center; padding: 24px; background: #fff; color: #333; text-align: center; }
+      .error-code { color: var(--brand-interactive, #d90e32); font-size: clamp(56px, 12vw, 84px); font-weight: 800; line-height: 1; }
+      h1 { margin: 16px 0 0; font-size: 20px; } p { max-width: 36rem; margin: 8px auto 0; color: #666; font-size: 14px; line-height: 1.7; }
+      a { display: inline-block; margin-top: 24px; padding: 12px 24px; border-radius: 999px; background: var(--brand-action, #d90e32); color: #fff; text-decoration: none; font-size: 14px; }
+      a:focus-visible { outline: 3px solid var(--brand-interactive, #d90e32); outline-offset: 3px; }
+      .dark body { background: #101114; color: #fff; } .dark p { color: #b3b3b3; }
+    </style>

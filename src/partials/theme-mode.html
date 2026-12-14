@@ -1,0 +1,122 @@
+  <script>
+    (() => {
+      const root = document.documentElement
+      // 竖屏时与最大可用视口比较，识别上方已有工具栏的 Android 容器。
+      if (/Android/i.test(navigator.userAgent)) {
+        root.style.setProperty('--android-screen-height', Math.max(screen.width, screen.height) + 'px')
+      }
+      const storageKey = 'skyblog4-color-scheme'
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+      const { colorScheme } = root.dataset
+      const configuredMode = ['light', 'dark', 'auto'].includes(colorScheme) ? colorScheme : 'auto'
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const colorPattern = /^#[\da-f]{6}$/i
+      const toRgb = (value) => {
+        const hex = value.slice(1)
+        return [0, 2, 4].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16))
+      }
+      const toHex = (channels) => `#${channels.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+      const mixHex = (from, to, amount) => {
+        const fromRgb = toRgb(from)
+        const toRgbValue = toRgb(to)
+        return toHex(fromRgb.map((channel, index) => channel + (toRgbValue[index] - channel) * amount))
+      }
+      const luminance = (value) => toRgb(value)
+        .map((channel) => {
+          const normalized = channel / 255
+          return normalized > 0.04045 ? ((normalized + 0.055) / 1.055) ** 2.4 : normalized / 12.92
+        })
+        .reduce((total, channel, index) => total + channel * [0.2126, 0.7152, 0.0722][index], 0)
+      const contrast = (first, second) => {
+        const values = [luminance(first), luminance(second)].sort((a, b) => b - a)
+        return (values[0] + 0.05) / (values[1] + 0.05)
+      }
+      const ensureContrast = (foreground, background, toward, target = 4.5) => {
+        if (contrast(foreground, background) >= target) return foreground.toUpperCase()
+        for (const step of Array.from({ length: 100 }, (_, index) => index + 1)) {
+          const candidate = mixHex(foreground, toward, step / 100)
+          if (contrast(candidate, background) >= target) return candidate
+        }
+        return toward
+      }
+      const { brandPalette, brandPrimary, brandSecondary, brandHighlight } = root.dataset
+      const palettes = {
+        coral: ['#FF2442', '#E91536', '#FF6878'],
+        pine: ['#098273', '#075E57', '#54C9A0'],
+        indigo: ['#535AD8', '#4436AC', '#9699FA'],
+      }
+      const colors = Object.hasOwn(palettes, brandPalette)
+        ? palettes[brandPalette]
+        : [brandPrimary, brandSecondary, brandHighlight].map((value, index) =>
+            colorPattern.test(value || '') ? value : palettes.coral[index])
+      const [primaryColor, secondaryColor, highlightColor] = colors
+      root.style.setProperty('--brand-primary', primaryColor)
+      root.style.setProperty('--brand-secondary', secondaryColor)
+      root.style.setProperty('--brand-highlight', highlightColor)
+      root.style.setProperty('--brand-action', ensureContrast(primaryColor, '#FFFFFF', '#000000'))
+      root.style.setProperty('--brand-interactive-light', ensureContrast(primaryColor, '#FAFAFB', '#000000'))
+      root.style.setProperty('--brand-interactive-dark', ensureContrast(primaryColor, '#101114', '#FFFFFF'))
+      const canToggle = root.dataset.themeToggleEnabled !== 'false'
+      const storedMode = (() => {
+        if (!canToggle) return null
+        try {
+          const value = window.localStorage.getItem(storageKey)
+          return value === 'light' || value === 'dark' ? value : null
+        } catch {
+          return null
+        }
+      })()
+      let mode = storedMode || configuredMode
+
+      const applyTheme = () => {
+        const isDark = mode === 'dark' || (mode === 'auto' && mediaQuery.matches)
+        root.classList.toggle('dark', isDark)
+        root.dataset.colorScheme = mode
+        root.style.colorScheme = isDark ? 'dark' : 'light'
+        document.querySelector('meta[name="theme-color"]').content = isDark ? '#101114' : '#FAFAFB'
+        root.style.setProperty('--brand-interactive', `var(--brand-interactive-${isDark ? 'dark' : 'light'})`)
+        window.dispatchEvent(new CustomEvent('skyblog4:color-scheme-change', { detail: { mode, isDark } }))
+      }
+
+      let transitionSequence = 0
+      const runThemeTransition = (origin) => {
+        if (reducedMotionQuery.matches || typeof document.startViewTransition !== 'function') {
+          applyTheme()
+          return
+        }
+
+        const transitionId = ++transitionSequence
+        root.style.setProperty('--theme-transition-x', `${origin?.x ?? window.innerWidth / 2}px`)
+        root.style.setProperty('--theme-transition-y', `${origin?.y ?? window.innerHeight / 2}px`)
+        root.classList.add('is-theme-transitioning')
+
+        try {
+          const transition = document.startViewTransition(applyTheme)
+          const clearTransitionState = () => {
+            if (transitionId !== transitionSequence) return
+            root.classList.remove('is-theme-transitioning')
+            root.style.removeProperty('--theme-transition-x')
+            root.style.removeProperty('--theme-transition-y')
+          }
+          transition.finished.then(clearTransitionState, clearTransitionState)
+        } catch {
+          root.classList.remove('is-theme-transitioning')
+          applyTheme()
+        }
+      }
+
+      window.skyblog4Theme = {
+        toggleColorScheme(origin) {
+          if (!canToggle) return
+          mode = root.classList.contains('dark') ? 'light' : 'dark'
+          try { window.localStorage.setItem(storageKey, mode) } catch {}
+          runThemeTransition(origin)
+        },
+      }
+
+      applyTheme()
+      mediaQuery.addEventListener('change', () => {
+        if (mode === 'auto') applyTheme()
+      })
+    })()
+  </script>

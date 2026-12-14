@@ -1,0 +1,14 @@
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: theme-sky-blog-4-menu-icon
+spec:
+  targetRef:
+    group: ""
+    kind: MenuItem
+  formSchema:
+    - $formkit: iconify
+      name: icon
+      label: 栏目图标
+      format: svg
+      value-only: true

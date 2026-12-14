@@ -1,0 +1,60 @@
+<div class="archive-chart" data-archive-chart hidden role="group" th:aria-label="#{article.activity}">
+  <div class="ac-scroll"></div>
+</div>
+<style>
+  .archive-page .archive-title { display: inline-flex; align-items: center; gap: 8px; }
+  .archive-title svg { flex: none; }
+  .archive-heading:has([data-archive-size]:not([hidden])) .archive-title svg { display: none; }
+  .archive-heading:has([data-archive-size]:not([hidden])) .archive-title::before {
+    content: "";
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: conic-gradient(var(--brand-interactive) calc(var(--loaded) * 1turn), var(--color-scroll) 0);
+    mask: radial-gradient(closest-side, transparent 70%, black 76%);
+  }
+  .archive-page .archive-entry { scroll-margin-top: calc(var(--app-bar-height) + 20px); }
+
+  .archive-chart {
+    --chart-current: var(--brand-interactive);
+    --chart-aux: var(--color-link);
+    --chart-num: var(--color-sub);
+    margin-top: 18px;
+    padding: 13px 12px 9px;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+  .archive-chart[hidden] { display: none; }
+  .ac-scroll {
+    display: flex; gap: 6px;
+    overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;
+  }
+  .ac-bar {
+    display: flex; flex: 1 0 auto; min-width: 44px; min-height: 44px;
+    flex-direction: column; align-items: center; justify-content: flex-end;
+    padding: 4px 0 2px; border-radius: 8px;
+    color: var(--color-faint); text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ac-bar:focus-visible { outline: 2px solid var(--chart-current); outline-offset: -2px; }
+  .ac-bar b { color: var(--chart-num); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ac-bar i {
+    display: block; width: 12px; margin: 4px 0 5px;
+    height: max(2px, calc(var(--bar) * 32px));
+    border-radius: 3px 3px 1px 1px; background: var(--chart-aux);
+  }
+  .ac-bar[aria-current] small {
+    color: var(--color-ink);
+    text-decoration: underline 2px;
+    text-underline-offset: 2px;
+  }
+  .ac-bar[aria-current] i { background: var(--chart-current); }
+  .ac-bar:active, .archive-entry:focus { background: var(--color-blush); }
+  .ac-bar:active i { opacity: .68; }
+  .ac-bar small { font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (hover: hover) {
+    .ac-bar:hover { background: var(--color-blush); }
+  }
+</style>

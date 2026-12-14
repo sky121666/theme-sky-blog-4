@@ -1,0 +1,109 @@
+/* ── PJAX：请求期间保留旧内容，新内容就绪后再轻微落位 ── */
+@keyframes pjax-settle {
+  from { opacity: 0.82; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* 切换瞬间筛选时只有下方列表入场。保持同一动画目标，跨断点不重播。 */
+.page-enter:not(:has(.filter-sticky + .moment-feed)),
+.page-enter .filter-sticky + .moment-feed { animation: pjax-settle 0.2s var(--ease-soft); }
+a[data-pjax][aria-busy=true] { opacity: .62; }
+html::after {
+  content: "";
+  position: fixed;
+  z-index: 120;
+  inset: 0 auto auto 0;
+  width: 38%;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--brand-gradient);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-110%) scaleX(0.2);
+  transition: opacity var(--duration-fast) ease;
+}
+html:is(.is-pjax-loading, .is-detail-loading)::after {
+  opacity: 1;
+  /* 延迟显现：短请求在 delay 内完成则进度条从不出现，移除类时无延迟立即淡出 */
+  transition-delay: var(--duration-fast);
+  animation: pjax-global-progress 1.1s var(--ease-soft) infinite;
+}
+@keyframes pjax-global-progress {
+  from { transform: translateX(-110%) scaleX(0.2); }
+  55% { transform: translateX(125%) scaleX(1.25); }
+  to { transform: translateX(285%) scaleX(0.45); }
+}
+.app-status {
+  position: fixed;
+  z-index: 130;
+  inset: auto 16px calc(88px + env(safe-area-inset-bottom)) auto;
+  max-width: min(360px, calc(100vw - 32px));
+  overflow-wrap: anywhere;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  color: var(--color-ink);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.16);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+}
+@media (min-width: 1024px) {
+  .app-status { inset-block-end: max(18px, env(safe-area-inset-bottom)); }
+}
+.app-status:empty { visibility: hidden; }
+.app-status.is-visible { opacity: 1; transform: translateY(0); }
+
+/* 只缩放照片本身，保持点击目标与下方文字的位置稳定。 */
+.moment-cover, .post-card-owner, .moment-owner { -webkit-tap-highlight-color: transparent; }
+:is(.moment-cover, .post-card-owner, .moment-owner):focus-visible {
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moment-cover { transition: transform var(--duration-instant) var(--ease-out); }
+  .moment-cover:active { transform: scale(0.977); }
+  [data-author-link] img { transition: transform var(--duration-instant) var(--ease-out); }
+  [data-author-link]:active img { transform: scale(0.92); }
+}
+@media (hover: hover) and (pointer: fine) {
+  a[data-author-link]:hover { color: var(--brand-interactive); }
+}
+
+/* 侧栏和手机底栏沿用同一套双色图标。 */
+.side-nav-item.active .nav-icon { color: var(--brand-interactive); }
+
+/* ── 评论区 ─────────────────────────────────── */
+/* 评论内部的回复与点赞由 PluginCommentWidget 在 Shadow DOM 内管理，
+   文章 / 瞬间本身的点赞则由主题的 Halo Tracker 按钮管理。 */
+comment-widget {
+  --halo-cw-primary-1-color: var(--brand-action) !important;
+  --halo-cw-primary-2-color: color-mix(in srgb, var(--brand-action) 82%, #000) !important;
+  --halo-cw-primary-3-color: color-mix(in srgb, var(--brand-action) 14%, var(--color-surface)) !important;
+  --halo-cw-muted-1-color: color-mix(in srgb, var(--color-line) 64%, transparent) !important;
+}
+/* 插件正文框使用 0.875em。让触屏上的实际输入字号达到 16px，避免 Safari 聚焦时放大整页。 */
+@media (pointer: coarse) {
+  comment-widget { --halo-cw-base-font-size: max(1rem, 18.3px); }
+}
+.post-comments {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 44%, transparent);
+}
+.sheet-content .post-comments { margin-bottom: 8px; }
+
+/* 尊重减弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .xhs-card .cover img { opacity: 1; filter: none; transform: none; }
+  html:is(.is-pjax-loading, .is-detail-loading)::after { width: 100%; animation: none !important; transform: none; }
+  .moment-card:hover .moment-cover > img.is-loaded,
+  .side-nav-item:hover svg,
+  .side-nav-item:active,
+  .mobile-app-dock .mobile-dock-item:active,
+  :is(.mobile-utility-button, .side-utility-button, .upvote-button, .content-action-button):active { transform: none; }
+  /* 无限动画在 0.01ms 下会变成每帧重绘，必须整条关闭而不是压缩时长 */
+  .xhs-card .cover::before { animation: none !important; opacity: 0; }
+}

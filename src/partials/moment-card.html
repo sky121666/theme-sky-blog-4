@@ -1,0 +1,96 @@
+<!--/* @halo-contract plugin=PluginMoments surface=template contract=1.16.1 */-->
+<div class="masonry moment-masonry pt-1" data-masonry
+  th:with="ownerNames=${moments.items.?[spec != null and !#strings.isEmpty(spec.owner)].![spec.owner]},
+    ownerContributors=${#lists.isEmpty(ownerNames) ? {} : (contributorFinder.getContributors(ownerNames) ?: {})},
+    authorContributors=${ownerContributors.?[#this != null and !#strings.isEmpty(name) and !#strings.isEmpty(permalink) and metadata?.annotations != null]}">
+  <article
+    th:each="moment, momentStat : ${moments.items}"
+    class="xhs-card moment-card animate-card-in"
+    data-moment-card
+    th:classappend="${moment.spec.content == null or #lists.isEmpty(moment.spec.content.medium)} ? ' moment-card--text'"
+    th:attr="data-moment-url=${momentUrl},data-comment-count=${showComments ? commentCount : null}"
+    th:with="content=${moment.spec.content},
+      momentUrl=@{/moments/{name}(name=${moment.metadata.name})},
+      authorMatches=${#lists.isEmpty(authorContributors) ? {} : authorContributors.?[name == #root.moment.spec.owner]},
+      authorCandidate=${#lists.isEmpty(authorMatches) ? null : authorMatches[0]},
+      authorRoleNames=${authorCandidate != null and authorCandidate.metadata != null and authorCandidate.metadata.annotations != null ? authorCandidate.metadata.annotations['rbac.authorization.halo.run/role-names'] : null},
+      authorHasAccessRole=${authorRoleNames != null and profileRoles.^[#strings.contains(#root.authorRoleNames, #this)] != null},
+      author=${authorCandidate != null and !#strings.isEmpty(authorCandidate.name) and authorCandidate.name != 'ghost' and !#strings.isEmpty(authorCandidate.permalink) and authorHasAccessRole ? authorCandidate : null},
+      ownerName=${author != null and !#strings.isEmpty(author.displayName) ? author.displayName : (moment.owner?.displayName ?: #messages.msg('common.anonymous'))},
+      upvoteCount=${moment.stats != null and moment.stats.upvote != null ? moment.stats.upvote : 0},
+      commentCount=${moment.stats != null ? (moment.stats.approvedComment != null ? moment.stats.approvedComment : (moment.stats.totalComment != null ? moment.stats.totalComment : 0)) : 0}"
+  >
+    <th:block th:if="${content != null and not #lists.isEmpty(content.medium)}" th:with="mediaCount=${#lists.size(content.medium)}">
+      <a class="moment-cover" th:href="${momentUrl}" data-open-moment th:aria-label="#{moment.openWithMedia(${ownerName},${mediaCount})}"
+        th:attr="aria-describedby=${content.medium[0].type.name == 'VIDEO'} ? |video-info-${moment.metadata.name}| : null">
+        <th:block th:each="medium, mediumStat : ${content.medium}">
+          <img th:if="${mediumStat.index == 0 and medium.type.name == 'PHOTO'}" th:src="${medium.url}" th:alt="#{moment.coverAlt(${ownerName})}" th:loading="${momentStat.index == 0} ? 'eager' : 'lazy'" th:attr="fetchpriority=${momentStat.index == 0 ? 'high' : 'auto'}" decoding="async" />
+          <video th:if="${mediumStat.index == 0 and medium.type.name == 'VIDEO'}" th:src="${medium.url}" muted playsinline preload="none" data-moment-card-video th:aria-label="#{moment.videoBy(${ownerName})}"></video>
+          <span th:if="${mediumStat.index == 0 and medium.type.name == 'AUDIO'}" class="moment-cover-placeholder">
+            <span th:text="#{moment.audio}">语音瞬间</span>
+          </span>
+          <span th:if="${mediumStat.index == 0 and medium.type.name == 'POST'}" class="moment-cover-placeholder">
+            <span th:text="#{moment.relatedPost}">关联文章</span>
+          </span>
+        </th:block>
+        <include src="video-badge.html" when="${content.medium[0].type.name == 'VIDEO'}"></include>
+        <span th:if="${content.medium[0].type.name != 'PHOTO' and content.medium[0].type.name != 'VIDEO'}" class="moment-cover-kind" th:text="${content.medium[0].type.name == 'AUDIO'} ? #{moment.audioShort} : #{moment.postShort}">音频</span>
+        <span th:if="${mediaCount > 1}" class="moment-cover-count" aria-hidden="true">
+          <include src="partials/album-icon.html"></include>
+          <span class="moment-cover-count-number" th:text="${mediaCount}">3</span>
+        </span>
+      </a>
+    </th:block>
+
+    <div class="moment-card-body">
+      <span class="moment-card-kind" data-card-code-label hidden th:text="#{moment.codeSnippet}">代码片段</span>
+      <div th:if="${content != null and not #strings.isEmpty(content.html)}" class="moment-card-copy prose-xhs" data-moment-content-source data-moment-tag-source th:utext="${content.html}"></div>
+      <a th:if="${content != null and #lists.isEmpty(content.medium) and not #strings.isEmpty(content.html)}" class="card-read-more" th:href="${momentUrl}" data-open-moment th:aria-label="|#{action.readMore} · ${ownerName}|">
+        <span th:text="#{action.readMore}">阅读全文</span><span aria-hidden="true">↗</span>
+      </a>
+      <div th:if="${not #lists.isEmpty(moment.spec.tags)}" class="moment-card-tags" th:aria-label="#{moments.tags}">
+        <a th:each="tag : ${moment.spec.tags}" th:href="@{/moments(tag=${tag})}" data-pjax th:text="|#${tag}|">#标签</a>
+      </div>
+      <div class="moment-card-meta">
+        <a
+          th:href="${author != null} ? @{/authors/{name}(name=${author.name})} : ${momentUrl}"
+          th:attr="data-author-link=${author != null ? 'true' : null},data-pjax=${author != null ? 'true' : null},data-open-moment=${author == null ? 'true' : null}"
+          class="moment-owner"
+          th:aria-label="${author != null} ? |#{common.author} · ${ownerName}| : #{moment.openBy(${ownerName})}"
+        >
+          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="24" height="24" loading="lazy" />
+          <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-owner-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
+          <span class="moment-byline">
+            <span th:text="${ownerName}">匿名</span>
+            <time class="moment-card-date" th:if="${moment.spec.releaseTime != null}" th:datetime="${moment.spec.releaseTime}" th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd')}">08-04</time>
+          </span>
+        </a>
+        <div th:if="${showVotes or (showComments and commentCount > 0)}" class="moment-stats" th:aria-label="#{moment.interactions}">
+          <button
+            th:if="${showVotes}"
+            type="button"
+            class="upvote-button moment-upvote-button"
+            data-upvote
+            data-upvote-group="moment.halo.run"
+            data-upvote-plural="moments"
+            th:attr="data-upvote-name=${moment.metadata.name},data-upvote-count=${upvoteCount}"
+            th:aria-label="#{action.likeCount(${upvoteCount})}"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.4-8.8 10.2-8.8 10.2S3.2 14.1 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>
+            <span data-upvote-count th:text="${upvoteCount}">0</span>
+          </button>
+          <span th:if="${showComments and commentCount > 0}" class="moment-comment-count" th:aria-label="#{moment.commentCount(${commentCount})}">
+            <include src="comment-icon.html"></include>
+            <span th:text="${commentCount}">0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </article>
+</div>
+<include src="empty-state.html" when="${#lists.isEmpty(moments.items)}" message="{{empty}}">
+  <rect x="3" y="6" width="26" height="20" rx="4" fill="currentColor" fill-opacity=".09"/>
+  <circle cx="11" cy="13" r="2"/>
+  <path d="m4 24 7-6 4 3 6-7 8 8"/>
+</include>

@@ -1,0 +1,69 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ── 主题颜色令牌：最终值可由 Halo 后台配置覆盖 ── */
+  --color-red-50:  #FFF1F2;
+  --color-red-100: #FFDFE3;
+  --color-red-200: #FFC2C9;
+  --color-red-300: #FF98A4;
+  --color-red-400: #FF6878;
+  --color-red-500: #FF2442;  /* 品牌主色：小红书红 */
+  --color-red-600: #E91536;
+  --color-red-700: #C41230;
+
+  /* ── 浅色模式（网页版发现页） ── */
+  --color-cream:   #FFFFFF;
+  --color-page:    #FAFAFB;  /* 页面底色 */
+  --color-surface: #FFFFFF;  /* 抬起表面：弹层面板、浮层菜单 */
+  --color-blush:   #EFF1F4;  /* 搜索框/输入区域 */
+  --color-peach:   #F3F3F3;
+  --color-ink:     #202127;
+  --color-sub:     #555965;
+  --color-faint:   #676B76;  /* 页面底色上保留辅助文字可读性 */
+  --color-line:    #E7E9ED;
+  --color-scroll:  #DDDDDD;  /* 滚动条滑块 */
+  --color-link:    #087463;  /* 话题链接 */
+
+  /* ── 圆角 ── */
+  --radius-card: 0.75rem;
+  --radius-pill: 999px;
+
+  /* ── 字体 ── */
+  --font-sans: "PingFang SC", "Helvetica Neue", Helvetica, "Microsoft YaHei", Arial, system-ui, -apple-system, sans-serif;
+
+  /* ── 动效令牌：指数减速，禁止回弹 ── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.25, 1, 0.5, 1);
+  --duration-instant: 120ms;
+  --duration-fast: 180ms;
+  --duration-state: 260ms;
+  --duration-enter: 360ms;
+  --duration-theme: 520ms;
+
+  --animate-fade-in: fade-in 0.28s var(--ease-soft) both;
+  --animate-card-in: card-in 0.3s var(--ease-out) both;
+  --animate-sheet-up: sheet-up 0.34s var(--ease-out) both;
+  --animate-heart-pop: heart-pop 0.28s var(--ease-out) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(28px) scale(0.985); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes heart-pop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.24); }
+    100% { transform: scale(1); }
+  }
+  @keyframes tab-settle {
+    from { opacity: 0.55; transform: translateY(2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

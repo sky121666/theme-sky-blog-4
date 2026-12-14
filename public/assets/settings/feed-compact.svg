@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="62" viewBox="0 0 104 62">
+  <title>紧凑间距</title>
+  <rect x="0" y="0" width="104" height="62" rx="5" fill="#f3f5f9"/>
+  <rect x="6" y="6" width="29" height="27" rx="3" fill="#9caec4"/>
+  <rect x="6" y="35" width="29" height="21" rx="3" fill="#dce3ed"/>
+  <rect x="37" y="6" width="29" height="16" rx="3" fill="#dce3ed"/>
+  <rect x="37" y="24" width="29" height="32" rx="3" fill="#9caec4"/>
+  <rect x="68" y="6" width="29" height="30" rx="3" fill="#ffaab5"/>
+  <rect x="68" y="38" width="29" height="18" rx="3" fill="#dce3ed"/>
+</svg>

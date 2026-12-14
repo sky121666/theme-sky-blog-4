@@ -1,0 +1,241 @@
+/* ── 限宽瀑布流 ─────────────────────────────── */
+/* 无脚本时使用同列数的 CSS 分栏；脚本接管后改为稳定列，追加卡片不会重排旧内容。 */
+.home-feed { padding: 12px 0 24px; }
+.home-feed-heading { display: flex; min-height: 64px; align-items: center; justify-content: space-between; gap: 16px; }
+.home-feed-heading h2 { font-size: 18px; font-weight: 600; color: var(--color-ink); }
+.home-feed-heading a { display: inline-flex; min-height: 44px; align-items: center; gap: 2px; color: var(--color-sub); font-size: 13px; }
+@media (hover: hover) {
+  .home-feed-heading a:hover { color: var(--brand-interactive); }
+}
+.home-feed-heading :focus-visible { outline: 2px solid var(--brand-interactive); outline-offset: -2px; border-radius: 8px; }
+/* CSS 分栏和 JS 瀑布流共享列数，切换侧栏宽度时按实际内容区排版。 */
+.masonry {
+  --masonry-columns: 2;
+  --masonry-gap: 12px;
+  column-count: var(--masonry-columns);
+  column-gap: var(--masonry-gap);
+  padding-top: 0;
+}
+.masonry > .xhs-card { display: inline-block; width: 100%; break-inside: avoid; margin-bottom: var(--masonry-gap); }
+.masonry[data-masonry-ready="true"] {
+  position: relative;
+  display: block;
+  min-height: 1px;
+  column-count: initial;
+  column-gap: 0;
+}
+.masonry[data-masonry-ready="true"] > .xhs-card {
+  display: block;
+  margin: 0;
+  /* 图片解码会改变卡片高度；位置不做补间动画，避免新高度与旧 top 短暂重叠。 */
+  transition: transform 260ms var(--ease-soft), opacity 260ms ease;
+}
+/* ── 封面加载失败 ───────────────────────────── */
+/* 收起浏览器破图，在同样的占位里画静态照片图标；点击和朗读仍走原来的封面链接。 */
+.xhs-card .is-error img { visibility: hidden; }
+.xhs-card .is-error > .cover-error {
+  position: absolute; inset: 0; z-index: 1; width: 1em; height: 1em; margin: auto;
+  font-size: 30px; color: var(--color-faint); pointer-events: none;
+}
+@media (max-width: 639px) {
+  :root[data-feed-density='compact'] .masonry { --masonry-gap: 10px; }
+}
+@media (min-width: 640px) {
+  :root[data-feed-density='compact'] .masonry { --masonry-gap: 12px; }
+  .home-feed { padding-bottom: 48px; }
+  .masonry { --masonry-columns: 3; --masonry-gap: 16px; }
+}
+@media (min-width: 1024px) {
+  .home-feed { padding: 18px 0 80px; }
+  .home-feed-heading { padding-top: 18px; }
+  .home-feed-heading h2 { font-size: 21px; letter-spacing: -.02em; }
+  .home-feed-heading a { min-width: 44px; justify-content: end; gap: 4px; }
+  .masonry { --masonry-gap: 20px; }
+  :root[data-feed-density='compact'] .masonry { --masonry-gap: 16px; }
+  @container (min-width: 904px) {
+    .masonry { --masonry-columns: 4; }
+  }
+  @container (min-width: 1180px) {
+    .masonry { --masonry-columns: 5; --masonry-gap: 24px; }
+    :root[data-feed-density='compact'] .masonry { --masonry-gap: 20px; }
+  }
+}
+@media (min-width: 1024px) and (max-height: 600px) {
+  .home-feed-heading { padding-top: 0; }
+}
+
+/* 频道紧贴顶栏，旋转和安全区变化时共同更新。 */
+.filter-sticky { top: var(--app-bar-height); }
+@media (min-width: 1024px) { .filter-sticky { top: 0; border-bottom: 1px solid transparent; } }
+
+/* ── 频道和归档横向导航 ── */
+.channel-tab {
+  position: relative; display: inline-flex; align-items: center; padding-inline: 14px;
+  max-width: calc(100% - 72px); overflow-wrap: anywhere;
+  border-radius: 999px; transition: color 180ms ease, background-color 180ms ease, transform 180ms var(--ease-soft); user-select: none;
+}
+.channel-tab[aria-current="page"] { animation: tab-settle var(--duration-fast) var(--ease-out); }
+.channel-tab[aria-current="page"],
+.channel-tab--active { background: var(--color-blush); color: var(--color-ink); }
+.dark .channel-tab[aria-current="page"],
+.dark .channel-tab--active { background: #1d1d1d; }
+/* 只淡化还有内容的一侧，键盘移入的入口留在渐隐以外。 */
+:is(.channel-track, .ac-scroll) {
+  scroll-padding-inline: 36px;
+  mask-image: linear-gradient(90deg, transparent, black var(--fade-left, 0%), black var(--fade-right, 100%), transparent);
+}
+.has-before { --fade-left: 36px; }
+.has-more { --fade-right: calc(100% - 36px); }
+.channel-tab:active { transform: scale(0.94); }
+
+.topic-card { position: relative; transition: transform var(--duration-fast) var(--ease-out); }
+.topic-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.1); opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+}
+.dark .topic-card::after { box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
+@media (hover: hover) {
+  .topic-card:hover::after { opacity: 1; }
+}
+.topic-card:active { transform: scale(0.985); }
+
+/* 日常保留图文阅读顺序，影集用同一个封面链接打开完整瞬间。 */
+[data-life-views] {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-blush);
+  border-radius: 14px;
+}
+[data-life-views]:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-life-views] button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 clamp(9px, 3vw, 16px);
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-sub);
+}
+[data-life-views] button[aria-pressed=true] { color: var(--color-ink); }
+[data-life-views] button[aria-pressed=true] svg { color: var(--brand-interactive); }
+[data-view-count] { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-faint); }
+[data-life-views]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 11px;
+  background: var(--color-surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / .1);
+  transition: transform var(--duration-state) var(--ease-out);
+}
+[data-life-views][data-view-active="album"]::after { transform: translateX(100%); }
+.home-feed-heading:has([data-life-views]:not([hidden])) { gap: 6px; padding-block: 6px 10px; }
+@media (min-width: 1024px) and (min-height: 601px) {
+  .home-feed-heading:has([data-life-views]:not([hidden])) { padding-block: 26px 18px; }
+}
+@media (max-width: 359px) {
+  [data-life-views] button { font-size: 13px; gap: 4px; padding-inline: 7px; }
+  [data-life-views] svg { width: 15px; }
+}
+/* 切换临时层：无交互、挂在网格外，脱离瀑布流测量与影集网格计数。等比缩放配 clip-path 裁切，照片不变形。 */
+.life-flip-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.life-flip-ghost {
+  position: fixed; left: 0; top: 0; display: block; pointer-events: none;
+  transform-origin: 0 0; will-change: transform, clip-path; max-width: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-life-views] button { transition: transform 100ms var(--ease-out), color 180ms ease; }
+  [data-life-views] button:hover { color: var(--color-ink); }
+}
+[data-life-views] button:active { transform: scale(0.95); opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) {
+  .life-flip-layer { display: none; }
+  [data-life-views]::after { transition: none; }
+  [data-life-views] button:active { transform: none; }
+}
+.home-feed-heading + .home-feed { padding-top: 0; }
+/* 手机的两种第二行共用选中标记，首页保留原来的横移动画。 */
+@media (width < 1024px) {
+  .home-feed-heading, .home-feed-heading:has([data-life-views]:not([hidden])) {
+    min-height: 52px;
+    padding-block: 0 8px;
+  }
+  .home-feed-heading a { flex: none; min-width: 44px; justify-content: end; }
+  [data-life-views] { background: none; }
+  .channel-track { gap: 12px; padding-block: 0; }
+  .channel-tab {
+    min-width: 44px;
+    justify-content: center;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .channel-tab[aria-current="page"], .dark .channel-tab[aria-current="page"] {
+    background: none;
+  }
+  .channel-tab:focus-visible { outline: 2px solid var(--brand-interactive); outline-offset: -2px; }
+  .filter-sticky { padding-bottom: 8px; }
+  .filter-sticky + .home-feed { padding-top: 0; }
+  [data-life-views]::after, .channel-tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--brand-interactive);
+    box-shadow: none;
+    clip-path: inset(0 calc(50% - 11px) round 2px);
+  }
+  [data-life-views]::after { width: 50%; }
+}
+.moment-masonry.album {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+:root[data-feed-density='compact'] .moment-masonry.album { gap: 2px; }
+:root[data-feed-density='compact'] .author-profile { --profile-gap: 2px; }
+:root[data-feed-density='compact'] .topic-grid { gap: 8px; }
+:root[data-feed-density='compact'] :is(.archive-entry, .profile-post) { padding-block: 9px; }
+@media (min-width: 1024px) {
+  :root[data-feed-density='compact'] .moment-masonry.album { gap: 5px; }
+  .moment-masonry.album { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+}
+#life-feed .album > .moment-card { margin: 0; }
+.moment-masonry.album .moment-card-body,
+.moment-masonry.album .moment-card:not(:has(.moment-cover > :is(img, video))) { display: none; }
+.moment-masonry.album .moment-card .moment-cover { aspect-ratio: 1; border-radius: 3px; }
+/* ── 多图角标：叠片图标 + 真实总量 ─────────────── */
+/* 与个人页影集方格共用同一只叠片 svg，这里只补列表布局与对比度。 */
+.moment-cover-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  background: rgb(0 0 0 / 0.58);
+  white-space: nowrap;
+}
+.moment-cover-count svg { width: 15px; height: 15px; flex: none; }
+.moment-cover-count-number { font-variant-numeric: tabular-nums; }
+/* 影集小方格只留叠片，给照片让位；视频时长仍在右上，互不碰撞。 */
+.moment-masonry.album .moment-cover-count {
+  top: 5px;
+  right: 3px;
+  bottom: auto;
+  padding: 3px 6px;
+  background: var(--count-bg, transparent);
+  transition: background-color var(--duration-fast) var(--ease-out);
+  backdrop-filter: none;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.55));
+}
+.moment-masonry.album video ~ .moment-cover-count { top: auto; bottom: 7px; }
+.moment-masonry.album .moment-cover-count svg { width: 17px; height: 17px; }
+.album .moment-cover-count-number { display: var(--count-display, none); }
+.album .moment-cover:focus-visible { --count-display: inline; --count-bg: rgb(0 0 0 / 0.58); }
+@media (hover: hover) and (pointer: fine) {
+  .album .moment-cover:hover { --count-display: inline; --count-bg: rgb(0 0 0 / 0.58); }
+}

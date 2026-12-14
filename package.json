@@ -1,0 +1,67 @@
+{
+  "name": "theme-sky-blog-4",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "preinstall": "node -e \"if (!/pnpm/.test(process.env.npm_config_user_agent || '')) { console.error('本项目仅支持 pnpm'); process.exit(1) }\"",
+    "dev": "vite build --watch",
+    "build-only": "vite build",
+    "package": "theme-package && node scripts/finalize-package.mjs",
+    "build": "vite build && pnpm run package && pnpm run verify:package",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "verify:theme": "node scripts/verify-theme.mjs",
+    "verify:budgets": "node scripts/verify-budgets.mjs",
+    "verify:package": "node scripts/verify-package.mjs",
+    "verify:runtime": "node scripts/verify-runtime.mjs",
+    "verify:preview": "node scripts/verify-browser.mjs --preview",
+    "verify:runtime:writes": "node scripts/verify-runtime-writes.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "verify:navigation": "node scripts/verify-browser.mjs --navigation",
+    "verify:long-lists": "node scripts/verify-browser.mjs --long-lists",
+    "verify:reading": "node scripts/verify-browser.mjs --reading",
+    "verify:e2e": "node scripts/verify-isolated-e2e.mjs",
+    "install:runtime-theme": "node scripts/install-runtime-theme.mjs",
+    "fixtures:runtime": "node scripts/create-runtime-fixtures.mjs",
+    "check": "pnpm run lint && pnpm run test && pnpm run build-only && pnpm run verify:theme && pnpm run verify:budgets",
+    "verify": "pnpm run check && pnpm run package && pnpm run verify:package",
+    "verify:release": "pnpm run verify && pnpm run verify:runtime"
+  },
+  "devDependencies": {
+    "@formkit/core": "2.1.2",
+    "@formkit/vue": "2.1.2",
+    "@halo-dev/theme-package-cli": "^1.1.1",
+    "@halo-dev/vite-plugin-halo-theme": "^1.0.3",
+    "@iconify-json/tabler": "^1.2.38",
+    "@iconify/tailwind4": "^1.2.3",
+    "@tailwindcss/vite": "^4.3.3",
+    "daisyui": "^5.7.16",
+    "jsdom": "26.1.0",
+    "tailwindcss": "^4.3.3",
+    "vite": "^8.2.0",
+    "vue": "3.5.41",
+    "yaml": "2.9.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "swup": "4.10.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@formkit/core": "2.1.2",
+      "@formkit/dev": "2.1.2",
+      "@formkit/i18n": "2.1.2",
+      "@formkit/inputs": "2.1.2",
+      "@formkit/observer": "2.1.2",
+      "@formkit/rules": "2.1.2",
+      "@formkit/themes": "2.1.2",
+      "@formkit/utils": "2.1.2",
+      "@formkit/validation": "2.1.2"
+    }
+  }
+}

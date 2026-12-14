@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="48" viewBox="0 0 72 48">
+  <title>图标</title>
+  <rect x="0" y="0" width="72" height="48" rx="6" fill="#f3f5f9"/>
+  <path d="M36 7Q36 23 52 24Q36 25 36 41Q36 25 20 24Q36 23 36 7Z" fill="#ff465d"/>
+  <path d="m47 8 1.4 4.6L53 14l-4.6 1.4L47 20l-1.4-4.6L41 14l4.6-1.4Z" fill="#38475b"/>
+</svg>

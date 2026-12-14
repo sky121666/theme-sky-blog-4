@@ -1,0 +1,143 @@
+/* 浮层只在手机和平板上出现。桌面保留左侧导航。 */
+.mobile-app-dock { display: none; }
+@media (width < 1024px) {
+  /* @halo-contract plugin=plugin-ncm surface=css-vars contract=1.0.2 */
+  /* 默认悬浮位置为底栏留出 16px，插件仍管理用户拖动后的位置。 */
+  :root { --ncm-player-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  @media (display-mode: standalone) {
+    :root { --ncm-player-bottom: calc(99px + env(safe-area-inset-bottom)); }
+  }
+  .mobile-app-dock {
+    position: fixed;
+    z-index: 48;
+    inset: auto 12px calc(12px + env(safe-area-inset-bottom));
+    max-width: 440px;
+    height: 56px;
+    margin-inline: auto;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 4px;
+    color: var(--color-sub);
+  }
+}
+
+/* 玻璃底和选中块分层，收起时底板两侧同时向中间靠拢。 */
+.mobile-app-dock::before, .mobile-app-dock::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: var(--radius-pill);
+}
+.mobile-app-dock::before {
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 2px 8px -2px rgb(0 0 0 / 0.16);
+  transition: inset 280ms var(--ease-out);
+}
+.mobile-app-dock::after {
+  z-index: -1;
+  inset: 4px auto 4px 0;
+  width: var(--dock-width);
+  background: color-mix(in srgb, var(--brand-interactive) 10%, var(--color-surface));
+  transform: translateX(var(--dock-x));
+  transition: transform 320ms var(--ease-out), opacity 100ms var(--ease-out) 100ms;
+}
+.mobile-app-dock:not(.has-active)::after { display: none; }
+.mobile-dock-item, .mobile-dock-expand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  touch-action: manipulation;
+}
+.mobile-dock-item {
+  flex-direction: column;
+  gap: 2px;
+  transition: color var(--duration-fast) var(--ease-out), opacity 120ms var(--ease-out) 100ms;
+}
+.mobile-dock-item[aria-current], .mobile-dock-expand {
+  color: color-mix(in srgb, var(--brand-interactive) 76%, var(--color-ink));
+}
+.mobile-app-dock :is([aria-current], .mobile-dock-expand) .mobile-dock-icon svg { stroke-width: 2.1; }
+.mobile-app-dock :is([aria-current], .mobile-dock-expand) .mobile-dock-icon [fill-opacity] { fill-opacity: .42; }
+.mobile-dock-item:focus-visible, .mobile-dock-expand:focus-visible {
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: -2px;
+}
+.mobile-dock-icon svg { width: 100%; height: 100%; }
+.mobile-dock-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.mobile-dock-label {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mobile-app-dock :is(a, button) > * {
+  transition: transform var(--duration-instant) var(--ease-out), opacity var(--duration-instant) var(--ease-out);
+}
+@media (hover: hover) {
+  .mobile-dock-item:hover svg { transform: translateY(-1px); }
+}
+.mobile-app-dock :is(a, button):active > * {
+  transform: scale(.94);
+  opacity: .8;
+}
+.mobile-dock-expand {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 75%;
+  padding-inline: 14px;
+  gap: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 100ms var(--ease-out);
+}
+.mobile-dock-expand .mobile-dock-label { font-size: 12px; }
+.mobile-app-dock.is-folded:not(.switching) { pointer-events: none; }
+.mobile-app-dock.is-folded::before {
+  pointer-events: auto;
+  inset: var(--fold-inset, 8px) calc((100% - var(--compact-width)) / 2);
+}
+.mobile-app-dock.is-folded .mobile-dock-item,
+.mobile-app-dock.is-folded::after {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+.mobile-app-dock.is-folded .mobile-dock-expand {
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 100ms;
+}
+.mobile-app-dock.switching :is(.mobile-dock-item, .mobile-dock-expand) { pointer-events: none; }
+@media (display-mode: standalone) {
+  .mobile-app-dock {
+    --fold-inset: 9px;
+    inset: auto 21px calc(21px + env(safe-area-inset-bottom));
+    height: 62px;
+  }
+  .mobile-dock-icon { width: 24px; height: 24px; }
+  .mobile-dock-label { font-size: 10px; line-height: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-app-dock, .mobile-app-dock::before, .mobile-app-dock::after,
+  .mobile-app-dock * { transition: none !important; }
+  .mobile-app-dock :is(a, button):active > *,
+  .mobile-dock-item:hover svg { transform: none; }
+}

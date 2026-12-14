@@ -1,0 +1,159 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|${#strings.isEmpty(author.spec.displayName) ? author.metadata.name : author.spec.displayName} · ${site.title}|">作者主页</title>
+    <meta th:if="${not #strings.isEmpty(author.spec.bio)}" name="description" th:content="${author.spec.bio}" />
+  </template>
+
+  <div
+    class="author-profile"
+    data-author-profile
+    th:with="authorName=${author.metadata.name},
+      displayName=${#strings.isEmpty(author.spec.displayName) ? authorName : author.spec.displayName},
+      hasMoments=${pluginFinder.available('PluginMoments')},
+      viewerName=${#authentication?.name},
+      isOwnProfile=${viewerName == authorName},
+      albumSize=${60},
+      recentMoments=${hasMoments ? momentFinder.list({page: 1, size: albumSize, owner: author.metadata.name}) : null},
+      albumMore=${recentMoments != null and recentMoments.hasNext()},
+      publicMoments=${hasMoments and recentMoments != null ? recentMoments.items.?[spec != null and spec.owner == #root.author.metadata.name and spec.visible != null and spec.visible.name() == 'PUBLIC'] : {}},
+      hiddenMomentsOnPage=${hasMoments and recentMoments != null and #lists.size(publicMoments) < #lists.size(recentMoments.items)},
+      momentsTotal=${hasMoments and recentMoments != null ? (recentMoments.total <= #lists.size(recentMoments.items) ? #lists.size(publicMoments) : (isOwnProfile or hiddenMomentsOnPage or viewerName == null ? null : recentMoments.total)) : null},
+      ownMoments=${hasMoments and recentMoments != null ? publicMoments.?[spec.content != null and !#lists.isEmpty(spec.content.medium) and spec.content.medium[0].type != null and !#strings.isEmpty(spec.content.medium[0].url) and (spec.content.medium[0].type.name == 'PHOTO' or spec.content.medium[0].type.name == 'VIDEO')] : {}},
+      photoCount=${#lists.size(ownMoments.?[spec.content.medium[0].type.name == 'PHOTO'])},
+      videoCount=${#lists.size(ownMoments.?[spec.content.medium[0].type.name == 'VIDEO'])},
+      photoDeg=${#lists.size(ownMoments) > 0 ? photoCount * 360.0 / #lists.size(ownMoments) : 0},
+      hasMediaFilter=${photoCount > 0 and videoCount > 0},
+      hasAlbum=${not #lists.isEmpty(ownMoments) or albumMore}"
+  >
+    <include src="profile-styles.html"></include>
+
+    <include src="profile-header.html"></include>
+
+    <fieldset class="profile-body" th:classappend="${hasAlbum} ? '' : 'profile-body--posts-only'" th:data-single-medium="${albumMore and !hasMediaFilter} ? 'true' : null">
+      <legend class="profile-sr" th:text="#{profile.sections}">主页内容</legend>
+
+      <th:block th:if="${hasAlbum}">
+        <input
+          class="profile-radio"
+          type="radio"
+          name="profile-tab"
+          id="profile-tab-album"
+          th:checked="${posts.page <= 1 and !#lists.isEmpty(ownMoments)}"
+        />
+        <input
+          class="profile-radio"
+          type="radio"
+          name="profile-tab"
+          id="profile-tab-posts"
+          th:checked="${posts.page > 1 or #lists.isEmpty(ownMoments)}"
+        />
+        <div class="profile-tabs">
+          <label class="profile-tab" for="profile-tab-album">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.4" /></svg>
+            <span th:text="#{profile.album}">影集</span>
+          </label>
+          <label class="profile-tab" for="profile-tab-posts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h7.5l4.5 4.5v12a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5Z" /><path d="M13.5 3.5V8H18" /><path d="M9 12h6M9 15.5h4.5" /></svg>
+            <span th:text="#{profile.posts}">文章</span>
+          </label>
+          <span class="profile-tab-indicator" aria-hidden="true"></span>
+        </div>
+        <include src="profile-media-filter.html"></include>
+        <section class="profile-panel profile-panel--album" data-profile-album th:aria-label="#{profile.album}">
+          <h2 class="profile-sr" th:text="#{profile.album}">影集</h2>
+          <div class="profile-grid" data-profile-grid id="profile-album-items">
+            <th:block th:each="moment, momentStat : ${ownMoments}">
+              <a
+                class="profile-tile"
+                th:data-media-type="${first.type.name}"
+                th:attr="aria-describedby=${first.type.name == 'VIDEO'} ? |video-info-${moment.metadata.name}| : null"
+                th:href="@{/moments/{name}(name=${moment.metadata.name})}"
+                data-open-moment
+                th:aria-label="#{profile.albumItemOpen(${displayName}, ${momentStat.count}, ${#lists.size(moment.spec.content.medium)})}"
+                th:with="first=${moment.spec.content.medium[0]}, mediaCount=${#lists.size(moment.spec.content.medium)}"
+              >
+                <img
+                  th:if="${first.type.name == 'PHOTO'}"
+                  th:src="${first.url}"
+                  th:alt="#{profile.albumItemAlt(${displayName}, ${momentStat.count})}"
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <video
+                  th:if="${first.type.name == 'VIDEO'}"
+                  th:src="${first.url}"
+                  width="640"
+                  height="640"
+                  muted
+                  playsinline
+                  preload="none"
+                  data-moment-card-video
+                  aria-hidden="true"
+                ></video>
+                <include src="video-badge.html" when="${first.type.name == 'VIDEO'}" extra=" profile-tile-badge--video"></include>
+                <include src="profile-tile-badges.html"></include>
+              </a>
+            </th:block>
+          </div>
+          <th:block th:if="${albumMore}">
+            <template data-album-tile th:with="mediaCount=${2}">
+              <a class="profile-tile" data-open-moment th:aria-label="#{profile.albumItemOpen(${displayName},'@index','@count')}">
+                <img th:alt="#{profile.albumItemAlt(${displayName},'@index')}" width="640" height="640" loading="lazy" decoding="async" />
+                <video width="640" height="640" muted playsinline preload="none" data-moment-card-video aria-hidden="true"></video>
+                <span class="moment-cover-video-badge profile-tile-badge--video">
+                  <include src="video-badge-content.html"></include>
+                </span>
+                <include src="profile-tile-badges.html"></include>
+              </a>
+            </template>
+            <button type="button" hidden data-album-more aria-controls="profile-album-items"
+              th:data-owner="${authorName}" th:data-size="${albumSize}" th:data-page="${hiddenMomentsOnPage ? 1 : 2}"
+              th:text="#{status.feed.loadMore}">加载更多</button>
+            <p th:attr="hidden=${#lists.isEmpty(ownMoments) ? null : 'hidden'}" data-album-empty th:text="#{profile.albumEmpty}">暂无照片或视频</p>
+          </th:block>
+        </section>
+      </th:block>
+
+      <section class="profile-panel profile-panel--posts" data-profile-posts th:data-page-list="|author:${authorName}|" th:aria-label="#{profile.articleList(${displayName})}">
+        <h2 class="profile-sr" th:text="#{profile.posts}">文章</h2>
+        <ol class="profile-post-list" th:if="${not #lists.isEmpty(posts.items)}">
+          <li th:each="post : ${posts.items}">
+            <a
+              class="profile-post"
+              th:classappend="${#strings.isEmpty(post.spec.cover)} ? 'profile-post--text'"
+              th:href="@{${post.status.permalink}}"
+              data-open-post
+              th:aria-label="#{article.openNamed(${post.spec.title})}"
+            >
+              <span class="profile-post-cover" th:if="${not #strings.isEmpty(post.spec.cover)}">
+                <img th:src="${post.spec.cover}" alt="" width="64" height="64" loading="lazy" decoding="async" />
+              </span>
+              <span class="profile-post-copy">
+                <span class="profile-post-title" th:text="${post.spec.title}">文章标题</span>
+                <span class="profile-post-excerpt" th:if="${not #strings.isEmpty(post.status.excerpt)}" th:text="${post.status.excerpt}">文章摘要</span>
+                <span class="profile-post-meta">
+                  <time th:if="${post.spec.publishTime != null}" th:datetime="${post.spec.publishTime}" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">2026-01-01</time>
+                  <span class="profile-post-category" th:if="${not #lists.isEmpty(post.categories)}" th:text="${post.categories[0].spec.displayName}">分类</span>
+                </span>
+              </span>
+            </a>
+          </li>
+        </ol>
+        <include src="empty-state.html" when="${#lists.isEmpty(posts.items)}" message="#{profile.postsEmpty}"></include>
+        <nav class="profile-pagination" data-feed-pagination th:if="${posts.hasPrevious() or posts.hasNext()}" th:aria-label="#{profile.pagination}">
+          <a th:if="${posts.hasPrevious()}" th:href="@{${posts.prevUrl}}" data-pjax data-feed-previous rel="prev">
+            <svg class="profile-page-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+            <span th:text="#{common.previous}">上一页</span>
+          </a>
+          <span class="profile-pagination-status" data-feed-page-status th:text="|${posts.page} / ${posts.totalPages}|">1 / 1</span>
+          <a th:if="${posts.hasNext()}" th:href="@{${posts.nextUrl}}" data-pjax data-feed-next rel="next">
+            <span th:text="#{common.next}">下一页</span>
+            <svg class="profile-page-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+          </a>
+        </nav>
+      </section>
+    </fieldset>
+  </div>
+</include>

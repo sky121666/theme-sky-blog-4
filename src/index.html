@@ -1,0 +1,62 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="${site.title}">sky-blog-3(ins风)</title>
+  </template>
+
+  <h1 class="sr-only" th:text="${site.title}">sky-blog-3(ins风)</h1>
+
+  <th:block th:if="${pluginFinder.available('PluginMoments')}">
+    <div th:if="${theme.config.content?.show_home_channels == null or theme.config.content?.show_home_channels}" class="home-feed-heading">
+      <h2 th:text="#{home.latestMoments}">最新瞬间</h2>
+      <div data-life-views role="group" th:aria-label="#{home.views}" hidden>
+        <button type="button" data-view="daily" aria-controls="life-feed" aria-pressed="true">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="1" width="7" height="10" rx="1.5"/><rect x="10" y="1" width="7" height="5" rx="1.5"/><rect x="1" y="13" width="7" height="4" rx="1.5"/><rect x="10" y="8" width="7" height="9" rx="1.5"/></svg>
+          <span th:text="#{home.life}">日常</span>
+          <span data-view-count></span>
+        </button>
+        <button type="button" data-view="album" aria-controls="life-feed" aria-pressed="false">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M1 1h4v4H1zm6 0h4v4H7zm6 0h4v4h-4zM1 7h4v4H1zm6 0h4v4H7zm6 0h4v4h-4zM1 13h4v4H1zm6 0h4v4H7zm6 0h4v4h-4z"/></svg>
+          <span th:text="#{home.album}">影集</span>
+          <span data-view-count></span>
+        </button>
+      </div>
+      <a th:href="@{/moments}" data-pjax th:aria-label="#{home.viewAllMoments}">
+        <span th:text="#{home.all}">全部</span>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+
+    <th:block th:with="moments=${momentFinder.list(1, theme.config.content?.home_moment_count ?: 24)}">
+      <section id="life-feed" class="home-feed moment-feed" th:aria-label="#{home.latestMoments}">
+        <include src="moment-card.html" empty="#{home.emptyMoments}"></include>
+        <nav th:if="${moments.hasNext()}" data-feed-pagination th:aria-label="#{moments.pagination}">
+          <a th:href="@{/moments}" data-pjax data-feed-next class="moment-more-link" th:text="#{home.viewAllMoments}">查看全部瞬间</a>
+        </nav>
+      </section>
+    </th:block>
+  </th:block>
+
+  <th:block th:unless="${pluginFinder.available('PluginMoments')}">
+    <div th:if="${theme.config.content?.show_home_channels == null or theme.config.content?.show_home_channels}" class="home-primary-channels filter-sticky sticky z-40 bg-page">
+      <div class="channel-scroll -mx-1 px-1">
+        <nav class="channel-track scrollbar-none flex items-center gap-5 overflow-x-auto py-2.5 sm:gap-7 sm:py-3" th:aria-label="#{home.categoryNav}">
+          <a th:href="@{/}" data-pjax aria-current="page" class="channel-tab channel-tab--active min-h-11 shrink-0 py-3 text-sm font-semibold text-ink sm:text-[15px]" th:text="#{home.daily}">日常</a>
+          <th:block th:with="categories=${categoryFinder.listAll()}">
+            <a
+              th:each="category : ${categories}"
+              th:href="@{${category.status.permalink}}"
+              data-pjax
+              class="channel-tab min-h-11 shrink-0 py-3 text-sm font-medium text-sub hover:text-ink sm:text-[15px]"
+              th:text="${category.spec.displayName}"
+            >分类</a>
+          </th:block>
+        </nav>
+      </div>
+    </div>
+
+    <section class="home-feed" data-home-feed th:aria-label="#{home.articleFeed}">
+      <include src="post-card.html"></include>
+      <include src="pagination.html"></include>
+    </section>
+  </th:block>
+</include>

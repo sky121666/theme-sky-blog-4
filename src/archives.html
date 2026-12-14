@@ -1,0 +1,70 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|#{article.archives} · ${site.title}|">文章归档</title>
+  </template>
+
+  <section class="archive-page mx-auto py-8 sm:py-12">
+    <header class="archive-heading">
+      <div class="archive-heading-row">
+        <h1 class="archive-title text-2xl font-semibold text-ink">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <rect x="7" y="13" width="4" height="4" rx="1" fill="var(--color-link)"/>
+          </svg>
+          <span th:text="#{article.archives}">文章归档</span>
+        </h1>
+        <span class="archive-total" th:if="${archives.total > 0}">
+          <span th:if="${archives.totalPages > 1}" th:data-archive-size="${archives.total}" hidden><span class="sr-only" th:text="#{article.loaded}">已加载</span> <b></b> / </span><span th:text="#{article.count(${archives.total})}">0 篇文章</span>
+        </span>
+      </div>
+    </header>
+
+    <div data-page-list="archives">
+      <include src="partials/archive-chart.html"></include>
+
+      <div class="archive-years">
+        <section th:each="archive : ${archives.items}" class="archive-year" th:data-archive-group="${archive.year}">
+          <h2 class="archive-year-label" th:text="${archive.year}">2026</h2>
+          <div class="archive-months">
+            <section th:each="month : ${archive.months}" class="archive-month" th:data-archive-group="${month.month}">
+              <h3 class="archive-month-label">
+                <span class="archive-mobile-year" th:text="|${archive.year} / |">2026 / </span><span th:text="${month.month}">08</span>
+              </h3>
+              <div class="archive-list">
+                <a
+                  th:each="post, pStat : ${month.posts}"
+                  th:id="|arc-${#temporals.format(post.spec.publishTime, 'yyyyMMdd')}-${pStat.count}|"
+                  th:href="@{${post.status.permalink}}"
+                  data-open-post
+                  class="archive-entry"
+                  th:aria-label="#{article.openNamed(${post.spec.title})}"
+                >
+                  <time
+                    class="archive-entry-date"
+                    th:datetime="${post.spec.publishTime}"
+                    th:data-archive-date="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+                    th:text="${#temporals.format(post.spec.publishTime, 'MM-dd')}"
+                  >08-12</time>
+                  <span class="archive-entry-main">
+                    <strong th:text="${post.spec.title}">文章标题</strong>
+                    <span th:if="${not #strings.isEmpty(post.status.excerpt)}" class="archive-entry-excerpt" th:text="${post.status.excerpt}">文章摘要</span>
+                    <span th:if="${not #lists.isEmpty(post.categories)}" class="archive-entry-category" th:text="${post.categories[0].spec.displayName}">分类</span>
+                  </span>
+                  <img th:if="${not #strings.isEmpty(post.spec.cover)}" class="archive-entry-cover" th:src="${post.spec.cover}" alt="" width="84" height="70" loading="lazy" decoding="async" />
+                </a>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+
+      <include src="empty-state.html" when="${#lists.isEmpty(archives.items)}" message="#{article.emptyArchives}"></include>
+      <nav th:if="${archives.hasPrevious() or archives.hasNext()}" class="archive-pagination" data-feed-pagination th:aria-label="#{common.pagination}">
+        <a th:if="${archives.hasPrevious()}" th:href="@{${archives.prevUrl}}" data-pjax data-feed-previous th:text="#{common.previous}">上一页</a>
+        <span data-feed-page-status th:text="|${archives.page} / ${archives.totalPages}|">1 / 1</span>
+        <a th:if="${archives.hasNext()}" th:href="@{${archives.nextUrl}}" data-pjax data-feed-next th:text="#{common.next}">下一页</a>
+      </nav>
+    </div>
+  </section>
+</include>

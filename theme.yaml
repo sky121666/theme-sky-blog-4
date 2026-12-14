@@ -1,0 +1,23 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: theme-sky-blog-4
+  annotations:
+    "store.halo.run/recommended-apps": '["app-SnwWD"]'
+spec:
+  displayName: sky-blog-3(ins风)
+  author:
+    name: Sky
+    website: https://github.com/sky121666
+  description: 以日常图文、照片影集和沉浸阅读分享生活的 Halo 主题
+  logo: /themes/theme-sky-blog-4/assets/images/theme-icon.svg
+  homepage: https://github.com/sky121666/theme-sky-blog-4
+  repo: https://github.com/sky121666/theme-sky-blog-4
+  issues: https://github.com/sky121666/theme-sky-blog-4/issues
+  settingName: theme-sky-blog-4-setting
+  configMapName: theme-sky-blog-4-configMap
+  version: 1.0.0
+  requires: ">=2.25.4"
+  license:
+    - name: GPL-3.0
+      url: https://github.com/sky121666/theme-sky-blog-4/blob/main/LICENSE

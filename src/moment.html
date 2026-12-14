@@ -1,0 +1,120 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|#{moment.title} · ${site.title}|">瞬间</title>
+  </template>
+
+  <!--/* @halo-contract plugin=PluginMoments surface=template contract=1.16.1 */-->
+  <!--/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.1.2 */-->
+  <article
+    class="moment-detail"
+    data-moment-detail
+    th:with="content=${moment.spec.content},
+      momentUrl=@{/moments/{name}(name=${moment.metadata.name})},
+      ownerContributor=${#strings.isEmpty(moment.spec.owner) ? null : contributorFinder.getContributor(moment.spec.owner)},
+      authorRoleNames=${ownerContributor != null and ownerContributor.metadata != null and ownerContributor.metadata.annotations != null ? ownerContributor.metadata.annotations['rbac.authorization.halo.run/role-names'] : null},
+      authorHasAccessRole=${authorRoleNames != null and profileRoles.^[#strings.contains(#root.authorRoleNames, #this)] != null},
+      author=${ownerContributor != null and !#strings.isEmpty(ownerContributor.name) and ownerContributor.name != 'ghost' and !#strings.isEmpty(ownerContributor.permalink) and authorHasAccessRole ? ownerContributor : null},
+      ownerName=${author != null and !#strings.isEmpty(author.displayName) ? author.displayName : (moment.owner?.displayName ?: #messages.msg('common.anonymous'))},
+      upvoteCount=${moment.stats != null and moment.stats.upvote != null ? moment.stats.upvote : 0},
+      commentCount=${moment.stats != null ? (moment.stats.approvedComment != null ? moment.stats.approvedComment : (moment.stats.totalComment != null ? moment.stats.totalComment : 0)) : 0},
+      zeroApproved=${moment.stats != null and moment.stats.approvedComment != null and moment.stats.approvedComment == 0}"
+  >
+    <div class="moment-detail-layout" th:classappend="${content == null or #lists.isEmpty(content.medium)} ? ' moment-detail-layout--text-only'">
+      <section th:if="${content != null and not #lists.isEmpty(content.medium)}" class="moment-gallery" data-moment-gallery tabindex="0" th:aria-label="#{moment.mediaLabel(${ownerName},${#lists.size(content.medium)})}">
+        <figure th:each="medium, mediaStat : ${content.medium}" class="moment-gallery-slide" th:classappend="${mediaStat.index == 0} ? ' is-active'" data-moment-gallery-slide role="tabpanel" th:attr="id=|moment-gallery-slide-${mediaStat.index}|,aria-labelledby=|moment-gallery-tab-${mediaStat.index}|,aria-hidden=${mediaStat.index == 0 ? 'false' : 'true'}">
+          <img th:if="${medium.type.name == 'PHOTO'}" th:src="${medium.url}" th:alt="#{moment.imageAlt(${mediaStat.count})}" th:loading="${mediaStat.index == 0} ? 'eager' : 'lazy'" decoding="async" data-moment-gallery-image />
+          <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls th:preload="${mediaStat.index == 0} ? 'metadata' : 'none'" playsinline data-moment-gallery-video th:aria-label="#{moment.videoAlt(${mediaStat.count})}"></video>
+          <div th:if="${medium.type.name == 'AUDIO'}" class="moment-gallery-audio">
+            <p th:text="#{moment.audio}">语音瞬间</p>
+            <audio th:src="${medium.url}" controls preload="metadata"></audio>
+          </div>
+          <a th:if="${medium.type.name == 'POST'}" class="moment-gallery-post" th:href="@{${medium.url}}" data-open-post>
+            <span th:text="#{moment.relatedPost}">阅读关联文章</span>
+          </a>
+        </figure>
+        <button th:if="${#lists.size(content.medium) > 1}" class="moment-gallery-control moment-gallery-control--previous" type="button" data-moment-gallery-step="previous" th:aria-label="#{moment.previousMedia}">
+          <svg class="moment-gallery-control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="sr-only" th:text="#{moment.previousMedia}">查看上一个媒体</span>
+        </button>
+        <button th:if="${#lists.size(content.medium) > 1}" class="moment-gallery-control moment-gallery-control--next" type="button" data-moment-gallery-step="next" th:aria-label="#{moment.nextMedia}">
+          <svg class="moment-gallery-control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <span class="sr-only" th:text="#{moment.nextMedia}">查看下一个媒体</span>
+        </button>
+        <div th:if="${#lists.size(content.medium) > 1}" class="moment-gallery-pagination" role="tablist" th:aria-label="#{moment.mediaTabs}">
+          <button th:each="medium, mediaStat : ${content.medium}" class="moment-gallery-dot" th:classappend="${mediaStat.index == 0} ? ' is-active'" type="button" role="tab" th:attr="id=|moment-gallery-tab-${mediaStat.index}|,data-moment-gallery-go=${mediaStat.index},aria-controls=|moment-gallery-slide-${mediaStat.index}|,aria-selected=${mediaStat.index == 0 ? 'true' : 'false'},tabindex=${mediaStat.index == 0 ? '0' : '-1'}" th:hidden="${#lists.size(content.medium) > 7 and mediaStat.index > 5 and mediaStat.index < #lists.size(content.medium) - 1}" th:aria-label="#{moment.mediaItem(${mediaStat.count})}">
+            <span class="sr-only" th:text="#{moment.mediaItem(${mediaStat.count})}">第一个媒体</span>
+          </button>
+        </div>
+        <output th:if="${#lists.size(content.medium) > 1}" th:hidden="${#lists.size(content.medium) <= 7}" class="moment-gallery-position" data-moment-gallery-position th:text="|1 / ${#lists.size(content.medium)}|">1 / 8</output>
+        <p class="sr-only" aria-live="polite" data-moment-gallery-status></p>
+      </section>
+
+      <aside class="moment-detail-side">
+        <a
+          th:if="${author != null}"
+          class="moment-detail-author"
+          th:href="@{/authors/{name}(name=${author.name})}"
+          data-author-link
+          data-pjax
+        >
+          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="40" height="40" />
+          <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-detail-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
+          <div>
+            <p th:text="${ownerName}">匿名</p>
+            <time th:if="${moment.spec.releaseTime != null}" th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}">2026-08-04</time>
+          </div>
+        </a>
+        <div th:unless="${author != null}" class="moment-detail-author">
+          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="40" height="40" />
+          <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-detail-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
+          <div>
+            <p th:text="${ownerName}">匿名</p>
+            <time th:if="${moment.spec.releaseTime != null}" th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}">2026-08-04</time>
+          </div>
+        </div>
+        <div th:if="${content != null and not #strings.isEmpty(content.html)}" class="moment-detail-copy prose-xhs" data-moment-content-source data-moment-tag-source th:utext="${content.html}"></div>
+        <div th:if="${not #lists.isEmpty(moment.spec.tags)}" class="moment-card-tags moment-detail-tags">
+          <a th:each="tag : ${moment.spec.tags}" th:href="@{/moments(tag=${tag})}" data-pjax th:text="|#${tag}|">#标签</a>
+        </div>
+        <div th:if="${showShare or showVotes or (showComments and commentCount > 0)}" class="moment-detail-actions">
+          <div th:if="${showVotes or (showComments and commentCount > 0)}" class="moment-detail-stats">
+            <button
+              th:if="${showVotes}"
+              type="button"
+              class="upvote-button content-action-button"
+              data-upvote
+              data-upvote-group="moment.halo.run"
+              data-upvote-plural="moments"
+              th:attr="data-upvote-name=${moment.metadata.name},data-upvote-count=${upvoteCount}"
+              th:aria-label="#{action.likeCount(${upvoteCount})}"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.4-8.8 10.2-8.8 10.2S3.2 14.1 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>
+              <span data-upvote-count th:text="${upvoteCount}">0</span>
+            </button>
+            <button th:if="${showComments and commentCount > 0}" type="button" disabled class="content-action-button moment-comment-count" th:aria-label="#{moment.commentCount(${commentCount})}">
+              <include src="comment-icon.html"></include>
+              <span th:text="${commentCount}">0</span>
+            </button>
+          </div>
+          <button th:if="${showShare}" type="button" class="moment-share-button" data-share th:attr="data-share-url=${momentUrl},data-share-title=#{moment.shareTitle(${ownerName})}" th:aria-label="#{moment.share}" th:title="#{action.share}">
+            <include src="share-icon.html"></include>
+          </button>
+        </div>
+        <section class="moment-comments" th:if="${haloCommentEnabled and showComments}" th:attr="data-comment-invite-eligible=${zeroApproved}">
+          <div class="moment-comments-body" data-comment-invite-body tabindex="-1">
+            <p th:if="${zeroApproved}" class="moment-comments-empty flex items-center gap-2">
+              <include src="comment-icon.html"></include>
+              <span th:text="#{moment.commentsEmpty}">暂无评论</span>
+            </p>
+            <halo:comment group="moment.halo.run" kind="Moment" th:attr="name=${moment.metadata.name}" />
+          </div>
+          <button type="button" class="moment-comment-invite" data-comment-invite hidden>
+            <include src="comment-icon.html"></include>
+            <span th:text="#{moment.firstComment}">写第一条评论</span>
+          </button>
+        </section>
+      </aside>
+    </div>
+  </article>
+</include>

@@ -1,0 +1,5 @@
+<nav class="mt-8 flex items-center justify-center gap-4 text-sm text-sub" data-feed-pagination th:aria-label="#{common.pagination}" th:if="${posts.hasPrevious() || posts.hasNext()}">
+  <a th:if="${posts.hasPrevious()}" th:href="@{${posts.prevUrl}}" data-pjax data-feed-previous class="rounded-pill border border-line px-4 py-2 transition-colors hover:border-red-500 hover:text-red-500" th:text="#{common.previous}">上一页</a>
+  <span data-feed-page-status th:text="|${posts.page} / ${posts.totalPages}|">1 / 1</span>
+  <a th:if="${posts.hasNext()}" th:href="@{${posts.nextUrl}}" data-pjax data-feed-next class="rounded-pill border border-line px-4 py-2 transition-colors hover:border-red-500 hover:text-red-500" th:text="#{common.next}">下一页</a>
+</nav>

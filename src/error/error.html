@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title th:text="|出错了 · ${site.title}|">出错了</title>
+    <include src="error-appearance.html"></include>
+  </head>
+  <body>
+    <main>
+      <div class="error-code" th:text="${error.status ?: '!' }">!</div>
+      <h1 th:text="${#strings.defaultString(error.title, #messages.msg('error.generic.title'))}">页面暂时无法显示</h1>
+      <p th:text="#{error.generic.detail}">请返回首页继续浏览，或稍后重新尝试。</p>
+      <a th:href="@{/}" th:text="#{common.backHome}">回到首页</a>
+    </main>
+    <halo:footer />
+  </body>
+</html>

@@ -1,0 +1,22 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|${category.spec.displayName} · ${site.title}|">分类归档</title>
+  </template>
+
+  <section class="py-8 sm:py-12">
+    <div class="topic-title inline-flex items-center gap-2">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+        <rect x="3" y="14" width="18" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M7 7h6" stroke="#129c89" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <h1 class="text-2xl font-semibold text-ink" th:text="${category.spec.displayName}">分类</h1>
+      <span class="topic-current-count" th:text="#{article.count(${posts.total})}">0 篇文章</span>
+    </div>
+    <p class="mt-2 text-sm text-sub" th:if="${category.spec.description}" th:text="${category.spec.description}">分类描述</p>
+  </section>
+  <div th:data-page-list="|category:${category.metadata.name}|">
+    <include src="post-card.html"></include>
+    <include src="pagination.html"></include>
+  </div>
+</include>

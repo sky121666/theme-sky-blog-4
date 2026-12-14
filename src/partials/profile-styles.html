@@ -1,0 +1,994 @@
+<style>
+  /* 作者主页：资料头 + 影集 / 文章 */
+  .author-profile {
+    --profile-avatar: 64px;
+    --profile-cover: 58px;
+    --profile-gap: 3px;
+    --profile-press: 100ms;
+    width: min(100%, 930px);
+    margin-inline: auto;
+    padding: clamp(6px, 1.6vw, 22px) 0 10px;
+    color: var(--color-ink);
+  }
+
+  /* ---- 资料头 ---- */
+  .author-profile .profile-header {
+    display: grid;
+    grid-template-columns: var(--profile-avatar) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "avatar heading share"
+      "bio bio bio";
+    align-items: start;
+    gap: 10px clamp(12px, 2vw, 20px);
+    max-width: 680px;
+    margin-inline: auto;
+    padding: clamp(12px, 2vw, 24px) 0 clamp(16px, 2.4vw, 26px);
+  }
+
+  .author-profile .profile-avatar {
+    grid-area: avatar;
+    display: block;
+    width: var(--profile-avatar);
+    height: var(--profile-avatar);
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--brand-gradient);
+  }
+
+  .author-profile .profile-avatar > img,
+  .author-profile .profile-initial {
+    width: 100%;
+    height: 100%;
+    border: 3px solid var(--color-page);
+    border-radius: 50%;
+    background: var(--color-blush);
+  }
+
+  .author-profile .profile-avatar > img {
+    display: block;
+    object-fit: cover;
+  }
+
+  .author-profile .profile-initial {
+    display: grid;
+    place-items: center;
+  }
+
+  .author-profile .profile-avatar--initial {
+    padding: 0;
+  }
+
+  .author-profile .profile-avatar--initial .profile-initial {
+    border-color: transparent;
+    background: transparent;
+    color: #fff;
+    font-size: calc(var(--profile-avatar) * 0.4);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .author-profile .profile-heading {
+    grid-area: heading;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding-top: 1px;
+  }
+
+  .author-profile .profile-name {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .author-profile .profile-handle {
+    margin: 2px 0 0;
+    color: var(--color-faint);
+    font-size: 12.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  /* 统计：线性图标 + 等宽数字 + 短标签，作为一条紧凑基线行。 */
+  .author-profile .profile-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin: 8px 0 0;
+  }
+
+  .author-profile .profile-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    color: var(--color-faint);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* 图标不参与基线，按行盒垂直居中，数字与标签共用一条基线。 */
+  .author-profile .profile-stat-icon {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 15px;
+    height: 15px;
+    color: var(--color-sub);
+  }
+
+  .author-profile .profile-stat strong {
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .author-profile .profile-stat-label {
+    white-space: nowrap;
+  }
+
+  .author-profile .profile-share {
+    grid-area: share;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-sizing: border-box;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 550;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--profile-press) var(--ease-out);
+  }
+
+  .author-profile .profile-share:focus-visible {
+    outline: 2px solid var(--brand-interactive);
+    outline-offset: 2px;
+  }
+
+  .author-profile .profile-share:active {
+    transform: scale(0.95);
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+
+  .author-profile .profile-share svg {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+  }
+
+  .author-profile .profile-share-label {
+    display: none;
+  }
+
+  /* 顶栏放在页面容器外，姓名仅在资料滚出后占用空间。 */
+  .profile-identity {
+    display: none;
+    position: relative;
+    flex: 0 0 auto;
+    min-width: 44px;
+    max-width: min(48%, 144px);
+    height: 44px;
+    margin-inline-start: 8px;
+    padding: 0 16px 0 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: none;
+    border: 0;
+    color: var(--color-sub);
+    font-size: 13px;
+    font-weight: 550;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .profile-identity::after {
+    content: "";
+    position: absolute;
+    inset: 20px 4px auto auto;
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    border-top: 1.5px solid;
+    border-left: 1.5px solid;
+  }
+  .profile-identity.is-visible {
+    display: block;
+    animation: profile-identity-in var(--duration-fast) var(--ease-out);
+  }
+  @keyframes profile-identity-in { from { opacity: 0; } }
+  .profile-identity:focus-visible {
+    outline: 2px solid var(--brand-interactive);
+    outline-offset: 2px;
+  }
+  .profile-identity:active { color: var(--brand-interactive); }
+
+  .author-profile .profile-bio-wrap {
+    grid-area: bio;
+    min-width: 0;
+    --bio-clamp-h: 5.1em;
+    --bio-full: none;
+  }
+  .author-profile .profile-bio {
+    max-width: 58ch;
+    margin: 0;
+    color: var(--color-sub);
+    font-size: 13.5px;
+    line-height: 1.7;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .author-profile .profile-bio--clamp {
+    max-height: var(--bio-clamp-h);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 1.2em), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 1.2em), transparent);
+    transition: max-height var(--duration-state) var(--ease-out);
+  }
+  .author-profile .profile-bio--clamp.profile-bio--open {
+    max-height: var(--bio-full);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .author-profile .profile-bio-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 2px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--brand-interactive);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 550;
+    line-height: 1.4;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .author-profile .profile-bio-toggle[hidden] { display: none; }
+  .author-profile .profile-bio-toggle:focus-visible {
+    outline: 2px solid var(--brand-interactive);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* ---- 影集 / 文章切换 ---- */
+  .author-profile .profile-body {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .author-profile .profile-radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .author-profile .profile-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 320px);
+    margin-inline: auto;
+    border-block: 1px solid var(--color-line);
+  }
+
+  .author-profile .profile-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 6px;
+    border-radius: 6px;
+    color: var(--color-faint);
+    font-size: 12.5px;
+    font-weight: 550;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-fast) ease, background-color var(--profile-press) var(--ease-out);
+  }
+
+  .author-profile .profile-tab svg {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+  }
+
+  .author-profile .profile-tab:active {
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  }
+
+  .author-profile .profile-tab-indicator {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 50%;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-ink);
+    transform: translate3d(0, 0, 0);
+    transition: transform var(--duration-state) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .author-profile #profile-tab-album:checked ~ .profile-tabs label[for="profile-tab-album"],
+  .author-profile #profile-tab-posts:checked ~ .profile-tabs label[for="profile-tab-posts"] {
+    color: var(--color-ink);
+  }
+
+  .author-profile #profile-tab-posts:checked ~ .profile-tabs .profile-tab-indicator {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  .author-profile #profile-tab-album:focus-visible ~ .profile-tabs label[for="profile-tab-album"],
+  .author-profile #profile-tab-posts:focus-visible ~ .profile-tabs label[for="profile-tab-posts"] {
+    outline: 2px solid var(--brand-interactive);
+    outline-offset: -2px;
+  }
+
+  .author-profile .profile-panel {
+    display: none;
+  }
+
+  .author-profile #profile-tab-album:checked ~ .profile-panel--album,
+  .author-profile #profile-tab-posts:checked ~ .profile-panel--posts,
+  .author-profile .profile-body--posts-only .profile-panel--posts {
+    display: block;
+  }
+
+  /* 面板按页签位置短距淡入：影集自左侧、文章自右侧，距离极小不影响滚动。 */
+  @keyframes profile-panel-from-start {
+    from { opacity: 0; transform: translate3d(-8px, 0, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes profile-panel-from-end {
+    from { opacity: 0; transform: translate3d(8px, 0, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  .author-profile .has-switched #profile-tab-album:checked ~ .profile-panel--album {
+    animation: profile-panel-from-start 200ms var(--ease-out) both;
+  }
+
+  .author-profile .has-switched #profile-tab-posts:checked ~ .profile-panel--posts {
+    animation: profile-panel-from-end 200ms var(--ease-out) both;
+  }
+
+  /* ---- 三列图墙 ---- */
+  .author-profile .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--profile-gap);
+    padding-top: var(--profile-gap);
+  }
+
+  /* 筛选只属于影集，切到文章时也从键盘焦点顺序中移除。 */
+  .author-profile [data-single-medium] > :is(.profile-media-filter, .profile-media-radio),
+  .author-profile #profile-tab-posts:checked ~ :is(.profile-media-filter, .profile-media-radio) {
+    display: none;
+  }
+
+  .author-profile [data-album-more]:not([hidden]),
+  .author-profile [data-album-empty]:not([hidden]) {
+    display: block;
+    width: fit-content;
+    min-height: 44px;
+    padding: 0 14px;
+    margin: 14px auto 0;
+    color: var(--color-sub);
+    font-size: 13px;
+    line-height: 44px;
+    overflow-anchor: none;
+  }
+  .author-profile [data-album-more] { cursor: pointer; border-radius: 12px; }
+  .author-profile [data-album-more][aria-busy] { cursor: wait; }
+  .author-profile [data-album-more]:focus-visible { outline: 2px solid var(--brand-interactive); }
+  @media (hover: hover) {
+    .author-profile [data-album-more]:hover { background: var(--color-blush); }
+  }
+
+  .author-profile .profile-media-filter {
+    --pf-photo: #129c89;
+    --pf-video: #7765e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: clamp(2px, 1vw, 6px);
+    min-height: 44px;
+  }
+
+  .dark .author-profile .profile-media-filter { --pf-photo: #40c1ad; --pf-video: #a599ff; }
+
+  .author-profile .profile-media-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 clamp(6px, 1.6vw, 10px);
+    border-block: 6px solid transparent;
+    border-radius: var(--radius-pill);
+    background-clip: padding-box;
+    color: var(--color-faint);
+    font-size: clamp(12px, 3.4vw, 13px);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-fast) ease, background-color var(--profile-press) var(--ease-out);
+  }
+
+  .author-profile .profile-media-count {
+    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .author-profile .profile-media-icon {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+  }
+
+  .author-profile .profile-media-icon--photo { color: var(--pf-photo); }
+  .author-profile .profile-media-icon--video { color: var(--pf-video); }
+
+  .author-profile .profile-media-ring {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--pf-photo) 0 var(--pf-photo-deg, 0deg),
+      var(--pf-video) var(--pf-photo-deg, 0deg) 360deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 59%);
+    mask: radial-gradient(farthest-side, transparent 58%, #000 59%);
+  }
+
+  .author-profile #profile-filter-all:checked ~ .profile-media-filter label[for="profile-filter-all"],
+  .author-profile #profile-filter-photo:checked ~ .profile-media-filter label[for="profile-filter-photo"],
+  .author-profile #profile-filter-video:checked ~ .profile-media-filter label[for="profile-filter-video"] {
+    color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  }
+
+  .author-profile .profile-media-opt:active {
+    background-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .author-profile #profile-filter-all:focus-visible ~ .profile-media-filter label[for="profile-filter-all"],
+  .author-profile #profile-filter-photo:focus-visible ~ .profile-media-filter label[for="profile-filter-photo"],
+  .author-profile #profile-filter-video:focus-visible ~ .profile-media-filter label[for="profile-filter-video"] {
+    outline: 2px solid var(--brand-interactive);
+    outline-offset: -2px;
+  }
+
+  /* 恢复历史时，若另一种媒体尚未加载或已撤下，隐藏的筛选器不能把整面图墙藏起来。 */
+  .profile-body:not([data-single-medium]) #profile-filter-photo:checked ~ .profile-panel--album .profile-tile[data-media-type="VIDEO"],
+  .profile-body:not([data-single-medium]) #profile-filter-video:checked ~ .profile-panel--album .profile-tile[data-media-type="PHOTO"] {
+    display: none;
+  }
+
+  .author-profile .profile-tile {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--color-blush);
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--profile-press) var(--ease-out), border-radius var(--profile-press) var(--ease-out);
+  }
+
+  .author-profile .profile-tile img,
+  .author-profile .profile-tile video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .author-profile .profile-tile img {
+    transition: transform 300ms var(--ease-soft);
+  }
+
+  .author-profile .profile-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgb(0 0 0 / 0.16);
+    opacity: 0;
+    transition: opacity var(--profile-press) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .author-profile .profile-tile:active {
+    transform: scale(0.976);
+    border-radius: 5px;
+  }
+
+  .author-profile .profile-tile:active::after {
+    opacity: 1;
+  }
+
+  .author-profile .profile-tile:focus-visible {
+    outline: 2px solid var(--brand-interactive);
+    outline-offset: -3px;
+  }
+
+  .author-profile .profile-tile-badge {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.55));
+    pointer-events: none;
+  }
+
+  .author-profile .profile-tile-badge--video {
+    inset: auto auto 7px 7px;
+  }
+
+  .author-profile .profile-tile-badge--album {
+    top: 7px;
+    right: 7px;
+    transition: opacity var(--duration-fast) ease;
+  }
+
+  .author-profile .profile-tile-badge svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* 桌面悬停与键盘聚焦显示真实媒体数量；信息已含在无障碍标签中，视觉节点对读屏隐藏。 */
+  .author-profile .profile-tile-count {
+    position: absolute;
+    z-index: 3;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 22px;
+    padding: 0 7px 0 6px;
+    border-radius: var(--radius-pill);
+    background: rgb(0 0 0 / 0.58);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+    transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .author-profile .profile-tile-count svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .author-profile .profile-tile:focus-visible .profile-tile-count {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .author-profile .profile-tile:focus-visible .profile-tile-badge--album {
+    opacity: 0;
+  }
+
+  /* ---- 文章列表 ---- */
+  .author-profile .profile-post-list {
+    margin: 0;
+    padding: 4px 0 0;
+    list-style: none;
+  }
+
+  .author-profile .profile-post-list > li + li {
+    border-top: 1px solid color-mix(in srgb, var(--color-line) 72%, transparent);
+  }
+
+  .author-profile .profile-post {
+    display: grid;
+    grid-template-columns: var(--profile-cover) minmax(0, 1fr);
+    align-items: center;
+    gap: 13px;
+    margin-inline: -8px;
+    padding: clamp(12px, 1.6vw, 14px) 8px;
+    border-radius: 10px;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--profile-press) var(--ease-out);
+  }
+
+  .author-profile .profile-post:focus-visible {
+    outline: 2px solid var(--brand-interactive);
+    outline-offset: -2px;
+  }
+
+  .author-profile .profile-post:active {
+    background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  }
+
+  .author-profile .profile-post--text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .author-profile .profile-post-cover {
+    display: block;
+    width: var(--profile-cover);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--color-blush);
+  }
+
+  .author-profile .profile-post-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .author-profile .profile-post-copy {
+    display: block;
+    min-width: 0;
+  }
+
+  .author-profile .profile-post-title {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .author-profile .profile-post-excerpt {
+    display: -webkit-box;
+    margin-top: 3px;
+    overflow: hidden;
+    color: var(--color-sub);
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .author-profile .profile-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 6px;
+    color: var(--color-faint);
+    font-size: 12px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .author-profile .profile-post-meta time + .profile-post-category::before {
+    content: "·";
+    margin-right: 7px;
+    color: color-mix(in srgb, var(--color-faint) 60%, transparent);
+  }
+
+  /* ---- 翻页 ---- */
+  .author-profile .profile-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 22px 0 12px;
+    color: var(--color-sub);
+    font-size: 13px;
+  }
+
+  .author-profile .profile-pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: var(--color-sub);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--profile-press) var(--ease-out), background-color var(--profile-press) var(--ease-out);
+  }
+
+  .author-profile .profile-page-arrow {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+  }
+
+  .author-profile .profile-pagination a:focus-visible {
+    outline: 2px solid var(--brand-interactive);
+    outline-offset: 1px;
+  }
+
+  .author-profile .profile-pagination a:active {
+    color: var(--brand-interactive);
+    background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  }
+
+  .author-profile .profile-pagination-status {
+    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .author-profile .profile-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border: 0;
+    clip-path: inset(50%);
+  }
+
+  /* ---- 仅在精确指针设备上启用悬停，触屏不产生粘滞态 ---- */
+  @media (hover: hover) and (pointer: fine) {
+    .author-profile .profile-share:hover {
+      border-color: color-mix(in srgb, var(--color-ink) 22%, transparent);
+      background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+    }
+
+    .author-profile .profile-tab:hover {
+      color: var(--color-ink);
+    }
+
+    .author-profile .profile-tile:hover img {
+      transform: scale(1.03);
+    }
+
+    .author-profile .profile-tile:hover .profile-tile-count {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .author-profile .profile-tile:hover .profile-tile-badge--album {
+      opacity: 0;
+    }
+
+    .author-profile .profile-post:hover {
+      background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+    }
+
+    .author-profile .profile-pagination a:hover {
+      color: var(--brand-interactive);
+      background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+    }
+
+    .author-profile #profile-filter-all:checked ~ .profile-media-filter label:not([for="profile-filter-all"]):hover,
+    .author-profile #profile-filter-photo:checked ~ .profile-media-filter label:not([for="profile-filter-photo"]):hover,
+    .author-profile #profile-filter-video:checked ~ .profile-media-filter label:not([for="profile-filter-video"]):hover {
+      background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    }
+  }
+
+  /* ---- 桌面 ---- */
+  @media (min-width: 640px) {
+    .author-profile {
+      --profile-avatar: 96px;
+      --profile-cover: 66px;
+      --profile-gap: 4px;
+    }
+
+    .author-profile .profile-header {
+      gap: 12px clamp(20px, 2.4vw, 28px);
+      padding: clamp(18px, 2.6vw, 30px) 0 clamp(20px, 2.8vw, 28px);
+    }
+
+    .author-profile .profile-heading {
+      padding-top: 3px;
+    }
+
+    .author-profile .profile-name {
+      font-size: clamp(23px, 1.1vw + 16px, 26px);
+    }
+
+    .author-profile .profile-handle {
+      margin-top: 4px;
+      font-size: 13.5px;
+    }
+
+    .author-profile .profile-stats {
+      gap: 6px 22px;
+      margin-top: 12px;
+    }
+
+    .author-profile .profile-stat {
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .author-profile .profile-stat-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .author-profile .profile-stat strong {
+      font-size: 17px;
+    }
+
+    .author-profile .profile-share {
+      width: auto;
+      padding: 0 16px;
+    }
+
+    .author-profile .profile-share svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .author-profile .profile-share-label {
+      display: inline;
+    }
+
+    .author-profile .profile-bio-wrap {
+      grid-column: 2 / -1;
+    }
+    .author-profile .profile-bio {
+      max-width: 62ch;
+      font-size: 14px;
+      line-height: 1.72;
+    }
+  }
+
+  /* 桌面将资料与图墙对齐。工具行可在字号变大时自然换行。 */
+  @media (min-width: 1024px) {
+    .author-profile .profile-header {
+      max-width: none;
+      gap: 10px clamp(20px, 2.4vw, 28px);
+      padding: clamp(14px, 1.4vw, 20px) 0 clamp(12px, 1.2vw, 16px);
+    }
+
+    .author-profile .profile-heading {
+      padding-top: 2px;
+    }
+    .author-profile .profile-handle {
+      margin-top: 3px;
+    }
+    .author-profile .profile-stats {
+      margin-top: 8px;
+    }
+
+    .author-profile .profile-body {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .author-profile .profile-body:not(.profile-body--posts-only) {
+      border-top: 1px solid var(--color-line);
+    }
+    .author-profile .profile-tabs {
+      width: min(100%, 244px);
+      margin-inline: 0;
+      border: 0;
+    }
+    .author-profile .profile-tab { font-size: 14px; }
+    .author-profile .profile-panel { flex: 0 0 100%; min-width: 0; }
+    .author-profile .profile-grid { padding-top: 0; }
+  }
+
+  /* ---- 窄屏：先让排版与换行让位，把长资料压回可读高度 ---- */
+  @media (max-width: 380px) {
+    .author-profile { --profile-avatar: 56px; }
+    .author-profile .profile-header {
+      gap: 8px 10px;
+      padding: 12px 0 14px;
+    }
+    .author-profile .profile-name {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+    .author-profile .profile-handle {
+      margin-top: 2px;
+      font-size: 12px;
+    }
+    /* 320 与英文长标签允许在两项之间自然换行，不挤压、不溢出。 */
+    .author-profile .profile-stats {
+      gap: 6px 12px;
+      margin-top: 6px;
+    }
+    .author-profile .profile-stat { gap: 4px; }
+    .author-profile .profile-stat-icon { width: 14px; height: 14px; }
+    .author-profile .profile-stat strong { font-size: 14px; }
+    .author-profile .profile-share {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+    }
+    .author-profile .profile-bio-wrap { --bio-clamp-h: 4.8em; }
+    .author-profile .profile-bio {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+  /* ---- 减少动态效果：彻底关闭位移与补间，仅保留瞬时状态切换 ---- */
+  @media (prefers-reduced-motion: reduce) {
+    .author-profile *,
+    .author-profile *::before,
+    .author-profile *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .author-profile .profile-tab-indicator {
+      transform: none !important;
+    }
+
+    .author-profile #profile-tab-posts:checked ~ .profile-tabs .profile-tab-indicator {
+      left: 50%;
+    }
+
+    .author-profile .profile-tile,
+    .author-profile .profile-tile:active,
+    .author-profile .profile-tile img,
+    .author-profile .profile-tile:hover img,
+    .author-profile .profile-tile-count,
+    .author-profile .profile-tile:hover .profile-tile-count,
+    .author-profile .profile-tile:focus-visible .profile-tile-count,
+    .author-profile .profile-share:active {
+      transform: none !important;
+    }
+
+    /* 顶栏作者标识在减少动态效果时直接显示/隐藏，不做渐显位移。 */
+    .profile-identity.is-visible {
+      animation: none;
+    }
+  }
+</style>

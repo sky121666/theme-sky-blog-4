@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="sky-blog-3(ins风)">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2=".78" y2="1">
+      <stop stop-color="#ff685c"/>
+      <stop offset="1" stop-color="#ed174b"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="31" fill="url(#sky)"/>
+  <g fill="#fff">
+    <rect x="23" y="23" width="37" height="49" rx="10"/>
+    <rect x="23" y="80" width="37" height="25" rx="10"/>
+    <rect x="68" y="23" width="37" height="25" rx="10"/>
+    <path d="M78 56h17a10 10 0 0 1 10 10v29a10 10 0 0 1-10 10H78a10 10 0 0 1-10-10V66a10 10 0 0 1 10-10Z" fill-opacity=".39"/>
+    <path d="M68 90 78 79q3-3 6 0l5 5 5-5q3-3 6 0l5 5v11a10 10 0 0 1-10 10H78a10 10 0 0 1-10-10Z"/>
+    <circle cx="93" cy="68" r="5"/>
+  </g>
+</svg>

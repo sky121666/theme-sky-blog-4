@@ -1,0 +1,19 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|#{article.tags} · ${site.title}|">话题广场</title>
+  </template>
+
+  <section class="topic-page py-8 sm:py-12" th:with="topics=${tags.?[postCount > 0]}">
+    <div class="topic-title inline-flex items-center gap-2">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M9 4 7 20" stroke="#129c89" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <h1 class="text-2xl font-semibold text-ink" th:text="#{article.tags}">话题广场</h1>
+    </div>
+    <include src="topic-grid.html"></include>
+    <include src="empty-state.html" when="${#lists.isEmpty(topics)}" message="#{article.noTags}">
+      <path d="M12 5 9 27M23 5l-3 22M6 12h21M5 20h21"/><path fill="currentColor" fill-opacity=".14" stroke="none" d="M11 12h11l-1 8H10z"/>
+    </include>
+  </section>
+</include>

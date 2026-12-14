@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="|404 · ${site.title}|">页面不存在</title>
+    <include src="error-appearance.html"></include>
+  </head>
+  <body>
+    <main>
+      <div class="error-code" th:text="${error.status ?: 404}">404</div>
+      <h1 th:text="#{error.notFound.title}">页面不存在</h1>
+      <p th:text="${#strings.defaultString(error.detail, #messages.msg('error.notFound.detail'))}">你访问的内容可能已经移动或删除。</p>
+      <a th:href="@{/}" th:text="#{common.backHome}">回到首页</a>
+    </main>
+    <halo:footer />
+  </body>
+</html>

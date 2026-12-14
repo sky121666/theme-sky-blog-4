@@ -1,0 +1,12 @@
+<include src="partials/layout.html" layoutAttributes='th:fragment="html(head, content)"'>
+  <template name="head">
+    <title th:if="${head == null}" th:text="${site.title}">sky-blog-3(ins风)</title>
+    <th:block th:if="${head != null}">
+      <th:block th:replace="${head}"></th:block>
+    </th:block>
+  </template>
+
+  <div data-plugin-page>
+    <th:block th:replace="${content}"></th:block>
+  </div>
+</include>

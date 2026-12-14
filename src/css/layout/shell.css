@@ -1,0 +1,219 @@
+/* ── 左侧栏 ─────────────────────────────────── */
+.xhs-app-shell { isolation: isolate; max-width: 1680px; margin-inline: auto; }
+.xhs-sidebar { display: none; }
+.xhs-content-canvas { width: min(100%, 1384px); margin-inline: auto; container-type: inline-size; }
+/* 触控：抑制双击缩放，按压反馈即时 */
+.mobile-utility-button,
+.side-nav-item, .side-utility-button { touch-action: manipulation; }
+
+/* ── 移动端 App 壳层：顶部工具、底部主导航职责分离 ── */
+:root {
+  --app-safe-top: env(safe-area-inset-top);
+  --app-bar-height: calc(52px + var(--app-safe-top));
+}
+/* 部分 Android 内嵌浏览器已把网页放在地址栏下面，却仍上报顶部切口。
+   扣除两端系统栏后，屏幕外框还占至少 24px 才忽略顶部切口。
+   使用最大视口，避免键盘和动态工具栏让页面上下跳。 */
+@supports (height: calc(1px * sign(1lvh))) {
+  @media (display-mode: browser) and (orientation: portrait) and (width < 1024px) {
+    :root {
+      --browser-space: calc(var(--android-screen-height, 0px) - 100lvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      --app-safe-top: calc(env(safe-area-inset-top) * max(0, sign(24px - var(--browser-space))));
+    }
+  }
+}
+@media (min-width: 640px) {
+  :root { --app-bar-height: calc(56px + var(--app-safe-top)); }
+}
+.app-header {
+  display: block;
+  height: var(--app-bar-height);
+  padding-top: var(--app-safe-top);
+}
+.app-topbar {
+  height: 100%;
+  gap: 8px;
+}
+.mobile-brand-link {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: min(48vw, 188px);
+  align-items: center;
+}
+.side-utility-button, .mobile-utility-button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-sub);
+  transition: transform var(--duration-instant) var(--ease-out), background-color var(--duration-fast) ease;
+}
+@media (hover: hover) {
+  .side-utility-button:hover,
+  .mobile-utility-button:hover { background: var(--color-blush); color: var(--color-ink); }
+}
+.side-utility-button:active, .mobile-utility-button:active { transform: scale(0.94); background: var(--color-blush); }
+.side-utility-button:focus-visible, .mobile-utility-button:focus-visible {
+  color: var(--color-ink);
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: -3px;
+}
+.mobile-utility-button > svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.8;
+}
+
+@media (width < 1024px) {
+  /* 筛选吸顶时只在整组下沿分隔内容，分隔线不占用高度。 */
+  .app-header.is-scrolled:not(:has(+ main .filter-sticky + .moment-feed)),
+  .app-header.is-scrolled + main .filter-sticky {
+    box-shadow: inset 0 -1px var(--color-line);
+  }
+  /* 横屏时只把交互和内容移出切口，顶栏背景仍铺满。 */
+  .app-topbar, .xhs-main {
+    padding-left: max(var(--gutter, .75rem), env(safe-area-inset-left));
+    padding-right: max(var(--gutter, .75rem), env(safe-area-inset-right));
+  }
+  @media (min-width: 640px) {
+    .xhs-workspace { --gutter: 1rem; }
+  }
+  .xhs-main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .home-primary-channels { display: none; }
+}
+
+.xhs-brand-link, .side-nav-item { min-height: 48px; padding-inline: var(--side-inset); }
+.side-nav-item {
+  display: flex; align-items: center; gap: 11px; min-height: 44px;
+  border-radius: 999px; font-size: 15px; font-weight: 550; color: var(--color-ink);
+  transition: background-color 180ms ease, transform 180ms var(--ease-soft), color 180ms ease;
+}
+.side-nav-item:active { transform: translateX(1px) scale(0.985); }
+.side-nav-item:focus-visible {
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: -2px;
+  background: var(--color-blush);
+}
+.xhs-brand-link:focus-visible,
+.mobile-brand-link:focus-visible {
+  border-radius: 10px;
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: 3px;
+}
+.side-nav-item svg { width: 19px; height: 19px; transition: transform var(--duration-fast) var(--ease-out); }
+@media (hover: hover) {
+  .side-nav-item:hover svg { transform: scale(1.08); }
+}
+.side-utility-grid, .mobile-legal-footer {
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
+}
+/* 44px 按钮居中放置 18px 图标，紧凑模式下允许左移 1px。 */
+.side-utility-button:first-child { margin-left: calc(var(--side-inset) - 13px); }
+.side-utility-button { border-radius: 12px; }
+.side-utility-button svg { width: 18px; height: 18px; }
+.legal-record:focus-visible { outline: 2px solid var(--brand-interactive); outline-offset: 2px; }
+.legal-record {
+  display: flex; align-items: center; gap: 6px;
+  max-width: 100%; min-width: 0; min-height: 28px; padding-block: 6px;
+  color: var(--color-faint); font-size: 11px; line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-fast) ease;
+  overflow-wrap: anywhere; word-break: keep-all; text-wrap: balance;
+}
+.legal-icon {
+  display: grid; place-items: center;
+  flex: none; width: 13px; height: 16px;
+  opacity: .78; transition: opacity var(--duration-fast) ease;
+}
+.legal-icon svg { width: 13px; height: 13px; }
+.legal-record-label { min-width: 0; }
+@media (hover: hover) {
+  .legal-record:hover .legal-icon { opacity: 1; }
+  .legal-record:hover { color: var(--brand-interactive); text-decoration: underline; text-underline-offset: 3px; }
+}
+.legal-record:focus-visible { border-radius: 4px; }
+
+.mobile-legal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  margin-top: 28px;
+  padding: 16px 12px 12px;
+}
+.side-legal-records:not(:has(.legal-record)),
+.mobile-legal-footer:not(:has(.legal-record)) { display: none; }
+@media (min-width: 1024px) {
+  .app-header { display: none; }
+  .mobile-legal-footer { display: none; }
+  .xhs-sidebar {
+    display: flex;
+    --side-pad: clamp(10px, 1.8vw - 6px, 14px);
+    --side-inset: clamp(12px, 1.4vw - 2px, 16px);
+    width: calc(15.625vw + 15px);
+    background: var(--color-page);
+    padding: 24px var(--side-pad) 20px;
+  }
+  .xhs-brand-link .brand-copy strong { font-size: 19px; letter-spacing: -.035em; }
+  .xhs-side-nav { gap: 4px; padding-top: 14px; }
+  .side-nav-item.active {
+    background: color-mix(in srgb, var(--brand-interactive) 7%, var(--color-surface));
+    font-weight: 680;
+  }
+  @media (hover: hover) {
+    .side-nav-item:not(.active):hover { background: var(--color-blush); }
+  }
+  .side-nav-item.is-current-page::after {
+    content: "";
+    margin-inline-start: auto;
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border: solid var(--brand-interactive);
+    border-width: 1.6px 1.6px 0 0;
+    opacity: 0;
+    transform: translateY(3px) rotate(-45deg);
+    transition: opacity var(--duration-fast), transform var(--duration-fast) var(--ease-out);
+  }
+  .xhs-app-shell:has(.is-scrolled) .is-current-page:is(:hover, :focus-visible)::after {
+    opacity: 1;
+    transform: translateY(1px) rotate(-45deg);
+  }
+  .xhs-side-footer { padding-top: 16px; }
+  .side-legal-records {
+    padding-inline: var(--side-inset) 6px;
+  }
+  .side-utility-grid + .side-legal-records { margin-top: 6px; }
+  .legal-record {
+    min-height: 22px; padding-block: 2px; letter-spacing: .01em;
+  }
+  .legal-record-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  @media (width < 1280px) {
+    .legal-record { font-size: 10.5px; letter-spacing: 0; }
+  }
+
+  .xhs-workspace { min-height: 100dvh; }
+  .xhs-main { padding: 0 clamp(20px, 4vw - 20px, 32px) max(7rem, env(safe-area-inset-bottom)) 16px; }
+  :root[data-sidebar-density='compact'] .xhs-sidebar {
+    width: calc(13.5vw + 26px);
+    --side-pad: clamp(8px, 1.4vw - 5px, 10px);
+    --side-inset: 12px;
+  }
+}
+@media (min-width: 1440px) {
+  .xhs-sidebar { width: 240px; }
+  :root[data-sidebar-density='compact'] .xhs-sidebar { width: 220px; }
+}
+@media (min-width: 1024px) and (max-height: 600px) {
+  .xhs-sidebar { padding-block: 10px; }
+  .xhs-side-nav { padding-top: 6px; gap: 2px; }
+  .xhs-side-footer { padding-top: 8px; }
+}

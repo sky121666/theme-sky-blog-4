@@ -1,0 +1,33 @@
+<!--/* 只浏览分区也会生成默认值。有旧配置时由首次编辑标记决定何时接管。 */-->
+<th:block th:with="appearance=${theme.config.appearance},
+    updated=${theme.config.appearance?.brand?.edited == true or (theme.config.brand == null and appearance?.brand_display == null and appearance?.brand_name == null and appearance?.brand_logo == null and appearance?.logo_url == null and appearance?.brand_subtitle == null)},
+    brand=${updated ? theme.config.appearance?.brand : theme.config.brand},
+    legacyBrand=${updated ? null : appearance},
+    brandDisplay=${brand?.display ?: legacyBrand?.brand_display ?: 'text'},
+    brandLogo=${brand?.logo ?: legacyBrand?.brand_logo},
+    icon=${brandLogo?.icon},
+    iconSvg=${brandLogo?.source == 'svg' ? brandLogo.svg : (icon instanceof T(java.util.Map) ? icon['value'] : icon)},
+    title=${#strings.trim(brand?.text?.title ?: '')},
+    subtitle=${#strings.trim(brand?.text?.subtitle ?: '')},
+    imageUrl=${#strings.trim(brand?.image?.url ?: '')},
+    customTitle=${#strings.isEmpty(title) ? #strings.trim(legacyBrand?.brand_name ?: '') : title},
+    siteTitle=${#strings.trim(site.title ?: '')},
+    brandTitle=${!#strings.isEmpty(customTitle) ? customTitle : (#strings.isEmpty(siteTitle) ? 'S' : siteTitle)},
+    brandSubtitle=${#strings.isEmpty(subtitle) ? #strings.trim(legacyBrand?.brand_subtitle ?: '') : subtitle},
+    customImage=${#strings.isEmpty(imageUrl) ? #strings.trim(legacyBrand?.logo_url ?: '') : imageUrl},
+    brandImageUrl=${#strings.isEmpty(customImage) ? #strings.trim(site.logo ?: '') : customImage},
+    useImage=${brandDisplay == 'combined' or brandDisplay == 'image'}">
+  <span class="brand-lockup" th:classappend="| brand-lockup--${brandDisplay}|">
+    <span class="brand-icon" aria-hidden="true"
+      th:if="${brandDisplay == 'logo' or brandDisplay == 'mark' or (useImage and #strings.isEmpty(brandImageUrl))}"
+      th:attr="data-brand-svg=${useImage ? null : iconSvg}">
+      <span class="brand-mark"><span th:text="${#strings.substring(brandTitle, 0, 1)}">S</span></span>
+    </span>
+    <img th:if="${useImage and !#strings.isEmpty(brandImageUrl)}" class="brand-image"
+      th:src="${brandImageUrl}" alt="" width="36" height="36" />
+    <span class="brand-copy" th:if="${brandDisplay == 'text' or brandDisplay == 'combined'}">
+      <strong th:text="${brandTitle}">sky-blog-3(ins风)</strong>
+      <small th:if="${!#strings.isEmpty(brandSubtitle)}" th:text="${brandSubtitle}"></small>
+    </span>
+  </span>
+</th:block>

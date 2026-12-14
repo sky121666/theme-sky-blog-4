@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html
+  {{layoutAttributes}}
+  lang="zh-CN"
+  th:lang="${#locale.toLanguageTag()}"
+  xmlns:th="http://www.thymeleaf.org"
+  th:with="density=${theme.config.appearance?.layout?.edited == true or theme.config.layout == null ? theme.config.appearance?.layout : theme.config.layout}"
+  th:attr="data-theme-toggle-enabled=${theme.config.behavior?.show_theme_toggle != false ? 'true' : 'false'},data-color-scheme=${theme.config.appearance?.color_scheme ?: 'auto'},data-sidebar-density=${density?.sidebar_density ?: 'balanced'},data-feed-density=${density?.feed_density ?: 'balanced'},data-brand-palette=${theme.config.appearance?.palette},data-brand-primary=${theme.config.appearance?.primary_color ?: '#FF2442'},data-brand-secondary=${theme.config.appearance?.secondary_color ?: '#E91536'},data-brand-highlight=${theme.config.appearance?.highlight_color ?: '#FF6878'}"
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <slot name="head">
+    <title th:text="${site.title}">sky-blog-3(ins风)</title>
+  </slot>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#FAFAFB" />
+  <link th:if="${#strings.isEmpty(site.favicon)}" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FF2442'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <include src="theme-mode.html"></include>
+</head>
+<body class="bg-page text-ink">
+  <a href="#page-root" class="skip-link" th:text="#{action.skipContent}">跳到主内容</a>
+
+  <!--/* 默认使用主题栏目。只有开启同步才读取 Halo 菜单，跳过以首页占位的父分组。 */-->
+  <div class="xhs-app-shell flex min-h-[100dvh]"
+    th:with="navConfig=${theme.config.navigation},
+      syncMenu=${navConfig?.sync_menu == true},
+      menuName=${navConfig?.menu},
+      navMenu=${!syncMenu ? null : (#strings.isEmpty(menuName) ? menuFinder.getPrimary() : menuFinder.getByName(menuName))},
+      menuEntries=${navMenu?.menuItems?.?[status != null and (status.href != '/' or #lists.isEmpty(children))]},
+      entries=${syncMenu ? menuEntries?.![{'name': status.displayName, 'href': status.href, 'source': #this}] : navConfig?.items},
+      navLinks=${entries?.?[#this != null and !#strings.isEmpty(#this['name']) and !#strings.isEmpty(#this['href'])
+        and (#this['href'].startsWith('/') or #this['href'].startsWith('https://') or #this['href'].startsWith('http://') or #this['href'].startsWith('mailto:') or #this['href'].startsWith('tel:'))]},
+      presetRoutes=${ {'/archives': site.routes.archivesUri, '/categories': site.routes.categoriesUri, '/tags': site.routes.tagsUri} },
+      presetTitles=${ {'/': '首页', '/archives': '文章', '/categories': '分类', '/tags': '标签'} },
+      presetLabels=${ {'/': 'nav.home', '/archives': 'nav.daily', '/categories': 'nav.categories', '/tags': 'nav.shortTags'} },
+      fallbackNav=${#lists.isEmpty(navLinks)},
+      navItems=${fallbackNav ? { '/', '/archives', '/categories', '/tags' } : navLinks},
+      showSearch=${(theme.config.behavior?.show_search != false) and pluginFinder.available('PluginSearchWidget')},
+      showLogin=${theme.config.behavior?.show_login != false},
+      showMode=${theme.config.behavior?.show_theme_toggle != false},
+      showComments=${theme.config.behavior?.show_comments != false},
+      showVotes=${theme.config.behavior?.show_upvotes != false},
+      showShare=${theme.config.behavior?.show_share != false}">
+    <aside class="xhs-sidebar sticky top-0 h-[100dvh] shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-transparent">
+      <a th:href="@{/}" data-pjax class="xhs-brand-link flex shrink-0 items-center" th:aria-label="#{common.backHome}">
+        <include src="brand.html"></include>
+      </a>
+
+      <nav class="xhs-side-nav flex flex-col" th:aria-label="#{nav.sidebar}">
+        <include src="navigation-items.html" item="side-nav-item nav-link" icon="nav-icon" label="side-nav-label truncate"></include>
+      </nav>
+
+      <div class="flex-1"></div>
+      <div class="xhs-side-footer flex flex-col">
+        <div th:if="${showSearch or showLogin or showMode}" class="side-utility-grid flex items-center gap-1 pt-2">
+          <include src="utility-items.html" item="side-utility-button"></include>
+        </div>
+        <div class="side-legal-records flex flex-col items-start gap-1">
+          <include src="legal-records.html"></include>
+        </div>
+      </div>
+    </aside>
+
+    <div class="xhs-workspace flex min-w-0 flex-1 flex-col">
+      <header class="app-header sticky top-0 z-50 bg-page lg:hidden">
+        <div class="app-topbar flex items-center">
+          <div class="flex min-w-0 flex-1 items-center">
+            <a th:href="@{/}" data-pjax class="mobile-brand-link" th:aria-label="#{common.backHome}">
+              <include src="brand.html"></include>
+            </a>
+          </div>
+
+          <div th:if="${showSearch or showLogin or showMode}" class="flex shrink-0 items-center">
+            <include src="utility-items.html" item="mobile-utility-button"></include>
+          </div>
+        </div>
+      </header>
+
+      <main id="page-root" tabindex="-1" class="xhs-main min-w-0 flex-1">
+        <!-- 作者主页入口统一认这七个官方可访问角色；${ 与 { 之间必须留空格，否则 ${{ 会被 Thymeleaf 当作转换表达式解析。 -->
+        <div class="xhs-content-canvas" th:with="profileRoles=${ {'&quot;super-role&quot;', '&quot;post-editor&quot;', '&quot;post-author&quot;', '&quot;post-contributor&quot;', '&quot;role-template-post-author&quot;', '&quot;role-template-post-contributor&quot;', '&quot;role-template-manage-posts&quot;'} }">
+          <slot />
+          <footer class="mobile-legal-footer lg:hidden" th:aria-label="#{footer.records}">
+            <include src="legal-records.html"></include>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <nav class="mobile-app-dock dui-dock dui-dock-sm lg:hidden" th:aria-label="#{nav.mobile}">
+      <button type="button" class="mobile-dock-expand" tabindex="-1" th:aria-label="#{nav.expand}"></button>
+      <include src="navigation-items.html" item="mobile-dock-item" icon="mobile-dock-icon" label="mobile-dock-label dui-dock-label"></include>
+    </nav>
+  </div>
+
+  <div id="sheet-root"></div>
+  <p id="app-status" class="app-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <halo:footer />
+  <script th:inline="javascript">
+    window.skyblog4I18n = {
+      menuOpen: /*[[#{action.menu.open}]]*/ '打开菜单',
+      menuClose: /*[[#{action.menu.close}]]*/ '关闭菜单',
+      themeDark: /*[[#{action.theme.dark}]]*/ '深色模式',
+      themeLight: /*[[#{action.theme.light}]]*/ '浅色模式',
+      pageLoading: /*[[#{status.page.loading}]]*/ '正在加载页面',
+      pageLoaded: /*[[#{status.page.loaded}]]*/ '页面已加载',
+      pageError: /*[[#{status.page.error}]]*/ '页面暂时无法加载，请稍后重试',
+      searchError: /*[[#{status.search.error}]]*/ '搜索组件暂时不可用，请稍后重试',
+      imageLoading: /*[[#{status.image.loading}]]*/ '图片加载中…',
+      imageFailed: /*[[#{status.image.failed}]]*/ '图片加载失败',
+      imageRetry: /*[[#{status.image.retry}]]*/ '重试',
+      shareOpened: /*[[#{status.share.opened}]]*/ '已打开系统分享',
+      shareCopied: /*[[#{status.share.copied}]]*/ '链接已复制',
+      shareError: /*[[#{status.share.error}]]*/ '暂时无法分享，请复制浏览器地址',
+      upvoteLikeCount: /*[[#{action.likeCount}]]*/ '点赞，当前 {0} 个赞',
+      upvoteLikedCount: /*[[#{action.likedCount}]]*/ '已点赞，当前 {0} 个赞',
+      upvoteSuccess: /*[[#{status.upvote.success}]]*/ '点赞成功',
+      upvoteAlready: /*[[#{status.upvote.already}]]*/ '已经点过赞了',
+      upvoteError: /*[[#{status.upvote.error}]]*/ '点赞失败，请稍后重试',
+      postLoading: /*[[#{status.post.loading}]]*/ '正在加载文章',
+      postError: /*[[#{status.post.error}]]*/ '文章暂时无法打开，请稍后重试',
+      momentLoading: /*[[#{status.moment.loading}]]*/ '正在加载瞬间',
+      momentError: /*[[#{status.moment.error}]]*/ '瞬间暂时无法打开，请稍后重试',
+      feedLoading: /*[[#{status.feed.loading}]]*/ '正在加载…',
+      feedLoadMore: /*[[#{status.feed.loadMore}]]*/ '加载更多',
+      feedLoaded: /*[[#{status.feed.loaded}]]*/ '已加载，共 {0} 条',
+      feedRestored: /*[[#{status.feed.restored}]]*/ '已恢复列表',
+      feedEnd: /*[[#{status.feed.end}]]*/ '已全部加载',
+      feedRetry: /*[[#{status.feed.retry}]]*/ '重试加载',
+      feedError: /*[[#{status.feed.error}]]*/ '暂时无法加载，请重试',
+      actionError: /*[[#{status.action.error}]]*/ '操作暂时无法完成',
+      momentVideo: /*[[#{moment.video}]]*/ '视频瞬间',
+      galleryPosition: /*[[#{status.gallery.position}]]*/ '第 {0} 个，共 {1} 个媒体',
+      anonymous: /*[[#{common.anonymous}]]*/ '匿名',
+      postDetail: /*[[#{article.detail}]]*/ '文章详情',
+      postEmpty: /*[[#{article.empty}]]*/ '暂无正文',
+      postInteractiveFallback: /*[[#{article.interactiveFallback}]]*/ '部分交互内容请打开原文查看',
+      searchDialog: /*[[#{action.search}]]*/ '站内搜索',
+      momentDialog: /*[[#{moment.dialog}]]*/ '{0} 的瞬间详情',
+      momentTitle: /*[[#{moment.title}]]*/ '瞬间',
+      sheetBack: /*[[#{action.sheet.back}]]*/ '返回',
+      sheetClose: /*[[#{action.sheet.close}]]*/ '关闭',
+      sheetCancel: /*[[#{action.sheet.cancel}]]*/ '取消',
+      sheetOriginal: /*[[#{action.sheet.original}]]*/ '打开原文',
+    }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

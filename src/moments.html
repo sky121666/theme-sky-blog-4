@@ -1,0 +1,25 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|#{moments.title} · ${site.title}|">全部瞬间</title>
+  </template>
+
+  <h1 class="sr-only" th:text="#{moments.title}">全部瞬间</h1>
+
+  <div class="filter-sticky sticky z-40 bg-page">
+    <div class="channel-scroll -mx-1 px-1">
+      <nav class="channel-track scrollbar-none flex items-center gap-5 overflow-x-auto py-2.5 sm:gap-7 sm:py-3" th:aria-label="#{moments.tags}">
+        <a th:href="@{/moments}" data-pjax class="channel-tab min-h-11 shrink-0 py-3 text-sm font-medium text-sub hover:text-ink sm:text-[15px]" th:text="#{moments.all}">全部</a>
+        <a th:each="tag : ${tags}" th:href="@{${tag.permalink}}" data-pjax class="channel-tab min-h-11 shrink-0 py-3 text-sm font-medium text-sub hover:text-ink sm:text-[15px]" th:text="${tag.name}">标签</a>
+      </nav>
+    </div>
+  </div>
+
+  <section class="home-feed moment-feed" data-page-list="moments" th:aria-label="#{moments.feed}">
+    <include src="partials/moment-card.html" empty="${#lists.isEmpty(tags)} ? #{home.emptyMoments} : #{moments.emptyTag}"></include>
+    <nav th:if="${moments.hasPrevious() or moments.hasNext()}" class="moment-pagination" data-feed-pagination th:aria-label="#{moments.pagination}">
+      <a th:if="${moments.hasPrevious()}" th:href="@{${moments.prevUrl}}" data-pjax data-feed-previous th:text="#{common.previous}">上一页</a>
+      <span data-feed-page-status th:text="|${moments.page} / ${moments.totalPages}|">1 / 1</span>
+      <a th:if="${moments.hasNext()}" th:href="@{${moments.nextUrl}}" data-pjax data-feed-next th:text="#{common.next}">下一页</a>
+    </nav>
+  </section>
+</include>

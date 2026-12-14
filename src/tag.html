@@ -1,0 +1,21 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|# ${tag.spec.displayName} · ${site.title}|">标签归档</title>
+  </template>
+
+  <section class="py-8 sm:py-12">
+    <div class="topic-title inline-flex items-center gap-2">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M9 4 7 20" stroke="#129c89" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <h1 class="text-2xl font-semibold text-ink" th:text="${tag.spec.displayName}"># 话题</h1>
+      <span class="topic-current-count" th:text="#{article.count(${posts.total})}">0 篇文章</span>
+    </div>
+    <p class="mt-2 text-sm text-sub" th:if="${tag.spec.description}" th:text="${tag.spec.description}">话题描述</p>
+  </section>
+  <div th:data-page-list="|tag:${tag.metadata.name}|">
+    <include src="post-card.html"></include>
+    <include src="pagination.html"></include>
+  </div>
+</include>

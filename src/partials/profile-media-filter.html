@@ -1,0 +1,22 @@
+<th:block th:if="${hasMediaFilter or albumMore}">
+  <input class="profile-radio profile-media-radio" type="radio" name="profile-media-filter" id="profile-filter-all" checked />
+  <input class="profile-radio profile-media-radio" type="radio" name="profile-media-filter" id="profile-filter-photo" />
+  <input class="profile-radio profile-media-radio" type="radio" name="profile-media-filter" id="profile-filter-video" />
+  <div class="profile-media-filter" role="group" th:aria-label="#{profile.filterLabel}">
+    <label class="profile-media-opt" for="profile-filter-all">
+      <span class="profile-media-ring" th:style="|--pf-photo-deg: ${photoDeg}deg|" aria-hidden="true"></span>
+      <span th:text="#{profile.filterAll}">全部</span>
+      <span class="profile-media-count" th:text="${#lists.size(ownMoments)}"></span>
+    </label>
+    <label class="profile-media-opt" for="profile-filter-photo">
+      <svg class="profile-media-icon profile-media-icon--photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="m5 16.5 4.5-4.5 3 3 2.5-2.5 4 4" /></svg>
+      <span th:text="#{profile.filterPhoto}">照片</span>
+      <span class="profile-media-count" th:text="${photoCount}"></span>
+    </label>
+    <label class="profile-media-opt" for="profile-filter-video">
+      <svg class="profile-media-icon profile-media-icon--video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="M10.5 9.2 15 12l-4.5 2.8V9.2Z" /></svg>
+      <span th:text="#{profile.filterVideo}">视频</span>
+      <span class="profile-media-count" th:text="${videoCount}"></span>
+    </label>
+  </div>
+</th:block>

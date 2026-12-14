@@ -1,0 +1,54 @@
+/* 慢载提示与失败态：盖在图位上，不改变图片比例或翻页控件。 */
+.gi-state {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  font-size: 14px;
+  text-align: center;
+  color: #ffffffdb;
+  pointer-events: none;
+}
+.gi-hint {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: #0007;
+  font-size: 13px;
+}
+.gi-state.is-failed {
+  gap: 12px;
+}
+.gi-state svg {
+  width: 40px;
+  height: 40px;
+  color: #ffffff99;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.gi-retry {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #ffffff5c;
+  border-radius: var(--radius-pill);
+  background: #ffffff14;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  .gi-retry:hover {
+    background: #ffffff29;
+  }
+}
+.gi-retry:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}

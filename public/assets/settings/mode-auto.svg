@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="48" viewBox="0 0 72 48">
+  <title>跟随系统</title>
+  <rect x="0" y="0" width="72" height="48" rx="6" fill="#f3f5f9"/>
+  <circle cx="36" cy="24" r="13" stroke="#38475b" stroke-width="2.6" fill="#fff"/>
+  <path d="M36 11a13 13 0 0 1 0 26Z" fill="#38475b"/>
+</svg>

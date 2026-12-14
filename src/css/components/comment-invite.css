@@ -1,0 +1,74 @@
+/* 仅在手机媒体弹层首次展开前占一行。 */
+.moment-comment-invite:not([hidden]) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-sub);
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--duration-fast), border-color var(--duration-fast), background-color var(--duration-fast);
+}
+.moment-comment-invite svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .moment-comment-invite:hover {
+    border-color: var(--brand-interactive);
+    background: var(--color-blush);
+    color: var(--brand-interactive);
+  }
+}
+.moment-comment-invite:focus-visible {
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: 2px;
+}
+.moment-comment-invite:active { background: var(--color-blush); }
+/* 外层要整体折叠：覆盖首屏对 .moment-comments 的 display:block。 */
+.moment-sheet-panel .moment-comments[hidden] { display: none; }
+
+/* 手机折叠瞬间：三个操作并成一行，短文贴底、长文同区滚动。 */
+@media (max-width: 899px) {
+  .moment-sheet-panel .moment-detail-layout.moment-detail-layout--invite {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .moment-sheet-panel .moment-detail-layout--invite .moment-gallery { flex: none; }
+  .moment-sheet-panel .moment-detail-layout--invite .moment-detail-side {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  .moment-sheet-panel .moment-detail-layout--invite .moment-detail-actions {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-line);
+  }
+  .moment-sheet-panel .moment-detail-layout--invite .moment-comment-invite {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    padding: 0 12px;
+    border: 0;
+    background: var(--color-blush);
+    color: var(--color-ink);
+  }
+  .moment-detail-layout--invite .moment-detail-actions :is(.upvote-button, .moment-share-button) {
+    border: 0;
+    padding: 0 4px;
+    color: var(--color-ink);
+  }
+  .moment-detail-layout--invite .moment-detail-actions .is-upvoted { color: var(--brand-interactive); }
+  .moment-detail-layout--invite .moment-detail-actions svg { width: 20px; height: 20px; }
+  .moment-detail-layout--invite .moment-detail-actions { gap: 6px; }
+  .moment-comment-invite span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* 给懒加载挂载点保留可相交的面积，横竖屏切换后仍可进入视口。 */
+.moment-sheet-panel [data-comment-invite-eligible="true"] [data-comment-invite-body] > div[id] { min-height: 1px; }
+.moment-sheet-panel :is(.moment-detail-layout, .moment-detail-side):has(comment-widget:focus-within) {
+  scroll-padding-block: 16px;
+}

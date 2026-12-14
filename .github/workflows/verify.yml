@@ -1,0 +1,68 @@
+name: Verify theme
+
+on:
+  workflow_call:
+    outputs:
+      archive:
+        value: ${{ jobs.verify.outputs.archive }}
+      digest:
+        value: ${{ jobs.verify.outputs.digest }}
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      archive: ${{ steps.package.outputs.archive }}
+      digest: ${{ steps.package.outputs.digest }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify and package
+        run: pnpm verify
+
+      - name: Check release tag and identify the single ZIP
+        id: package
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$GITHUB_EVENT_NAME" = release ]; then
+            test "$RELEASE_TAG" = "v$version"
+          fi
+          archive="theme-sky-blog-4-$version.zip"
+          test "$(ls -A dist)" = "$archive"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "dist/$archive" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload verified theme package
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: theme-sky-blog-4
+          path: dist/theme-sky-blog-4-*.zip
+          if-no-files-found: error
+          retention-days: 7

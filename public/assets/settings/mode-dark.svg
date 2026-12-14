@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="48" viewBox="0 0 72 48">
+  <title>深色</title>
+  <rect x="0" y="0" width="72" height="48" rx="6" fill="#38475b"/>
+  <path d="M36 10a14 14 0 1 0 14 18A13 13 0 0 1 36 10Z" fill="#eff5ff"/>
+  <path d="m44 10 1.5 4.5L50 16l-4.5 1.5L44 22l-1.5-4.5L38 16l4.5-1.5Z" fill="#acc7f7"/>
+</svg>

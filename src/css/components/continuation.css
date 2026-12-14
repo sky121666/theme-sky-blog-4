@@ -1,0 +1,39 @@
+/* 同一链接承接等待、重试和键盘操作。加载时保留文字给读屏，只画一个小圆环。 */
+[data-feed-pagination] a[data-feed-load-more] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  width: fit-content;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-sub);
+  font-size: 13px;
+  overflow-anchor: none;
+}
+[data-feed-pagination] a[data-feed-load-more]:focus-visible {
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: -2px;
+}
+[data-feed-pagination] a[data-feed-load-more][aria-busy] {
+  cursor: wait;
+  color: transparent;
+  transition: none;
+}
+[data-feed-load-more][aria-busy]::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-line);
+  border-top-color: var(--color-sub);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-feed-load-more][aria-busy]::before { animation: feed-spin .75s linear infinite; }
+}
+@keyframes feed-spin { to { transform: rotate(1turn); } }
