@@ -19,12 +19,16 @@ jobs:
     permissions:
       contents: write
     uses: halo-sigs/reusable-workflows/.github/workflows/theme-cd.yaml@045a5dd72c61775ea923c0a3a58576f680143430 # v5.0.1
+    # 已启用 Halo 应用市场 app-cnlahebh 自动发布与 GitHub README 同步。
+    # 需在仓库 Actions Secrets 中配置 HALO_PAT。
+    secrets:
+      halo-pat: ${{ secrets.HALO_PAT }}
     with:
       node-version: "22"
       pnpm-version: ""
-      # 首次上架由开发者中心审核。通过前不向市场发送制品或 README。
-      skip-appstore-release: true
-      sync-github-readme: false
+      app-id: app-cnlahebh
+      skip-appstore-release: false
+      sync-github-readme: true
 
   verify-upload:
     needs: [verify, publish]
