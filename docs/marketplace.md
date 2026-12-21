@@ -11,10 +11,10 @@
 | 推荐标签 | 个人博客、摄影、生活记录 |
 | 标识 | `theme-sky-blog-4` |
 | 应用市场 ID | `app-cnlahebh` |
-| 正式版本 | `1.0.2` |
+| 正式版本 | `1.0.3` |
 | Halo 兼容范围 | `>=2.27.0` |
 | 许可证 | GNU GPL v3.0 only |
-| 安装包 | `theme-sky-blog-4-1.0.2.zip` |
+| 安装包 | `theme-sky-blog-4-1.0.3.zip` |
 | 版本说明 | 见[更新日志](../CHANGELOG.md)与[插件版本](plugin-adaptation.md) |
 | 源码与文档 | https://github.com/sky121666/theme-sky-blog-4 |
 | 支持 | https://github.com/sky121666/theme-sky-blog-4/issues |

@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.0.3 - 2026-12-21
+
+- 适配 Halo 2.28.1（最低要求仍保持 `>=2.27.0`）：新增 `site.darkLogo` 跨版本短路兼容与深浅图片切换、全站富文本 SSR 图片懒加载（跳过 `script/style/textarea/template/noscript` 并保留首图立即加载）及 Halo 2.28 后台导航数组按钮 DOM 与触屏热区。
+- 更新已集成插件契约至 `PluginCommentWidget 3.6.0`（亮暗 `--halo-cw-mark-bg-color`、`?comment-page=` 分页历史保护与原文回退）、`PluginLinks 2.6.0`、`plugin-ncm 1.0.7`（Swup 4 `ncm:swup-ready` 续播握手与弹窗底层页保护），并规范 `shiki 1.5.2` 源码印章。
+- 新增 `plugin-katex` 块级公式横向滚动防护与客户端正文图片懒加载兜底，详见[适配记录](docs/plugin-adaptation.md)。
+
 ## 1.0.2 - 2026-12-14
 
 - 将 Halo 后台的主题名称更正为 `sky blog4`。主题标识和已有设置保持不变。
