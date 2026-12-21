@@ -205,7 +205,7 @@
   line-height: 1.78;
   overflow-wrap: anywhere;
 }
-.sheet-content :is(.post-comments, halo-comment, comment-widget) {
+.sheet-content :is(.post-comments, comment-widget) {
   display: block;
   min-width: 0;
   max-width: 100%;

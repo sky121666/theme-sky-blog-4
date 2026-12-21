@@ -233,15 +233,6 @@
   }
 }
 
-.prose-xhs > vote-block,
-.prose-xhs > lottery-card,
-.prose-xhs > contact-form {
-  display: block;
-  max-width: 100%;
-  margin-block: 1rem;
-  overflow: hidden;
-  border-radius: 12px;
-}
 .prose-xhs .columns { max-width: 100%; }
 @media (max-width: 639px) {
   .prose-xhs .columns {

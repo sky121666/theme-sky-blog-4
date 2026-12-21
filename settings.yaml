@@ -83,20 +83,18 @@ spec:
             .sky4-nav[hidden] { display: none; }
             .sky4-nav .formkit-wrapper { max-width: 100%; }
             .sky4-nav .formkit-label { display: flex; align-items: center; justify-content: space-between; }
-            .sky4-nav .drag-handle + :is(div, button) { display: flex; min-width: 0; }
-            .sky4-nav .drag-handle + :is(div, button) > div { flex: none; color: var(--sky4-focus); }
-            .sky4-nav .drag-handle + :is(div, button) > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-            .sky4-nav .drag-handle + :is(div, button) > span:first-of-type { flex: none; max-width: 48%; font-weight: 500; }
-            .sky4-nav .drag-handle + :is(div, button) > span + span { margin-inline-start: auto; color: #657286; font-size: 12px; }
+            .sky4-nav .drag-handle + button { display: flex; min-width: 0; }
+            .sky4-nav .drag-handle + button > div { flex: none; color: var(--sky4-focus); }
+            .sky4-nav .drag-handle + button > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            .sky4-nav .drag-handle + button > span:first-of-type { flex: none; max-width: 48%; font-weight: 500; }
+            .sky4-nav .drag-handle + button > span + span { margin-inline-start: auto; color: #657286; font-size: 12px; }
             @media (hover: none) {
               .sky4-nav .drag-handle + button { min-height: 44px; }
               .sky4-nav .drag-handle,
-              .sky4-nav .drag-handle ~ svg:last-child,
               .sky4-nav .drag-handle + button + button {
                 box-sizing: border-box; flex: none; width: 44px; height: 44px; margin-inline: -12px; padding: 13px;
               }
               .sky4-nav .drag-handle:not(:disabled),
-              .sky4-nav .drag-handle ~ svg:last-child:not(:disabled),
               .sky4-nav .drag-handle + button + button:not(:disabled) {
                 opacity: 1;
               }

@@ -540,7 +540,7 @@ function bindSheetEvents() {
       finishDrag(true)
       return
     }
-    if (event.target.closest('.comment-form, .moment-comments, .post-comments, halo-comment, comment-widget, button, a, input, textarea, select, summary, audio, video')) return
+    if (event.target.closest('.comment-form, .moment-comments, .post-comments, comment-widget, button, a, input, textarea, select, summary, audio, video')) return
     // 移动瞬间由外层 layout 滚动；必须检查祖先，不能只读最近的正文容器。
     let container = event.target
     while (container && container !== panel) {

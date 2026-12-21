@@ -1,28 +1,29 @@
 /* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.6.0 */
-const commentWidgetRuntime = '/plugins/PluginCommentWidget/assets/static/comment-widget.js'
-
-function commentTarget(script) {
-  const selector = script.textContent.match(/\binit\(\s*(['"`])([^'"`]+)\1/)?.[2]
-  if (!selector) return null
-
-  try {
-    return document.querySelector(selector)
-  }
-  catch {
-    return null
-  }
-}
-
 // PJAX 通过 innerHTML 注入的 module script 不会由浏览器自动执行。
 // 3.6.0 直达页由原生模块注册 IntersectionObserver，容器为空也可能已经初始化。
 // 仅重新执行 Halo 评论插件自身标记为 data-pjax 的初始化脚本，避免运行正文中的任意脚本。
 export function initialiseCommentWidgets(scope = document, source = document) {
   scope.querySelectorAll?.('script[type="module"][data-pjax]').forEach((script) => {
-    if (!script.textContent.includes(commentWidgetRuntime)) return
-
-    const target = commentTarget(script)
+    const call = script.textContent.trim().match(/^import\s*\{\s*init\s*\}\s*from\s*(['"])(\/plugins\/PluginCommentWidget\/assets\/static\/comment-widget\.js(?:\?version=[\w.-]+)?)\1\s*;\s*init\s*\(\s*(['"])(#[\w.:-]+)\3\s*,\s*\{([^{}]+)\}\s*\)\s*;?$/)
+    if (!call) return
+    const [, , runtimeUrl, , selector, fields] = call
+    const attrs = Object.create(null)
+    for (const field of fields.replace(/,\s*$/, '').split(',')) {
+      const match = field.match(/^\s*(['"]?)(group|kind|name)\1\s*:\s*(['"])([\w.:/-]*)\3\s*$/)
+      if (!match || match[2] in attrs) return
+      attrs[match[2]] = match[4]
+    }
+    if (attrs.group == null || !attrs.kind || !attrs.name) return
+    let target
+    try {
+      target = scope.querySelector?.(selector)
+    }
+    catch {
+      return
+    }
+    if (!target || '#' + target.id !== selector) return
     // 只有真实的插件挂载点可用时，才把静态计数变为入口。避免写入 hash 破坏弹层后退。
-    const body = target?.closest('.moment-comments-body')
+    const body = target.closest('.moment-comments-body')
     const jump = body?.closest('.moment-detail-side')?.querySelector('.moment-comment-count')
     if (jump?.disabled) {
       jump.disabled = false
@@ -31,35 +32,40 @@ export function initialiseCommentWidgets(scope = document, source = document) {
         body.scrollIntoView({ block: 'start', behavior: 'instant' })
       })
     }
-    if (!target || source === document) return
-    if (target.childElementCount > 0 || target?.dataset.skyblog4CommentBootstrap === 'pending') {
+    if (source === document) {
+      // 保留原模块升级元素，插件滚动回调会跳过非空容器。
+      if (!target.childElementCount && /^[1-9]\d*$/.test(new URLSearchParams(location.search).get('comment-page') || '')) {
+        const widget = document.createElement('comment-widget')
+        for (const key in attrs) widget.setAttribute(key, attrs[key])
+        widget.setAttribute('version', 'v1alpha1')
+        target.append(widget)
+      }
+      return
+    }
+    if (target.childElementCount > 0 || target.dataset.cwBoot === 'pending') {
       script.remove()
       return
     }
 
-    target.dataset.skyblog4CommentBootstrap = 'pending'
+    target.dataset.cwBoot = 'pending'
 
     const runtimeScript = document.createElement('script')
     runtimeScript.type = 'module'
-    runtimeScript.textContent = script.textContent
-    runtimeScript.dataset.skyblog4CommentBootstrap = 'true'
+    const json = JSON.stringify
+    runtimeScript.textContent = `import{init}from${json(runtimeUrl)};init(${json(selector)},${json(attrs)});`
     const cleanup = () => runtimeScript.remove()
-    const resetPending = () => {
-      if (target?.dataset.skyblog4CommentBootstrap === 'pending') {
-        delete target.dataset.skyblog4CommentBootstrap
-      }
+    const reset = () => {
+      delete target.dataset.cwBoot
+      cleanup()
     }
-    runtimeScript.addEventListener('load', cleanup, { once: true })
-    runtimeScript.addEventListener('error', () => {
+    const timer = window.setTimeout(reset, 10000)
+    runtimeScript.onload = cleanup
+    runtimeScript.onerror = () => {
+      window.clearTimeout(timer)
       if (jump) jump.disabled = true
-      resetPending()
-      cleanup()
-    }, { once: true })
+      reset()
+    }
     document.head.append(runtimeScript)
-    window.setTimeout(() => {
-      resetPending()
-      cleanup()
-    }, 10000)
     script.remove()
   })
 }

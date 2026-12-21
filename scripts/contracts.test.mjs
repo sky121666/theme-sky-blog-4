@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { parse } from 'yaml'
@@ -36,7 +36,7 @@ test('主题元数据、依赖和版本一致', () => {
   assert.deepEqual(packageJson.dependencies, { swup: '4.10.0' })
   assert.match(read('THIRD_PARTY_NOTICES.md'), /Swup 4\.10\.0/)
   assert.equal(packageJson.license, 'GPL-3.0-only')
-  assert.equal(theme.spec.requires, '>=2.27.0')
+  assert.equal(theme.spec.requires, '>=2.28.1')
   assert.match(theme.spec.version, /^\d+\.\d+\.\d+(?:-cs[1-9]\d*)?$/)
   assert.ok(read('CHANGELOG.md').includes('## ' + theme.spec.version + ' '))
   assert.match(packageJson.scripts['verify:release'], /verify:runtime/)
@@ -89,11 +89,15 @@ test('后台保留五个短分组，外观分区只切换视图', () => {
   const display = brand.children.find(field => field.name === 'display')
   assert.deepEqual(display.options.map((option) => option.value), ['logo', 'text', 'image'])
   assert.equal(display.value, 'text')
-  assert.match(read('src/partials/brand.html'), /data-brand-svg/)
-  assert.match(read('src/partials/brand.html'), /darkImageUrl=.*#strings\.isEmpty\(imageUrl\).*darkLogo=.*\?.*site\.darkLogo/)
+  const brandHtml = read('src/partials/brand.html')
+  const settingsText = read('settings.yaml')
+  assert.match(brandHtml, /data-brand-svg/)
+  assert.match(brandHtml, /darkImageUrl=\$\{useImage and #strings\.isEmpty\(imageUrl\) \? #strings\.trim\(site\.darkLogo \?: ''\) : ''\}/)
+  assert.doesNotMatch(brandHtml, /toString\(\)|darkLogo=/)
   assert.match(read('src/css/components/brand.css'), /html\.dark \.brand-image--dark\s*\{\s*display: block/)
-  assert.match(read('settings.yaml'), /\.sky4-nav \.drag-handle \+ :is\(div, button\)/)
-  assert.match(read('settings.yaml'), /\.sky4-nav \.drag-handle \+ button \+ button/)
+  assert.match(settingsText, /\.sky4-nav \.drag-handle \+ button\b/)
+  assert.match(settingsText, /\.sky4-nav \.drag-handle \+ button \+ button/)
+  assert.doesNotMatch(settingsText, /:is\(div, button\)|svg:last-child/)
   assert.doesNotMatch(read('src/partials/brand.html'), /th:utext="\$\{brandLogo/)
   assert.match(read('src/js/brand.js'), /allowedSvgElements/)
   assert.match(read('src/js/brand.js'), /attributeName\.startsWith\('on'\)/)
@@ -482,6 +486,112 @@ test('标识、导航图标兼容对象，空白标题与图片有非空回退',
   assert.match(read('src/css/layout/feed.css'), /@media \(min-width: 640px\) \{\s*:root\[data-feed-density='compact'\] .masonry/)
 })
 
+test('主题不保留旧评论元素选择器和未集成插件样式', () => {
+  for (const ext of ['css', 'js']) {
+    const dir = join('src', ext)
+    for (const file of readdirSync(dir, { recursive: true })) {
+      if (file.endsWith('.' + ext)) assert.doesNotMatch(read(join(dir, file)), /\bhalo-comment\b/, file)
+    }
+  }
+  assert.doesNotMatch(read('src/css/pages/halo-pages.css'), /\b(?:vote-block|lottery-card|contact-form)\b/)
+})
+
+test('评论分页冷加载在页面顶部同步挂载一次并保留原生模块', async t => {
+  const { JSDOM } = await import('jsdom')
+  const { initialiseCommentWidgets } = await import('../src/js/plugin-widgets.js')
+  const { window } = new JSDOM('<main><div id="comment-target"></div><script type="module" data-pjax></script></main>', { url: 'https://example.org/' })
+  const { document, location } = window
+  Object.assign(globalThis, { document, location })
+  t.after(() => {
+    window.close()
+    delete globalThis.document
+    delete globalThis.location
+  })
+  const panel = document.querySelector('main')
+  const script = panel.querySelector('script')
+  const target = panel.querySelector('div')
+  const fields = 'name: "post-1", group: "content.halo.run", kind: "Post",'
+  function mount(query, options = fields) {
+    window.history.replaceState(null, '', '/' + query)
+    script.textContent = `import { init } from "/plugins/PluginCommentWidget/assets/static/comment-widget.js"; init("#comment-target", { ${options} })`
+    initialiseCommentWidgets(panel, document)
+  }
+  for (const query of ['', '?comment-page=0', '?comment-page=abc']) {
+    mount(query)
+    assert.equal(target.childElementCount, 0)
+  }
+  for (const options of ['kind: "Post", name: "a"', 'group: "", name: "a"', 'group: "", kind: "Post"', fields.replace('post-1', 'bad name')]) {
+    mount('?comment-page=2', options)
+    assert.equal(target.childElementCount, 0)
+  }
+  for (const group of ['content.halo.run', '']) {
+    mount('?comment-page=2', fields.replace('content.halo.run', group))
+    const widget = target.querySelector('comment-widget')
+    assert.ok(widget)
+    assert.deepEqual(['group', 'kind', 'name', 'version'].map(key => widget.getAttribute(key)), [group, 'Post', 'post-1', 'v1alpha1'])
+    initialiseCommentWidgets(panel, document)
+    assert.equal(target.childElementCount, 1)
+    assert.equal(target.firstElementChild, widget)
+    assert.equal(panel.querySelector('script[type="module"][data-pjax]'), script)
+    widget.remove()
+  }
+})
+
+test('PJAX 仅重构作用域内合法评论模块一次，加载失败恢复入口', async t => {
+  const { JSDOM } = await import('jsdom')
+  const { initialiseCommentWidgets } = await import('../src/js/plugin-widgets.js')
+  const { window } = new JSDOM(`<div id="outer-target"></div><main class="moment-detail-side">
+    <button disabled class="moment-comment-count"></button>
+    <div class="moment-comments-body"><div id="target" class="target"></div></div>
+    <script type="module" data-pjax></script></main>`)
+  const { document } = window
+  Object.assign(globalThis, { window, document })
+  t.after(() => {
+    window.close()
+    delete globalThis.window
+    delete globalThis.document
+  })
+  const panel = document.querySelector('main')
+  const target = panel.querySelector('#target')
+  const jump = panel.querySelector('button')
+  const script = panel.querySelector('script')
+  const incoming = document.implementation.createHTMLDocument()
+  const url = '/plugins/PluginCommentWidget/assets/static/comment-widget.js?version=3.6.0'
+  const fields = 'group: "", kind: "Moment", name: "test"'
+  const valid = `import { init } from '${url}';
+    init('#target', { ${fields}, });`
+  for (const code of [
+    valid.replace('import', '// import').replace('init(', 'alert(1); init('),
+    'alert(1);' + valid, valid + 'alert(1)', valid.replace('init(', '/*x*/init('),
+    valid.replace(url, '/other.js'), valid.replace('#target', '#outer-target'),
+    valid.replace('#target', '.target'), valid.replace('#target', '#target.target'),
+    valid.replace('});', '}, 1);'), valid.replace(fields + ',', ''),
+    valid.replace('Moment', ''), valid.replace('test', ''), valid.replace('test', 'bad name'),
+    ...['extra: "x"', 'version: "v2"', 'group: "x"'].map(field => valid.replace(fields, fields + ', ' + field)),
+  ]) {
+    script.textContent = code
+    initialiseCommentWidgets(panel, incoming)
+    assert.equal(document.head.querySelector('script'), null, code)
+    assert.equal(target.dataset.cwBoot, undefined, code)
+    assert.equal(document.querySelector('#outer-target').dataset.cwBoot, undefined, code)
+    assert.equal(jump.disabled, true, code)
+    assert.ok(script.isConnected, code)
+  }
+  script.textContent = valid
+  panel.append(script.cloneNode(true))
+  initialiseCommentWidgets(panel, incoming)
+  assert.equal(panel.querySelector('script'), null)
+  assert.equal(document.head.querySelectorAll('script').length, 1)
+  const runtime = document.head.querySelector('script')
+  assert.equal(runtime.textContent, `import{init}from"${url}";init("#target",{"group":"","kind":"Moment","name":"test"});`)
+  assert.equal(target.dataset.cwBoot, 'pending')
+  assert.equal(jump.disabled, false)
+  runtime.dispatchEvent(new window.Event('error'))
+  assert.equal(jump.disabled, true)
+  assert.equal(target.dataset.cwBoot, undefined)
+  assert.equal(runtime.isConnected, false)
+})
+
 test('预览参数不改变手机评论邀请，其他查询仍直达讨论区', async t => {
   const { JSDOM } = await import('jsdom')
   const { prepareCommentInvite } = await import('../src/js/comment-invite.js')
@@ -492,7 +602,7 @@ test('预览参数不改变手机评论邀请，其他查询仍直达讨论区',
       <section class="moment-comments" data-comment-invite-eligible="true">
         <button hidden data-comment-invite></button>
         <div data-comment-invite-body><div id="comment-target"></div>
-          <script type="module" data-pjax>import { init } from "/plugins/PluginCommentWidget/assets/static/comment-widget.js?version=3.6.0"; init("#comment-target", {})</script>
+          <script type="module" data-pjax>import { init } from "/plugins/PluginCommentWidget/assets/static/comment-widget.js?version=3.6.0"; init("#comment-target", { group: "moment.halo.run", kind: "Moment", name: "test" })</script>
         </div>
       </section>
     </div>

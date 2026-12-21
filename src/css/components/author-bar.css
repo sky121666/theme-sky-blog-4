@@ -13,7 +13,7 @@
 .sheet-avatar em { font-style: normal; line-height: 1; }
 .sheet-author-info p { margin: 0; }
 
-.moment-detail-side :is(.moment-comments, halo-comment, comment-widget) {
+.moment-detail-side :is(.moment-comments, comment-widget) {
   display: block;
   min-width: 0;
   max-width: 100%;

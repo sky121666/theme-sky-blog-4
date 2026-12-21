@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.0.4 - 2026-12-21
+
+- 面向 Halo `>=2.28.1` 全新基线，彻底移除 2.27 / 2.28.0 旧版兼容分支：直接读取 `site.darkLogo`、仅保留 Halo 2.28 原生导航数组 `button` 选择器，清理 4 处过时 `halo-comment` 选择器及未集成插件（`vote-block`、`lottery-card`、`contact-form`）样式存根。
+- `PluginCommentWidget 3.6.0`：新增 `?comment-page=` 冷加载页面顶部同步单实例挂载，收紧 PJAX 评论脚本重放为严格全串白名单解析、作用域限定与最小模块重构。
+- 补充独立 Halo 2.28.1 隔离站全功能写入实测（`site.darkLogo` 明暗切图、Console 2.28 导航数组与 44×44 触屏保存、真实评论/点赞写入与 `?comment-page=2` 冷加载）。
+
 ## 1.0.3 - 2026-12-21
 
 - 适配 Halo 2.28.1（最低要求仍保持 `>=2.27.0`）：新增 `site.darkLogo` 跨版本短路兼容与深浅图片切换、全站富文本 SSR 图片懒加载（跳过 `script/style/textarea/template/noscript` 并保留首图立即加载）及 Halo 2.28 后台导航数组按钮 DOM 与触屏热区。

@@ -583,7 +583,7 @@
 /* 评论组件自己显示数量，未挂载时才需要主题的空提示。 */
 .moment-comments-body:has(comment-widget:defined) .moment-comments-empty { display: none; }
 .moment-sheet-panel .moment-comments { margin-bottom: 8px; }
-.moment-comments :is(halo-comment, comment-widget) { display: block; min-width: 0; max-width: 100%; }
+.moment-comments comment-widget { display: block; min-width: 0; max-width: 100%; }
 
 .moment-card-tags a,
 :is(.moment-card-copy, .moment-detail-copy) a.moment-inline-tag {

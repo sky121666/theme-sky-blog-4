@@ -10,7 +10,7 @@
     brandTitle=${!#strings.isEmpty(title) ? title : (#strings.isEmpty(siteTitle) ? 'S' : siteTitle)},
     brandImageUrl=${#strings.isEmpty(imageUrl) ? #strings.trim(site.logo ?: '') : imageUrl},
     useImage=${brandDisplay == 'image'},
-    darkImageUrl=${useImage and #strings.isEmpty(imageUrl) and site != null and #strings.contains(site.toString(), 'darkLogo=') ? #strings.trim(site.darkLogo ?: '') : ''},
+    darkImageUrl=${useImage and #strings.isEmpty(imageUrl) ? #strings.trim(site.darkLogo ?: '') : ''},
     finalImageUrl=${!#strings.isEmpty(brandImageUrl) ? brandImageUrl : darkImageUrl},
     hasDarkImage=${!#strings.isEmpty(brandImageUrl) and !#strings.isEmpty(darkImageUrl) and darkImageUrl != brandImageUrl}">
   <span class="brand-lockup" th:classappend="| brand-lockup--${brandDisplay}|">
