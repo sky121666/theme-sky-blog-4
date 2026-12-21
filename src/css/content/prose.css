@@ -207,3 +207,5 @@
 
 /* 话题标签蓝：明暗两套均走 token */
 .topic-link { color: var(--color-link); }
+
+.prose-xhs .katex-block { max-width: 100%; overflow-x: auto; }

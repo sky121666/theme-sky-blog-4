@@ -1,0 +1,19 @@
+<th:block th:with="rawHtml={{html}}, safeSkip={{skip}},
+    hasImages=${rawHtml != null and #strings.containsIgnoreCase(rawHtml, '<' + 'img')}"><th:block
+  th:unless="${hasImages}" th:utext="${rawHtml}"></th:block><th:block
+  th:if="${hasImages}"
+  th:with="rawBlocks=${rawHtml.split('(?is)(?=<(?:script|style|textarea|template|noscript)(?:[\s/>]|$))|(?<=</(?:script|style|textarea|template|noscript)\s{0,16}>)')},
+    protectedPattern=${'(?is)^<(?:script|style|textarea|template|noscript)(?:[\s/>]|$).*'},
+    imagePattern=${'(?i)<' + 'img(?=[\s/>])'},
+    lazyImgPattern=${'^(?is)<' + 'img(?=[\s/>])(?=(?:\s++(?!(?:loading|data-no-lazy)(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*+(?:\s*+=\s*+(?:\x22[^\x22]*+\x22|\x27[^\x27]*+\x27|[^\s\x22\x27=<>`]*+))?)*+\s*+/?>)'},
+    asyncImgPattern=${'^(?is)<' + 'img(?=(?:\s++[a-zA-Z_:][\w:.-]*+(?:\s*+=\s*+(?:\x22[^\x22]*+\x22|\x27[^\x27]*+\x27|[^\s\x22\x27=<>`]*+))?)*?\s++loading\s*+=\s*+(?:\x22lazy\x22|\x27lazy\x27|lazy)(?:[\s/>]|$))(?=(?:\s++(?!decoding(?:[\s=/>]|$))[a-zA-Z_:][\w:.-]*+(?:\s*+=\s*+(?:\x22[^\x22]*+\x22|\x27[^\x27]*+\x27|[^\s\x22\x27=<>`]*+))?)*+\s*+/?>)'}"><th:block
+    th:each="block, blockStat : ${rawBlocks}"
+    th:with="untouched=${block.matches(protectedPattern) or !#strings.containsIgnoreCase(block, '<' + 'img')}"><th:block
+      th:if="${untouched}" th:utext="${block}"></th:block><th:block
+      th:unless="${untouched}"
+      th:with="previous=${safeSkip > 0 and blockStat.index > 0 ? #strings.listJoin(#lists.toList(rawBlocks).subList(0, blockStat.index).?[!#this.matches(#vars.protectedPattern)], '') : ''},
+        skipped=${safeSkip > 0 ? previous.split(imagePattern, -1).length - 1 : 0},
+        parts=${block.split('(?=' + imagePattern + ')')},
+        offset=${parts[0].matches('(?s)' + imagePattern + '.*') ? 0 : 1}"><th:block
+        th:each="part, partStat : ${parts}"
+        th:utext="${partStat.index < offset or skipped + partStat.index - offset < safeSkip ? part : part.replaceFirst(lazyImgPattern, '<' + 'img loading=&quot;lazy&quot;').replaceFirst(asyncImgPattern, '<' + 'img decoding=&quot;async&quot;')}"></th:block></th:block></th:block></th:block></th:block>

@@ -13,6 +13,9 @@
   display: block; flex: 0 0 auto; width: 36px; height: 36px;
   border-radius: 12px; object-fit: cover;
 }
+.brand-image--dark { display: none; }
+html.dark .brand-image--light { display: none; }
+html.dark .brand-image--dark { display: block; }
 .brand-icon {
   display: grid; place-items: center; flex: 0 0 auto;
   width: 36px; height: 36px; overflow: hidden;

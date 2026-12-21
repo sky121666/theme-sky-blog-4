@@ -2,7 +2,7 @@
 
 ## 共享开发站
 
-`1.0.1` 要求 Halo `>=2.27.0`。本轮使用 Halo Pro 2.27.4 和[七项插件基线](plugin-adaptation.md)。只读检查使用临时浏览器配置，在导航前设置 `localStorage["haloTracker.disabled"] = "1"` 并拦截写请求。真实评论、点赞和安装升级留给隔离站。
+`1.0.2` 要求 Halo `>=2.27.0`。本轮使用 Halo Pro 2.28.1 和[七项插件基线](plugin-adaptation.md)。只读检查使用临时浏览器配置，在导航前设置 `localStorage["haloTracker.disabled"] = "1"` 并拦截写请求。真实评论、点赞和安装升级留给隔离站。
 
 在[本地预览站](http://localhost:8090/?preview-theme=theme-sky-blog-4)打开瞬间列表，选择站点已有的公开标签，检查筛选和返回。预览参数只控制页面主题。瞬间、文章和附件属于同一站点，各主题都可以展示。
 

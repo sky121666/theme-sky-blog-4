@@ -74,11 +74,11 @@ flowchart LR
 | 插件 | 安装建议 | 适配范围 |
 | --- | --- | --- |
 | [瞬间](https://www.halo.run/store/apps/app-SnwWD/releases) `PluginMoments` | 推荐可选 | 1.19.0 · 日常、影集与瞬间详情 |
-| 评论 `PluginCommentWidget` | 可选 | 3.5.2 · 文章、单页、瞬间与阅读层的原生评论表单 |
+| 评论 `PluginCommentWidget` | 可选 | 3.6.0 · 文章、单页、瞬间与阅读层的原生评论表单、高亮与分页同步 |
 | 搜索 `PluginSearchWidget` | 可选 | 1.8.0 · 桌面侧栏与手机顶栏搜索 |
-| 代码高亮 `Shiki` | 可选 | 1.5.2 · 原文、无刷新切页与阅读层的代码块 |
-| 链接 `PluginLinks` | 可选 | 2.5.0 · Halo 2.27+ 标准布局与主题导航 |
-| 音乐播放器 `plugin-ncm` | 可选 | 1.0.5 · 悬浮播放器避让手机底栏，音乐卡片可打开原文查看 |
+| 代码高亮 `shiki` | 可选 | 1.5.2 · 原文、无刷新切页与阅读层的代码块 |
+| 链接 `PluginLinks` | 可选 | 2.6.0 · Halo 2.27/2.28 标准布局与主题导航 |
+| 音乐播放器 `plugin-ncm` | 可选 | 1.0.7 · 悬浮播放器避让手机底栏、Swup 4 续播桥接与音乐卡片回退 |
 | 灯箱 `PluginLightGallery` | 可选 | 1.2.1 · 仅直达原文时由插件处理，瞬间图库由主题提供 |
 
 [查看插件版本与适配记录](docs/plugin-adaptation.md)

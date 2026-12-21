@@ -61,6 +61,8 @@
             class="h-6 w-6 shrink-0 rounded-full object-cover"
             width="24"
             height="24"
+            loading="lazy"
+            decoding="async"
           />
           <span th:unless="${not #strings.isEmpty(post.owner.avatar)}" class="post-owner-avatar" aria-hidden="true" th:text="${#strings.isEmpty(post.owner.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</span>
           <span class="truncate text-sub" th:text="${post.owner.displayName}">作者</span>
@@ -73,6 +75,8 @@
             class="h-6 w-6 shrink-0 rounded-full object-cover"
             width="24"
             height="24"
+            loading="lazy"
+            decoding="async"
           />
           <span th:unless="${post.owner != null and not #strings.isEmpty(post.owner.avatar)}" class="post-owner-avatar" aria-hidden="true" th:text="${#strings.isEmpty(post.owner?.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</span>
           <span

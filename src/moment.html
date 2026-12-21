@@ -4,7 +4,7 @@
   </template>
 
   <!--/* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */-->
-  <!--/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.5.2 */-->
+  <!--/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.6.0 */-->
   <article
     class="moment-detail"
     data-moment-detail
@@ -57,7 +57,7 @@
           data-author-link
           data-pjax
         >
-          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="40" height="40" />
+          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="40" height="40" loading="lazy" decoding="async" />
           <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-detail-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
           <div>
             <p th:text="${ownerName}">匿名</p>
@@ -65,14 +65,16 @@
           </div>
         </a>
         <div th:unless="${author != null}" class="moment-detail-author">
-          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="40" height="40" />
+          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="40" height="40" loading="lazy" decoding="async" />
           <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-detail-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
           <div>
             <p th:text="${ownerName}">匿名</p>
             <time th:if="${moment.spec.releaseTime != null}" th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}">2026-08-04</time>
           </div>
         </div>
-        <div th:if="${content != null and not #strings.isEmpty(content.html)}" class="moment-detail-copy prose-xhs" data-moment-content-source data-moment-tag-source th:utext="${content.html}"></div>
+        <div th:if="${content != null and not #strings.isEmpty(content.html)}" class="moment-detail-copy prose-xhs" data-moment-content-source data-moment-tag-source>
+          <include src="rich-content.html" html="${content.html}" skip="${0}"></include>
+        </div>
         <div th:if="${not #lists.isEmpty(moment.spec.tags)}" class="moment-card-tags moment-detail-tags">
           <a th:each="tag : ${moment.spec.tags}" th:href="@{/moments(tag=${tag})}" data-pjax th:text="|#${tag}|">#标签</a>
         </div>

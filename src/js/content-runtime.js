@@ -23,6 +23,15 @@ const contentAdapters = Object.freeze([
 export function initialiseContentRuntime(scope = document, source = document, momentUrl) {
   // 插件按可见性懒挂载，先确定本次手机阅读是否折起空表单。
   if (momentUrl) prepareCommentInvite(scope.querySelector('.moment-sheet-panel'), momentUrl)
+  const cover = scope.querySelector('.post-hero, .sheet-media, [data-moment-gallery]')
+  scope.querySelectorAll('.prose-xhs').forEach(body => {
+    const skip = !cover && body.matches('.page-body, .post-body, .sheet-content .prose-xhs')
+    body.querySelectorAll('img').forEach((img, index) => {
+      if (!index && skip) return
+      if (!img.matches('[loading], [data-no-lazy], [fetchpriority="high" i]')) img.setAttribute('loading', 'lazy')
+      if (!img.hasAttribute('decoding')) img.setAttribute('decoding', 'async')
+    })
+  })
   contentAdapters.forEach((adapter) => adapter.mount(scope, source))
 }
 

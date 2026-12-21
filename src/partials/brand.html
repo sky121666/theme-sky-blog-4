@@ -9,15 +9,22 @@
     siteTitle=${#strings.trim(site.title ?: '')},
     brandTitle=${!#strings.isEmpty(title) ? title : (#strings.isEmpty(siteTitle) ? 'S' : siteTitle)},
     brandImageUrl=${#strings.isEmpty(imageUrl) ? #strings.trim(site.logo ?: '') : imageUrl},
-    useImage=${brandDisplay == 'image'}">
+    useImage=${brandDisplay == 'image'},
+    darkImageUrl=${useImage and #strings.isEmpty(imageUrl) and site != null and #strings.contains(site.toString(), 'darkLogo=') ? #strings.trim(site.darkLogo ?: '') : ''},
+    finalImageUrl=${!#strings.isEmpty(brandImageUrl) ? brandImageUrl : darkImageUrl},
+    hasDarkImage=${!#strings.isEmpty(brandImageUrl) and !#strings.isEmpty(darkImageUrl) and darkImageUrl != brandImageUrl}">
   <span class="brand-lockup" th:classappend="| brand-lockup--${brandDisplay}|">
     <span class="brand-icon" aria-hidden="true"
-      th:if="${brandDisplay == 'logo' or (useImage and #strings.isEmpty(brandImageUrl))}"
+      th:if="${brandDisplay == 'logo' or (useImage and #strings.isEmpty(finalImageUrl))}"
       th:attr="data-brand-svg=${useImage ? null : iconSvg}">
       <span class="brand-mark"><span th:text="${#strings.substring(brandTitle, 0, 1)}">S</span></span>
     </span>
-    <img th:if="${useImage and !#strings.isEmpty(brandImageUrl)}" class="brand-image"
-      th:src="${brandImageUrl}" alt="" width="36" height="36" />
+    <img th:if="${useImage and !#strings.isEmpty(finalImageUrl) and !hasDarkImage}" class="brand-image"
+      th:src="${finalImageUrl}" alt="" width="36" height="36" decoding="async" />
+    <img th:if="${useImage and hasDarkImage}" class="brand-image brand-image--light"
+      th:src="${brandImageUrl}" alt="" width="36" height="36" decoding="async" />
+    <img th:if="${useImage and hasDarkImage}" class="brand-image brand-image--dark"
+      th:src="${darkImageUrl}" alt="" width="36" height="36" decoding="async" />
     <span class="brand-copy" th:if="${brandDisplay == 'text'}">
       <strong th:text="${brandTitle}">sky blog4</strong>
       <small th:if="${!#strings.isEmpty(subtitle)}" th:text="${subtitle}"></small>

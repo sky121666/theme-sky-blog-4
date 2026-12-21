@@ -1,4 +1,4 @@
-/* @halo-contract plugin=Shiki surface=web-component contract=1.5.2 */
+/* @halo-contract plugin=shiki surface=code-dom,script-injection contract=1.5.2 */
 const shikiRuntime = '/plugins/shiki/assets/static/shiki-code.js'
 const pendingAttribute = 'data-skyblog4-shiki-pending'
 const scopeAttribute = 'data-skyblog4-shiki-scope'

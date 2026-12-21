@@ -90,6 +90,10 @@ test('后台保留五个短分组，外观分区只切换视图', () => {
   assert.deepEqual(display.options.map((option) => option.value), ['logo', 'text', 'image'])
   assert.equal(display.value, 'text')
   assert.match(read('src/partials/brand.html'), /data-brand-svg/)
+  assert.match(read('src/partials/brand.html'), /darkImageUrl=.*#strings\.isEmpty\(imageUrl\).*darkLogo=.*\?.*site\.darkLogo/)
+  assert.match(read('src/css/components/brand.css'), /html\.dark \.brand-image--dark\s*\{\s*display: block/)
+  assert.match(read('settings.yaml'), /\.sky4-nav \.drag-handle \+ :is\(div, button\)/)
+  assert.match(read('settings.yaml'), /\.sky4-nav \.drag-handle \+ button \+ button/)
   assert.doesNotMatch(read('src/partials/brand.html'), /th:utext="\$\{brandLogo/)
   assert.match(read('src/js/brand.js'), /allowedSvgElements/)
   assert.match(read('src/js/brand.js'), /attributeName\.startsWith\('on'\)/)
@@ -364,16 +368,22 @@ test('PluginMoments 媒体与缺失作者分支具有安全降级', () => {
 test('插件契约版本与依赖基线明确记录', () => {
   const contract = read('docs/plugin-adaptation.md')
   const versions = {
-    PluginMoments: '1.19.0', PluginCommentWidget: '3.5.2', PluginSearchWidget: '1.8.0',
-    Shiki: '1.5.2', PluginLinks: '2.5.0', 'plugin-ncm': '1.0.5', PluginLightGallery: '1.2.1',
+    PluginMoments: ['1.19.0', '1.19.0'],
+    PluginCommentWidget: ['3.6.0', '3.6.0'],
+    PluginSearchWidget: ['1.8.0', '1.8.0'],
+    shiki: ['1.5.2', '1.5.2'],
+    PluginLinks: ['2.6.0', '2.6.0'],
+    'plugin-ncm': ['1.0.7', '1.0.7'],
+    PluginLightGallery: ['1.2.1', '1.2.1'],
   }
-  for (const [name, version] of Object.entries(versions)) {
+  for (const [name, [contractVersion, testedVersion]] of Object.entries(versions)) {
     const row = contract.split('\n').find(line => line.startsWith('| `' + name + '` |'))
-    assert.deepEqual(row?.split('|').slice(3, 5).map(cell => cell.trim()), [version, version], name)
+    assert.deepEqual(row?.split('|').slice(3, 5).map(cell => cell.trim()), [contractVersion, testedVersion], name)
   }
   assert.match(contract, /ai-assistant.*disabled/)
   assert.match(contract, /swup:page:view/)
-  assert.match(contract, /Halo Pro 2\.27\.4/)
+  assert.match(contract, /ncm:swup-ready/)
+  assert.match(contract, /Halo Pro 2\.28\.1/)
   assert.doesNotThrow(() => read('scripts/verify-runtime.mjs'))
   assert.match(read('src/js/main.js'), /function adaptSearchWidget/)
   assert.match(read('src/js/main.js'), /data-skyblog4-search-modal/)
@@ -477,11 +487,12 @@ test('预览参数不改变手机评论邀请，其他查询仍直达讨论区',
   const { prepareCommentInvite } = await import('../src/js/comment-invite.js')
   const { initialiseCommentWidgets } = await import('../src/js/plugin-widgets.js')
   const { window } = new JSDOM(`<main>
+    <div class="sheet-toolbar"><a href="/moments/test">原文</a></div>
     <div class="moment-detail-layout"><div data-moment-gallery></div><div class="moment-detail-actions"></div>
       <section class="moment-comments" data-comment-invite-eligible="true">
         <button hidden data-comment-invite></button>
         <div data-comment-invite-body><div id="comment-target"></div>
-          <script type="module" data-pjax>import { init } from "/plugins/PluginCommentWidget/assets/static/comment-widget.js?version=3.5.2"; init("#comment-target", {})</script>
+          <script type="module" data-pjax>import { init } from "/plugins/PluginCommentWidget/assets/static/comment-widget.js?version=3.6.0"; init("#comment-target", {})</script>
         </div>
       </section>
     </div>
@@ -498,9 +509,15 @@ test('预览参数不改变手机评论邀请，其他查询仍直达讨论区',
   const panel = document.querySelector('main')
   const section = panel.querySelector('section')
   const url = '/moments/test?preview-theme=theme-sky-blog-4'
-  for (const suffix of ['#halo-comment', '&page=2']) {
+  const observed = []
+  window.ResizeObserver = globalThis.ResizeObserver = class {
+    observe(target) { observed.push(target) }
+  }
+  t.after(() => { delete globalThis.ResizeObserver })
+  for (const suffix of ['#halo-comment', '&page=2', '&comment-page=2']) {
     prepareCommentInvite(panel, url + suffix)
     assert.equal(section.hidden, false)
+    assert.equal(observed.pop(), panel.querySelector('#comment-target'))
   }
   prepareCommentInvite(panel, url)
   assert.equal(section.hidden, true)
@@ -515,6 +532,7 @@ test('预览参数不改变手机评论邀请，其他查询仍直达讨论区',
 
 test('Shiki 1.5.2 只增量包装目标页裸代码，保留其显示属性与排除语言', () => {
   const adapter = read('src/js/shiki.js')
+  assert.match(adapter, /@halo-contract plugin=shiki /)
   assert.match(adapter, /runtimeUrl\.pathname !== shikiRuntime/)
   assert.match(adapter, /const activeDescriptor = readDescriptor\(source\)\n/)
   assert.match(adapter, /config\.excludedLanguages/)
@@ -522,4 +540,48 @@ test('Shiki 1.5.2 只增量包装目标页裸代码，保留其显示属性与�
     assert.ok(adapter.includes("wrapper.setAttribute('" + attribute + "'"))
   }
   assert.match(read('src/css/foundation/base.css'), /html:root\s*\{[^}]*--halo-search-widget-modal-bg-color: var\(--color-surface\)/)
+})
+
+test('正文图片模板保护原始文本块并覆盖四个正文入口', () => {
+  const rich = read('src/partials/rich-content.html')
+  assert.doesNotMatch(rich, /T\(java\.util\.Arrays\)/)
+  for (const token of ['#lists.toList', '.subList(', '#strings.listJoin', 'script|style|textarea|template|noscript']) {
+    assert.ok(rich.includes(token), token)
+  }
+  for (const file of ['post', 'page', 'moment', 'partials/moment-card']) {
+    assert.match(read('src/' + file + '.html'), /<include src="rich-content.html"/)
+  }
+})
+
+test('评论定位高亮使用亮暗两套配色', () => {
+  const base = read('src/css/foundation/base.css')
+  assert.match(base, /html:root\s*\{[^}]*--halo-cw-mark-bg-color: rgb\(250 204 21 \/ 35%\)/)
+  assert.match(base, /html\.dark\s*\{[^}]*--halo-cw-mark-bg-color: rgb\(250 204 21 \/ 24%\)/)
+})
+
+test('客户端正文图片兜底保留无封面首图和显式加载策略', async t => {
+  const { JSDOM } = await import('jsdom')
+  const { window } = new JSDOM('<main class="sheet-content"></main>')
+  globalThis.document = window.document
+  t.after(() => {
+    window.close()
+    delete globalThis.document
+  })
+  const { initialiseContentRuntime } = await import('../src/js/content-runtime.js')
+  const root = document.querySelector('main')
+  for (const type of ['page-body', 'post-body', '']) {
+    root.className = type ? '' : 'sheet-content'
+    root.innerHTML = `<div class="prose-xhs ${type}"><img><img><img loading="eager" decoding="sync"><img data-no-lazy><img fetchpriority="high"></div>`
+    initialiseContentRuntime(root)
+    const [first, second, eager, optOut, high] = root.querySelectorAll('img')
+    assert.equal(first.hasAttribute('loading'), false)
+    assert.equal(second.getAttribute('loading'), 'lazy')
+    assert.equal(second.getAttribute('decoding'), 'async')
+    assert.equal(eager.getAttribute('loading'), 'eager')
+    assert.equal(eager.getAttribute('decoding'), 'sync')
+    assert.ok(!optOut.hasAttribute('loading') && !high.hasAttribute('loading'))
+    root.insertAdjacentHTML('afterbegin', '<div class="post-hero"></div>')
+    initialiseContentRuntime(root)
+    assert.equal(first.getAttribute('loading'), 'lazy')
+  }
 })

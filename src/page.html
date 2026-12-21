@@ -25,8 +25,8 @@
 
   <article class="page-detail content-reader">
     <h1 class="page-title" th:text="${singlePage.spec.title}">页面标题</h1>
-    <div class="prose-xhs page-body" th:utext="${singlePage.content.content}">
-      <p>页面内容</p>
+    <div class="prose-xhs page-body">
+      <include src="rich-content.html" html="${singlePage.content.content}" skip="${1}"></include>
     </div>
     <section class="page-comments" th:if="${haloCommentEnabled and showComments and singlePage.spec.allowComment != false}">
       <halo:comment group="content.halo.run" kind="SinglePage" th:attr="name=${singlePage.metadata.name}" />

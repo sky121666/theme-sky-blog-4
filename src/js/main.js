@@ -80,8 +80,23 @@ function setPjaxLoading(loading, link) {
   if (loading) announceAppStatus(translate('pageLoading'), { clearAfter: 0 })
 }
 
+/* @halo-contract plugin=PluginCommentWidget surface=permalink contract=3.6.0 */
+function pageKey(href) {
+  const url = new URL(href, location.href)
+  url.searchParams.delete('comment-page')
+  url.hash = ''
+  return url.href
+}
+
+export function syncSamePage() {
+  if (sheetIsOpen() || pageKey(location.href) !== pageKey(currentPageUrl)) return false
+  currentPageUrl = location.href
+  return true
+}
+
 function saveCurrentPageState(origin) {
   if (changingPage || history.state?.sheet) return
+  syncSamePage()
   const state = history.state || {}
   history.replaceState({
     ...state,
@@ -261,15 +276,15 @@ function startPageVisit(visit, origin) {
     if (changingPage || history.state?.sheet) visit.history.action = 'replace'
     else saveCurrentPageState(origin)
   }
-  feedGeneration++
-  feed?.stop()
-  feed = null
   if (sheetIsOpen()) closeSheet({ fromHistory: true, immediate: true, restoreFocus: false })
   changingPage = true
   setPjaxLoading(true, visit.trigger.el)
 }
 
 function unmountPage(root) {
+  feedGeneration++
+  feed?.stop()
+  feed = null
   if (root === pageRoot()) profile?.disposeProfile(root)
   disposeStableMasonry(root)
   disposeMomentGalleries(root)
@@ -338,9 +353,11 @@ async function startNavigation(link) {
       start: startPageVisit,
       unmount: unmountPage,
       mount: mountPage,
-      finish: () => {
+      isSamePage: syncSamePage,
+      finish: (visit) => {
         changingPage = false
         setPjaxLoading(false)
+        if (visit?.meta?.ncmMusic) return
         updateActiveNav()
         announceAppStatus(translate('pageLoaded'))
       },
@@ -386,7 +403,7 @@ function installShadowStyle(root, marker, css) {
   root.append(style)
 }
 
-/* @halo-contract plugin=PluginSearchWidget surface=shadow-dom contract=1.8.0 */
+/* @halo-contract plugin=PluginSearchWidget surface=js-api,custom:shadow-dom contract=1.8.0 */
 function adaptSearchWidget(modal) {
   const modalRoot = modal?.shadowRoot
   if (!modalRoot) return
@@ -670,6 +687,7 @@ function cancelPendingLink() {
 function applyHistoryState() {
   cancelPendingLink()
   const state = history.state || {}
+  if (!state.sheet && syncSamePage()) return
   // 刷新过详情后，后退可能只改变 URL，当前文档还没有加载 Swup。
   if (!navigation && state.route && state.route !== currentPageUrl) return location.reload()
   if (state.sheet) {

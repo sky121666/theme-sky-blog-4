@@ -44,7 +44,9 @@
 
     <div class="moment-card-body">
       <span class="moment-card-kind" data-card-code-label hidden th:text="#{moment.codeSnippet}">代码片段</span>
-      <div th:if="${content != null and not #strings.isEmpty(content.html)}" class="moment-card-copy prose-xhs" data-moment-content-source data-moment-tag-source th:utext="${content.html}"></div>
+      <div th:if="${content != null and not #strings.isEmpty(content.html)}" class="moment-card-copy prose-xhs" data-moment-content-source data-moment-tag-source>
+        <include src="rich-content.html" html="${content.html}" skip="${0}"></include>
+      </div>
       <a th:if="${content != null and #lists.isEmpty(content.medium) and not #strings.isEmpty(content.html)}" class="card-read-more" th:href="${momentUrl}" data-open-moment th:aria-label="|#{action.readMore} · ${ownerName}|">
         <span th:text="#{action.readMore}">阅读全文</span><span aria-hidden="true">↗</span>
       </a>
@@ -58,7 +60,7 @@
           class="moment-owner"
           th:aria-label="${author != null} ? |#{common.author} · ${ownerName}| : #{moment.openBy(${ownerName})}"
         >
-          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="24" height="24" loading="lazy" />
+          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="24" height="24" loading="lazy" decoding="async" />
           <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-owner-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
           <span class="moment-byline">
             <span th:text="${ownerName}">匿名</span>

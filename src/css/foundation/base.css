@@ -13,7 +13,8 @@
 
 /* 插件的 .dark 和 [data-color-scheme] 样式晚于主题加载，保持主题变量优先。 */
 html:root {
-  /* @halo-contract plugin=PluginCommentWidget surface=css-vars contract=3.5.2 */
+  /* @halo-contract plugin=PluginCommentWidget surface=css-vars,color-scheme contract=3.6.0 */
+  --halo-cw-mark-bg-color: rgb(250 204 21 / 35%);
   --halo-cw-text-1-color: var(--color-ink);
   --halo-cw-text-2-color: var(--color-sub);
   --halo-cw-text-3-color: var(--color-faint);
@@ -26,7 +27,7 @@ html:root {
   --halo-cw-base-font-size: 14px;
   --halo-cw-base-font-family: var(--font-sans);
 
-  /* PluginSearchWidget 1.8.0：全部引用主题 token，暗亮色会自动同步。 */
+  /* @halo-contract plugin=PluginSearchWidget surface=css-vars,color-scheme contract=1.8.0 */
   --halo-search-widget-base-font-size: 14px;
   --halo-search-widget-base-font-family: var(--font-sans);
   --halo-search-widget-base-rounded: 16px;
@@ -56,6 +57,7 @@ html:root {
 
 /* ── 深色模式：石墨底色和抬起的阅读表面 ── */
 html.dark {
+  --halo-cw-mark-bg-color: rgb(250 204 21 / 24%);
   --brand-interactive: var(--brand-interactive-dark);
   --color-page:    #101114;
   --color-cream:   #000000;

@@ -1,16 +1,21 @@
+/* @halo-contract plugin=plugin-ncm surface=js-api,script-injection,custom:swup-bridge contract=1.0.7 */
 import Swup from 'swup'
 
 // 导航脚本可以提前下载，点击前不接管链接、地址或历史记录。
-export function createNavigation({ start, unmount, mount, finish, regions }) {
+export function createNavigation({ start, unmount, mount, finish, regions, isSamePage }) {
   const swup = new Swup({
     containers: ['#page-root'],
     linkSelector: 'a[data-pjax][href]:not([data-feed-load-more], [data-open-post], [data-open-moment])',
     ignoreVisit: (_, { el, event }) => event?.defaultPrevented || !!el?.closest('[data-plugin-page], [data-no-swup], [target], [download]'),
-    skipPopStateHandling: ({ state }) => !!state?.sheet || (!state?.route && state?.source !== 'swup'),
+    skipPopStateHandling: ({ state }) => !!state?.sheet || isSamePage?.() || (!state?.route && state?.source !== 'swup'),
     cache: false,
     animationSelector: false,
     requestHeaders: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest', 'X-Pjax': 'true' },
   })
+  const announceSwup = () => document.dispatchEvent(new CustomEvent('ncm:swup-ready', { detail: swup }))
+  announceSwup()
+  document.addEventListener('ncm:request-swup', announceSwup)
+  swup.hooks.on('disable', () => document.removeEventListener('ncm:request-swup', announceSwup))
   history.scrollRestoration = 'manual'
   swup.hooks.on('visit:start', (visit) => {
     visit.animation.animate = false
@@ -50,6 +55,7 @@ export function createNavigation({ start, unmount, mount, finish, regions }) {
     }
   })
   swup.hooks.replace('content:replace', async (visit, args, replace) => {
+    if (visit.meta.ncmMusic === true) return
     const incoming = visit.to.document
     // Swup 4 在挂载完成后自动派发一次 swup:page:view，已加载的卡片脚本会重扫。
     const missingPlayer = typeof window.__haloMusicCard !== 'function' && incoming.querySelector('[data-music-card], [data-ncm-card]')
@@ -64,7 +70,7 @@ export function createNavigation({ start, unmount, mount, finish, regions }) {
     const pages = await mount(incoming, visit.history.popstate, root)
     if (!visit.meta.request.signal.aborted) regions.settleVisit(visit, root, pages)
   })
-  swup.hooks.on('visit:end', finish)
+  swup.hooks.on('visit:end', visit => finish(visit))
   swup.hooks.replace('visit:fail', (visit) => {
     window.location.replace(visit.to.url + visit.to.hash)
   })

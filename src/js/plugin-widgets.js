@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.5.2 */
+/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.6.0 */
 const commentWidgetRuntime = '/plugins/PluginCommentWidget/assets/static/comment-widget.js'
 
 function commentTarget(script) {
@@ -14,7 +14,7 @@ function commentTarget(script) {
 }
 
 // PJAX 通过 innerHTML 注入的 module script 不会由浏览器自动执行。
-// 3.5.2 直达页由原生模块注册 IntersectionObserver，容器为空也可能已经初始化。
+// 3.6.0 直达页由原生模块注册 IntersectionObserver，容器为空也可能已经初始化。
 // 仅重新执行 Halo 评论插件自身标记为 data-pjax 的初始化脚本，避免运行正文中的任意脚本。
 export function initialiseCommentWidgets(scope = document, source = document) {
   scope.querySelectorAll?.('script[type="module"][data-pjax]').forEach((script) => {

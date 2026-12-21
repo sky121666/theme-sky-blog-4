@@ -68,11 +68,11 @@
         data-pjax
         th:aria-label="#{common.avatar(${post.owner.displayName})}"
       >
-        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="40" height="40" loading="lazy" />
+        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="40" height="40" loading="lazy" decoding="async" />
         <em th:if="${#strings.isEmpty(post.owner.avatar)}" th:text="${#strings.isEmpty(post.owner.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</em>
       </a>
       <span th:if="${authorHref == null and post.owner != null}" class="sheet-avatar" data-sheet-avatar aria-hidden="true">
-        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="40" height="40" loading="lazy" />
+        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="40" height="40" loading="lazy" decoding="async" />
         <em th:if="${#strings.isEmpty(post.owner.avatar)}" th:text="${#strings.isEmpty(post.owner.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</em>
       </span>
       <div class="min-w-0 flex-1">
@@ -104,8 +104,8 @@
 
     <p class="post-excerpt" data-sheet-excerpt th:if="${post.spec.excerpt?.autoGenerate != true and not #strings.isEmpty(post.status.excerpt)}" th:text="${post.status.excerpt}">文章摘要</p>
 
-    <div class="prose-xhs post-body" data-sheet-body th:utext="${post.content.content}">
-      <p>文章正文</p>
+    <div class="prose-xhs post-body" data-sheet-body>
+      <include src="rich-content.html" html="${post.content.content}" skip="${#strings.isEmpty(post.spec.cover) ? 1 : 0}"></include>
     </div>
 
     <div class="post-tags" data-sheet-tags th:if="${not #lists.isEmpty(post.tags)}">

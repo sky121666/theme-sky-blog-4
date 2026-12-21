@@ -1,7 +1,7 @@
 /* 浮层只在手机和平板上出现。桌面保留左侧导航。 */
 .mobile-app-dock { display: none; }
 @media (width < 1024px) {
-  /* @halo-contract plugin=plugin-ncm surface=css-vars contract=1.0.5 */
+  /* @halo-contract plugin=plugin-ncm surface=css-vars contract=1.0.7 */
   /* 默认悬浮位置为底栏留出 16px，插件仍管理用户拖动后的位置。 */
   :root { --ncm-player-bottom: calc(84px + env(safe-area-inset-bottom)); }
   @media (display-mode: standalone) {
