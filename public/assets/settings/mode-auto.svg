@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="48" viewBox="0 0 72 48">
   <title>跟随系统</title>
-  <rect x="0" y="0" width="72" height="48" rx="6" fill="#f3f5f9"/>
-  <circle cx="36" cy="24" r="13" stroke="#38475b" stroke-width="2.6" fill="#fff"/>
-  <path d="M36 11a13 13 0 0 1 0 26Z" fill="#38475b"/>
+  <defs>
+    <clipPath id="a"><rect x="0" y="0" width="72" height="48" rx="6"/></clipPath>
+  </defs>
+  <g clip-path="url(#a)">
+    <rect x="0" y="0" width="36" height="48" fill="#eaeff5"/>
+    <rect x="36" y="0" width="36" height="48" fill="#2f3d50"/>
+  </g>
+  <circle cx="36" cy="24" r="12.5" fill="#eaeff5" stroke="#38475b" stroke-width="2.4"/>
+  <path d="M36 11.5a12.5 12.5 0 0 1 0 25Z" fill="#2f3d50"/>
+  <path d="M36 11.5a12.5 12.5 0 0 1 0 25" fill="none" stroke="#dbe7f7" stroke-width="2.4"/>
+  <rect x="0.5" y="0.5" width="71" height="47" rx="5.5" fill="none" stroke="#8a9bb2" stroke-opacity="0.34"/>
 </svg>

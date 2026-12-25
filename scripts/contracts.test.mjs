@@ -44,13 +44,14 @@ test('主题元数据、依赖和版本一致', () => {
   assert.match(read('scripts/verify-package.mjs'), /ZIP 条目时间戳未固定/)
 })
 
-test('发布前先验包，仅 v1.0.2 手动上传到 Halo 应用市场', () => {
+test('发布前先验包，自动发布至 Halo 应用市场并同步 README', () => {
   const workflow = parse(read('.github/workflows/cd.yaml'))
   const { publish } = workflow.jobs
   assert.deepEqual(workflow.on.release.types, ['published'])
   assert.equal(publish.needs, 'verify')
+  assert.equal(publish.with['node-version'], read('.node-version').trim())
   assert.equal(publish.with['app-id'], 'app-cnlahebh')
-  assert.equal(publish.with['skip-appstore-release'], "${{ github.event.release.tag_name == 'v1.0.2' }}")
+  assert.equal(publish.with['skip-appstore-release'], undefined)
   assert.equal(publish.with['sync-github-readme'], true)
   assert.equal(publish.secrets['halo-pat'], '${{ secrets.HALO_PAT }}')
   assert.deepEqual(workflow.jobs['verify-upload'].needs, ['verify', 'publish'])
@@ -98,6 +99,9 @@ test('后台保留五个短分组，外观分区只切换视图', () => {
   assert.match(settingsText, /\.sky4-nav \.drag-handle \+ button\b/)
   assert.match(settingsText, /\.sky4-nav \.drag-handle \+ button \+ button/)
   assert.doesNotMatch(settingsText, /:is\(div, button\)|svg:last-child/)
+  assert.match(settingsText, /--ui-color-foreground/)
+  assert.match(settingsText, /\[data-theme="dark"\]/)
+  assert.doesNotMatch(settingsText, /\$formkit:\s*checkbox/)
   assert.doesNotMatch(read('src/partials/brand.html'), /th:utext="\$\{brandLogo/)
   assert.match(read('src/js/brand.js'), /allowedSvgElements/)
   assert.match(read('src/js/brand.js'), /attributeName\.startsWith\('on'\)/)
@@ -389,9 +393,9 @@ test('插件契约版本与依赖基线明确记录', () => {
   assert.match(contract, /ncm:swup-ready/)
   assert.match(contract, /Halo Pro 2\.28\.1/)
   assert.doesNotThrow(() => read('scripts/verify-runtime.mjs'))
-  assert.match(read('src/js/main.js'), /function adaptSearchWidget/)
-  assert.match(read('src/js/main.js'), /data-skyblog4-search-modal/)
-  assert.match(read('src/js/main.js'), /data-skyblog4-search-form/)
+  assert.match(read('src/js/utilities.js'), /function adaptSearchWidget/)
+  assert.match(read('src/js/utilities.js'), /data-skyblog4-search-modal/)
+  assert.match(read('src/js/utilities.js'), /data-skyblog4-search-form/)
 })
 
 test('评论区使用公开变量弱化静态边界并保留插件聚焦态', () => {
@@ -412,7 +416,7 @@ test('开关控制两套工具栏，详情复用服务端实际返回的操作�
     assert.ok(read('src/partials/utility-items.html').includes('th:if="${' + name + '}"'))
   }
   assert.match(read('src/post.html'), /showVotes or showShare/)
-  assert.match(read('src/post.html'), /allowComment and showComments/)
+  assert.match(read('src/post.html'), /haloCommentEnabled and showComments and post\.spec\.allowComment != false/)
   assert.match(read('src/page.html'), /haloCommentEnabled and showComments and singlePage.spec.allowComment != false/)
   assert.match(read('src/moment.html'), /showShare or showVotes or \(showComments and commentCount > 0\)/)
   assert.match(read('src/partials/moment-card.html'), /showComments \? commentCount : null/)

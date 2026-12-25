@@ -44,9 +44,6 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.2.0(jiti@2.7.0)(yaml@2.9.0))
-      daisyui:
-        specifier: ^5.7.16
-        version: 5.7.16
       jsdom:
         specifier: 26.1.0
         version: 26.1.0
@@ -620,9 +617,6 @@ packages:
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
-
-  daisyui@5.7.16:
-    resolution: {integrity: sha512-V9CJxvrWIXTDuP/0tpijjWaKaKJNYo2IrULJfTWs3/DjW9rPqswk1n8NCLQRLrTutmlG2Ech7nkJDpCnF+6Dzw==}
 
   data-urls@5.0.0:
     resolution: {integrity: sha512-ZYP5VBHshaDAiVZxjbRVcFJpc+4xGgT0bK3vzy1HLN8jTO975HEbuYzZJcHoQEY5K1a0z8YayJkyVETa08eNTg==}
@@ -1990,8 +1984,6 @@ snapshots:
       rrweb-cssom: 0.8.0
 
   csstype@3.2.4: {}
-
-  daisyui@5.7.16: {}
 
   data-urls@5.0.0:
     dependencies:

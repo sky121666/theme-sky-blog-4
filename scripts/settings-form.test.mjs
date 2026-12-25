@@ -15,6 +15,7 @@ const schema = forms[0].formSchema
 function adapt(fields) {
   fields.forEach(field => {
     if (['attachment', 'iconify', 'code', 'color'].includes(field.$formkit)) field.$formkit = 'text'
+    if (field.$formkit === 'switch') field.$formkit = 'checkbox'
     if (field.$formkit === 'group') adapt(field.children)
   })
 }

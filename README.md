@@ -2,7 +2,7 @@
 <h1 align="center">sky blog4</h1>
 <p align="center">集日常图文、照片影集与长文归档于一体的 Halo 主题。</p>
 <p align="center">
-  <a href="https://www.5ee.net/?preview-theme=theme-sky-blog-4">在线预览</a> · <a href="https://github.com/sky121666/theme-sky-blog-4/releases/tag/v1.0.4">v1.0.4</a> · Halo ≥ 2.28.1 · Swup 4 · Tailwind CSS 4 · 简体中文 / English · <a href="LICENSE">GPL-3.0-only</a>
+  <a href="https://www.5ee.net/?preview-theme=theme-sky-blog-4">在线预览</a> · <a href="https://github.com/sky121666/theme-sky-blog-4/releases/tag/v1.0.5">v1.0.5</a> · Halo ≥ 2.28.1 · Swup 4 · Tailwind CSS 4 · 简体中文 / English · <a href="LICENSE">GPL-3.0-only</a>
 </p>
 
 ![浅色首页，左侧为站点导航，右侧以四栏瀑布流展示日常图文](https://raw.githubusercontent.com/sky121666/theme-sky-blog-4/main/docs/screenshots/desktop-daily.jpg)
@@ -12,7 +12,7 @@
 | 项目 | 规格 | 项目 | 规格 |
 | --- | --- | --- | --- |
 | 主题名称 | sky blog4 | 主题标识 | `theme-sky-blog-4` |
-| 正式版本 | 1.0.4 | Halo 要求 | ≥ 2.28.1 |
+| 正式版本 | 1.0.5 | Halo 要求 | ≥ 2.28.1 |
 | 必装插件 | 无，推荐「瞬间」`PluginMoments` | 无刷新引擎 | Swup 4.10.0 |
 | 配色模式 | 浅色 / 深色 / 跟随系统 | 响应式布局 | 320px–1440px+ |
 | 界面语言 | 简体中文 / English | 开源协议 | [GPL-3.0-only](LICENSE) |
@@ -85,7 +85,7 @@ flowchart LR
 
 ## 三步安装
 
-1. 下载 [theme-sky-blog-4-1.0.4.zip](https://github.com/sky121666/theme-sky-blog-4/releases/download/v1.0.4/theme-sky-blog-4-1.0.4.zip)。
+1. 下载 [theme-sky-blog-4-1.0.5.zip](https://github.com/sky121666/theme-sky-blog-4/releases/download/v1.0.5/theme-sky-blog-4-1.0.5.zip)。
 2. 在 Halo 后台进入「主题 → 主题管理 → 上传安装 / 升级」，上传 ZIP 并启用 **sky blog4**。
 3. 只写文章即可开始使用。想展示影集，启用「瞬间」并发布一条首个附件为照片或视频的公开瞬间。
 

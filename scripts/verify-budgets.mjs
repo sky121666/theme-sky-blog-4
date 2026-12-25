@@ -15,8 +15,10 @@ function one(pattern, label) {
 const files = {
   initialJs: one(/^main-.*\.js$/, '首屏 JS'),
   navigation: one(/^navigation-.*\.js$/, '按需加载的 Swup 导航'),
+  utilities: one(/^utilities-.*\.js$/, '按需加载的搜索与分享工具'),
   regions: one(/^regions-.*\.js$/, '按需加载的列表切换'),
   profile: one(/^profile-.*\.js$/, '按需加载的作者资料与影集'),
+  profileCss: one(/^profile-.*\.css$/, '作者页样式'),
   feedJs: one(/^feed-.*\.js$/, '按需加载的列表续页'),
   feedCss: one(/^feed-.*\.css$/, '续页样式'),
   detailJs: one(/^detail-.*\.js$/, '详情和图库脚本'),
@@ -27,8 +29,10 @@ const files = {
 const limits = {
   initialJs: 17 * 1024,
   navigation: 8 * 1024,
+  utilities: 3 * 1024,
   regions: 2 * 1024,
   profile: 4 * 1024,
+  profileCss: 6 * 1024,
   feedJs: 3 * 1024,
   feedCss: 1024,
   detailJs: 11 * 1024,
@@ -49,7 +53,7 @@ for (const [key, name] of Object.entries(files)) {
 const initialJs = readFileSync(join(assetsDirectory, files.initialJs), 'utf8')
 const initialCss = readFileSync(join(assetsDirectory, files.initialCss), 'utf8')
 const home = readFileSync(join(root, 'templates/index.html'), 'utf8')
-for (const chunk of [files.navigation, files.regions, files.profile, files.feedJs, files.feedCss, files.detailJs, files.detailCss]) {
+for (const chunk of [files.navigation, files.utilities, files.regions, files.profile, files.profileCss, files.feedJs, files.feedCss, files.detailJs, files.detailCss]) {
   if (!initialJs.includes(chunk)) failures.push(`主脚本未引用本次分包 ${chunk}`)
   if (home.includes(chunk)) failures.push(`首页提前加载了 ${chunk}`)
 }

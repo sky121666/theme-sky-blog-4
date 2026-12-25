@@ -30,6 +30,27 @@ import { initialiseBrandIcons } from './brand.js'
 
 const pageRoot = () => document.getElementById('page-root')
 
+/**
+ * 跨模块共享的浏览器历史条目状态。
+ * @typedef {object} SkyblogHistoryState
+ * @property {string} [route] 当前页面规范 URL（不含临时弹层地址）
+ * @property {string | null} [sheet] 当前打开的详情弹层 URL；非弹层态为 null
+ * @property {'post' | 'moment'} [sheetType] 详情弹层类型
+ * @property {number} [scrollY] 页面纵向滚动位置
+ * @property {string[]} [feedPages] 无限续页已加载的后续分页 URL 列表
+ * @property {Record<string, unknown>} [feedLayout] 瀑布流列分配与卡片位置快照
+ * @property {number} [channelX] 横向频道栏滚动偏移
+ * @property {'daily' | 'album'} [lifeView] 首页生活视图模式
+ * @property {string | null} [readingLink] 离开列表页时点击的卡片锚点键
+ * @property {number | null} [readingTop] 离开列表页时锚点相对视口顶部的偏移
+ * @property {string} [authorTab] 作者页当前选中的页签单选框 ID
+ * @property {string} [profileMedia] 作者页影集媒体筛选单选框 ID
+ * @property {boolean} [profileBio] 作者页简介是否展开
+ * @property {number} [albumPage] 作者页影集已加载页码
+ * @property {number} [random] Swup 分配的历史条目唯一标识
+ * @property {string} [source] 历史条目来源标记（如 'swup'）
+ */
+
 let currentPageUrl = window.location.href
 let navigation = null
 let pendingLink = null
@@ -39,13 +60,7 @@ let feed
 let profile
 let feedGeneration = 0
 let appStatusTimer = null
-const copyTimers = new WeakMap()
 let currentPageHeadSnapshot = null
-let searchTriggerElement = null
-let searchLifecycleObserver = null
-let searchShadowObserver = null
-let searchModalElement = null
-let searchLifecycleTimer = null
 
 const pjaxHeadSelectors = [
   'meta[name="description"]',
@@ -230,7 +245,7 @@ function updateActiveNav() {
     for (const link of links) {
       const active = link === selected
       link.classList.toggle('active', active)
-      if (link.classList.contains('mobile-dock-item')) link.classList.toggle('dui-dock-active', active)
+      if (link.classList.contains('mobile-dock-item')) link.classList.toggle('mobile-dock-active', active)
       else link.classList.toggle('is-current-page', active && link.href === page.href)
       if (active) link.setAttribute('aria-current', 'page')
       else link.removeAttribute('aria-current')
@@ -370,136 +385,19 @@ async function startNavigation(link) {
   }
 }
 
-function clearSearchLifecycle({ restoreFocus = false } = {}) {
-  const trigger = searchTriggerElement
-  searchTriggerElement = null
-  searchLifecycleObserver?.disconnect()
-  searchLifecycleObserver = null
-  searchShadowObserver?.disconnect()
-  searchShadowObserver = null
-  clearTimeout(searchLifecycleTimer)
-  searchLifecycleTimer = null
-  if (searchModalElement && !searchModalIsVisible(searchModalElement)) {
-    searchModalElement.removeAttribute('role')
-    searchModalElement.removeAttribute('aria-modal')
-    searchModalElement.removeAttribute('aria-label')
-  }
-  searchModalElement = null
-  if (restoreFocus && trigger?.isConnected) {
-    requestAnimationFrame(() => trigger.focus())
-  }
-}
-
-function searchModalIsVisible(modal) {
-  const wrapper = modal?.shadowRoot?.querySelector('.modal__wrapper')
-  return Boolean(wrapper && getComputedStyle(wrapper).display !== 'none' && wrapper.getClientRects().length)
-}
-
-function installShadowStyle(root, marker, css) {
-  if (!root || root.querySelector(`style[${marker}]`)) return
-  const style = document.createElement('style')
-  style.setAttribute(marker, '')
-  style.textContent = css
-  root.append(style)
-}
-
-/* @halo-contract plugin=PluginSearchWidget surface=js-api,custom:shadow-dom contract=1.8.0 */
-function adaptSearchWidget(modal) {
-  const modalRoot = modal?.shadowRoot
-  if (!modalRoot) return
-
-  installShadowStyle(modalRoot, 'data-skyblog4-search-modal', `
-    .modal__content {
-      overflow: hidden;
-      border: 1px solid var(--halo-search-widget-divider-color);
-      border-radius: 16px !important;
-      box-shadow: 0 24px 80px rgb(0 0 0 / 0.28) !important;
-    }
-    @media (max-width: 639px) {
-      .modal__wrapper {
-        align-items: flex-start !important;
-        padding: calc(8px + var(--app-safe-top)) 8px calc(8px + env(safe-area-inset-bottom)) !important;
-      }
-      .modal__content {
-        width: 100% !important;
-        max-width: none !important;
-        max-height: calc(100dvh - 16px - var(--app-safe-top) - env(safe-area-inset-bottom)) !important;
-      }
-    }
-  `)
-
-  const formRoot = modalRoot.querySelector('search-form')?.shadowRoot
-  installShadowStyle(formRoot, 'data-skyblog4-search-form', `
-    form {
-      box-shadow: 0 0 0 1px var(--halo-search-widget-divider-color) !important;
-      transition: box-shadow 180ms ease, background-color 180ms ease;
-    }
-    form:focus-within {
-      box-shadow: 0 0 0 2px var(--halo-search-widget-primary-color) !important;
-    }
-    @media (max-width: 639px) {
-      :host > div:first-of-type {
-        padding: 10px !important;
-        border-bottom: 0 !important;
-      }
-      :host > div:nth-of-type(2) { padding: 0 10px 10px !important; }
-      :host > div:last-of-type { display: none !important; }
-      form { height: 46px !important; }
-    }
-  `)
-}
-
-function watchSearchLifecycle(trigger) {
-  clearSearchLifecycle()
-  searchTriggerElement = trigger instanceof HTMLElement ? trigger : null
-  let modalWasPresent = false
-
-  const inspect = () => {
-    const modal = document.querySelector('search-modal')
-    if (modal) {
-      searchModalElement = modal
-      adaptSearchWidget(modal)
-      if (!searchShadowObserver && modal.shadowRoot) {
-        searchShadowObserver = new MutationObserver(inspect)
-        searchShadowObserver.observe(modal.shadowRoot, {
-          attributes: true,
-          attributeFilter: ['class', 'hidden', 'style'],
-          childList: true,
-          subtree: true,
-        })
-      }
-      if (!searchModalIsVisible(modal)) {
-        if (modalWasPresent) clearSearchLifecycle({ restoreFocus: true })
-        return
-      }
-      modalWasPresent = true
-      modal.setAttribute('role', 'dialog')
-      modal.setAttribute('aria-modal', 'true')
-      modal.setAttribute('aria-label', translate('searchDialog'))
-      return
-    }
-    if (modalWasPresent) clearSearchLifecycle({ restoreFocus: true })
-  }
-
-  searchLifecycleObserver = new MutationObserver(inspect)
-  searchLifecycleObserver.observe(document.body, { childList: true, subtree: true })
-  inspect()
-  searchLifecycleTimer = window.setTimeout(() => {
-    searchLifecycleTimer = null
-    const modal = document.querySelector('search-modal')
-    if (!modalWasPresent) clearSearchLifecycle()
-    else if (!searchModalIsVisible(modal)) clearSearchLifecycle({ restoreFocus: true })
-  }, 30000)
+let utilitiesPromise
+function loadUtilities() {
+  utilitiesPromise ??= import('./utilities.js').catch((error) => {
+    utilitiesPromise = null
+    throw error
+  })
+  return utilitiesPromise
 }
 
 function openSearchWidget(trigger) {
-  if (typeof window.SearchWidget?.open === 'function') {
-    window.SearchWidget.open()
-    watchSearchLifecycle(trigger)
-    return true
-  }
-  announceAppStatus(translate('searchError'), { visible: true })
-  return false
+  loadUtilities()
+    .then(({ openSearchWidget: open }) => open(trigger, { announce: announceAppStatus, translate }))
+    .catch(() => announceAppStatus(translate('searchError'), { visible: true }))
 }
 
 function syncThemeToggleButtons() {
@@ -524,52 +422,10 @@ function toggleThemeColorScheme(trigger) {
   })
 }
 
-async function shareContent(trigger) {
-  if (trigger.hasAttribute('aria-busy')) return
-  const url = new URL(trigger.dataset.shareUrl || window.location.href, window.location.href).href
-  const title = trigger.dataset.shareTitle || document.title
-  trigger.setAttribute('aria-busy', 'true')
-  try {
-    if (typeof navigator.share === 'function') {
-      await navigator.share({ title, url })
-      announceAppStatus(translate('shareOpened'))
-      return
-    }
-    await copyText(url)
-    if (!trigger.isConnected) return
-    // 确认使用原按钮的图标位，避免更换文字时把内容推开。
-    clearTimeout(copyTimers.get(trigger))
-    trigger.classList.add('is-copied')
-    copyTimers.set(trigger, setTimeout(() => {
-      trigger.classList.remove('is-copied')
-      copyTimers.delete(trigger)
-    }, 1800))
-    announceAppStatus(translate('shareCopied'), { visible: !trigger.querySelector('.share-done'), clearAfter: 2200 })
-  } catch (error) {
-    if (error.name === 'AbortError') return
-    console.error(error)
-    announceAppStatus(translate('shareError'), { visible: true })
-  } finally {
-    trigger.removeAttribute('aria-busy')
-  }
-}
-
-async function copyText(value) {
-  if (navigator.clipboard?.writeText && window.isSecureContext) {
-    await navigator.clipboard.writeText(value)
-    return
-  }
-
-  const field = document.createElement('textarea')
-  field.value = value
-  field.setAttribute('readonly', '')
-  field.style.cssText = 'position:fixed;inset:auto auto 0 -9999px;opacity:0'
-  document.body.append(field)
-  field.select()
-  field.setSelectionRange(0, field.value.length)
-  const copied = document.execCommand('copy')
-  field.remove()
-  if (!copied) throw new Error('Clipboard copy was rejected')
+function shareContent(trigger) {
+  loadUtilities()
+    .then(({ shareContent: share }) => share(trigger, { announce: announceAppStatus, translate }))
+    .catch(() => announceAppStatus(translate('shareError'), { visible: true }))
 }
 
 function installInteractions() {

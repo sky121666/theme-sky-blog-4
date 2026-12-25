@@ -341,11 +341,11 @@ test('作者链接同时要求非 ghost 与可用 permalink', () => {
 
 
 test('搜索插件按真实可见状态恢复触发按钮焦点', () => {
-  const main = read('src/js/main.js')
-  assert.match(main, /modal\?\.shadowRoot\?\.querySelector\('\.modal__wrapper'\)/)
-  assert.match(main, /searchShadowObserver\.observe\(modal\.shadowRoot/)
-  assert.match(main, /clearSearchLifecycle\(\{ restoreFocus: true \}\)/)
-  assert.match(main, /searchModalElement\.removeAttribute\('role'\)/)
+  const utilities = read('src/js/utilities.js')
+  assert.match(utilities, /modal\?\.shadowRoot\?\.querySelector\('\.modal__wrapper'\)/)
+  assert.match(utilities, /searchShadowObserver\.observe\(modal\.shadowRoot/)
+  assert.match(utilities, /clearSearchLifecycle\(\{ restoreFocus: true \}\)/)
+  assert.match(utilities, /searchModalElement\.removeAttribute\('role'\)/)
 })
 
 test('频道导航使用当前页语义并同步横向滚动提示', () => {

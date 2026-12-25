@@ -1,6 +1,6 @@
 {
   "name": "theme-sky-blog-4",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
@@ -38,7 +38,6 @@
     "@iconify-json/tabler": "^1.2.38",
     "@iconify/tailwind4": "^1.2.3",
     "@tailwindcss/vite": "^4.3.3",
-    "daisyui": "^5.7.16",
     "jsdom": "26.1.0",
     "tailwindcss": "^4.3.3",
     "vite": "^8.2.0",

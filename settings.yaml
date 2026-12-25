@@ -10,14 +10,26 @@ spec:
         - $el: style
           attrs: { hidden: true, class: sky4-settings }
           children: &sky4_css |
-            /* 样式随当前表单挂载，只作用于本主题的设置。 */
+            /* 样式随当前表单挂载，只作用于本主题的设置；全面复用 Halo 2.28 --ui-color-* 令牌适配浅/暗双模式。 */
             form:has(> .sky4-settings) {
-              --sky4-ink: #243249;
-              --sky4-line: #e1e6ec;
-              --sky4-focus: #087463;
-              --sky4-selected: #eef9f6;
+              --sky4-ink: var(--ui-color-foreground, currentColor);
+              --sky4-ink-muted: var(--ui-color-foreground-muted, color-mix(in srgb, currentColor 65%, transparent));
+              --sky4-surface: var(--ui-color-surface, Canvas);
+              --sky4-surface-subtle: var(--ui-color-surface-subtle, var(--sky4-surface));
+              --sky4-surface-elevated: var(--ui-color-surface-elevated, var(--sky4-surface));
+              --sky4-surface-muted: var(--ui-color-surface-muted, color-mix(in srgb, currentColor 6%, transparent));
+              --sky4-line: var(--ui-color-border, color-mix(in srgb, currentColor 16%, transparent));
+              --sky4-line-strong: var(--ui-color-border-strong, color-mix(in srgb, currentColor 28%, transparent));
+              --sky4-focus: var(--ui-color-primary-strong, var(--ui-color-primary, AccentColor));
+              --sky4-ring: var(--ui-color-ring, var(--sky4-focus));
+              --sky4-selected: var(--ui-color-primary-soft, color-mix(in oklab, var(--sky4-focus) 12%, transparent));
+              --sky4-shadow: var(--ui-shadow-xs, 0 1px 2px rgb(0 0 0 / 0.08));
               max-width: 36rem;
               container-type: inline-size;
+            }
+            [data-theme="dark"] form:has(> .sky4-settings) {
+              --sky4-selected: var(--ui-color-primary-soft, color-mix(in oklab, var(--sky4-focus) 16%, transparent));
+              --sky4-shadow: var(--ui-shadow-sm, 0 1px 3px rgb(0 0 0 / 0.35));
             }
             form:has(> .sky4-settings) > .formkit-outer { transition: none; }
             form:has(> .sky4-settings) > style + * { border-top: 0; padding-top: 0; }
@@ -32,6 +44,7 @@ spec:
             .sky4-choice .formkit-wrapper {
               position: relative; display: flex; align-items: center; justify-content: center;
               min-height: 44px; padding: 4px; margin: 0; cursor: pointer;
+              background: var(--sky4-surface-subtle);
               border: 1px solid var(--sky4-line); border-radius: 12px;
             }
             .sky4-choice .formkit-inner { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
@@ -48,24 +61,45 @@ spec:
             .sky4-choice .formkit-wrapper:has(input:checked) {
               background: var(--sky4-selected); border-color: var(--sky4-focus); box-shadow: inset 0 0 0 1px var(--sky4-focus);
             }
-            .sky4-choice .formkit-wrapper:has(input:focus-visible) { outline: 2px solid var(--sky4-focus); outline-offset: 3px; }
-            .sky4-sections .formkit-options { margin: 0; padding: 4px; gap: 4px; border-radius: 12px; background: #f3f5f9; }
-            .sky4-sections .formkit-wrapper { border-color: transparent; border-radius: 8px; }
-            .sky4-sections .formkit-wrapper:has(input:checked) { background: white; border-color: var(--sky4-line); box-shadow: 0 1px 3px #24324912; }
+            .sky4-choice .formkit-wrapper:has(input:focus-visible) { outline: 2px solid var(--sky4-ring); outline-offset: 3px; }
+            .sky4-sections .formkit-options {
+              margin: 0; padding: 4px; gap: 4px; border-radius: 12px;
+              background: var(--sky4-surface-muted); border: 1px solid var(--sky4-line);
+            }
+            .sky4-sections .formkit-wrapper { background: transparent; border-color: transparent; border-radius: 8px; }
+            .sky4-sections .formkit-label { color: var(--sky4-ink-muted); }
+            .sky4-sections .formkit-wrapper:has(input:checked) {
+              background: var(--sky4-surface-elevated); border-color: var(--sky4-line-strong); box-shadow: var(--sky4-shadow);
+            }
             .sky4-sections .formkit-wrapper:has(input:checked) .formkit-label { color: var(--sky4-focus); font-weight: 600; }
-            .sky4-color, .sky4-feature { display: inline-block; vertical-align: top; width: 33.3333%; padding: 8px 0; border: 0; }
-            form:has(> .sky4-settings) [data-type="checkbox"] .formkit-wrapper { min-height: 44px; margin: 0; }
-            form:has(> .sky4-settings) [data-type="checkbox"] .formkit-input { accent-color: var(--sky4-focus); }
-            form:has(> .sky4-settings) [data-type="checkbox"]:not(.sky4-feature) { padding-block: 4px; }
+            .sky4-color { display: inline-block; vertical-align: top; width: 33.3333%; padding: 8px 0; border: 0; }
+            form:has(> .sky4-settings) [data-type="switch"] .formkit-wrapper { min-height: 44px; margin: 0; }
+            form:has(.sky4-feature) {
+              display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; row-gap: 4px;
+            }
+            form:has(.sky4-feature) > :not(.sky4-feature) { grid-column: 1 / -1; }
+            form:has(.sky4-feature) > .sky4-feature { border: 0; padding-block: 8px; }
+            form:has(.sky4-feature) > .sky4-summary { padding: 16px 0 6px; }
+            form:has(.sky4-feature) > .sky4-summary:first-of-type { padding-top: 0; border-top: 0; }
+            .sky4-feature .formkit-help { margin: 2px 0 0; }
+            form:has(.sky4-record-toggle) > .sky4-summary { padding: 20px 0 8px; }
+            form:has(.sky4-record-toggle) > .sky4-summary:first-of-type { padding-top: 0; border-top: 0; }
+            form:has(.sky4-record-toggle) > .sky4-record-toggle,
+            form:has(.sky4-record-toggle) > .sky4-record { border-top: 0; padding-block: 8px; }
+            form:has(.sky4-record-toggle) > .sky4-record:has(+ .sky4-summary),
+            form:has(.sky4-record-toggle) > .sky4-record-toggle:has(+ .sky4-summary) { padding-bottom: 16px; }
             .sky4-limit .formkit-label { display: flex; justify-content: space-between; }
             .sky4-limit .formkit-wrapper { gap: 6px; }
             .sky4-limit .formkit-inner { max-width: none; }
             .sky4-limit input[type="range"] {
               width: 100%; height: 44px; appearance: auto; background: transparent; accent-color: var(--sky4-focus);
             }
-            .sky4-limit input[type="range"]:focus-visible { outline: 2px solid var(--sky4-focus); outline-offset: 1px; }
+            .sky4-limit input[type="range"]:focus-visible { outline: 2px solid var(--sky4-ring); outline-offset: 1px; }
             .sky4-limit output, .sky4-nav output { color: var(--sky4-focus); font-variant-numeric: tabular-nums; white-space: nowrap; }
             .sky4-color button:focus-visible { opacity: 1; }
+            @container (max-width: 28rem) {
+              form:has(.sky4-feature) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            }
             @container (max-width: 27rem) {
               .sky4-color { display: block; width: 100%; padding-block: 6px; }
               .sky4-color .formkit-wrapper { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -73,9 +107,8 @@ spec:
             }
             @container (max-width: 17rem) {
               .sky4-palette .formkit-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-              .sky4-feature { width: 100%; padding-block: 0; }
+              form:has(.sky4-feature) { grid-template-columns: minmax(0, 1fr); }
             }
-            .sky4-feature .formkit-help { margin: 0 0 0 24px; }
             .sky4-summary { display: flex; gap: 8px; align-items: center; padding: 16px 0 4px; color: var(--sky4-ink); font-size: 14px; font-weight: 600; }
             .sky4-record, .sky4-record :is(.formkit-wrapper, .formkit-inner, input) {
               box-sizing: border-box; max-width: 100%; min-width: 0;
@@ -87,7 +120,7 @@ spec:
             .sky4-nav .drag-handle + button > div { flex: none; color: var(--sky4-focus); }
             .sky4-nav .drag-handle + button > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
             .sky4-nav .drag-handle + button > span:first-of-type { flex: none; max-width: 48%; font-weight: 500; }
-            .sky4-nav .drag-handle + button > span + span { margin-inline-start: auto; color: #657286; font-size: 12px; }
+            .sky4-nav .drag-handle + button > span + span { margin-inline-start: auto; color: var(--sky4-ink-muted); font-size: 12px; }
             @media (hover: none) {
               .sky4-nav .drag-handle + button { min-height: 44px; }
               .sky4-nav .drag-handle,
@@ -101,6 +134,7 @@ spec:
             }
             @media (hover: hover) {
               .sky4-choice .formkit-wrapper:hover { border-color: var(--sky4-focus); }
+              .sky4-sections .formkit-wrapper:hover .formkit-label { color: var(--sky4-ink); }
             }
             @media (prefers-reduced-motion: no-preference) {
               .sky4-choice .formkit-wrapper { transition: background-color 120ms ease-out, border-color 120ms ease-out; }
@@ -358,7 +392,7 @@ spec:
           max: 60
           step: 1
           help: 需瞬间插件
-        - $formkit: checkbox
+        - $formkit: switch
           name: show_home_channels
           label: 视图切换
           value: true
@@ -463,18 +497,18 @@ spec:
             - $el: img
               attrs: { src: /themes/theme-sky-blog-4/assets/settings/navigation.svg, alt: "", width: 18, height: 18 }
             - 工具
-        - $formkit: checkbox
+        - $formkit: switch
           name: show_search
           outer-class: sky4-feature
           label: 搜索
           value: true
           help: 需搜索组件
-        - $formkit: checkbox
+        - $formkit: switch
           name: show_login
           outer-class: sky4-feature
           label: 登录
           value: true
-        - $formkit: checkbox
+        - $formkit: switch
           name: show_theme_toggle
           outer-class: sky4-feature
           label: 明暗切换
@@ -485,18 +519,18 @@ spec:
             - $el: img
               attrs: { src: /themes/theme-sky-blog-4/assets/settings/interaction.svg, alt: "", width: 18, height: 18 }
             - 互动
-        - $formkit: checkbox
+        - $formkit: switch
           name: show_comments
           outer-class: sky4-feature
           label: 评论
           value: true
           help: 需评论组件
-        - $formkit: checkbox
+        - $formkit: switch
           name: show_upvotes
           outer-class: sky4-feature
           label: 点赞
           value: true
-        - $formkit: checkbox
+        - $formkit: switch
           name: show_share
           outer-class: sky4-feature
           label: 分享
@@ -513,9 +547,10 @@ spec:
             - $el: img
               attrs: { src: /themes/theme-sky-blog-4/assets/settings/icp.svg, alt: "", width: 18, height: 18 }
             - ICP 备案
-        - $formkit: checkbox
+        - $formkit: switch
           id: footer_icp
           name: show_record
+          outer-class: sky4-record-toggle
           label: 显示号码
           value: false
         - $formkit: text
@@ -556,9 +591,10 @@ spec:
             - $el: img
               attrs: { src: /themes/theme-sky-blog-4/assets/settings/police.svg, alt: "", width: 18, height: 18 }
             - 公网安备
-        - $formkit: checkbox
+        - $formkit: switch
           id: footer_police
           name: show_public_security
+          outer-class: sky4-record-toggle
           label: 显示号码
           value: false
         - $formkit: text

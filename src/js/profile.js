@@ -1,3 +1,4 @@
+import '../css/pages/profile.css'
 import { initialiseAlbum } from './profile-album.js'
 
 const states = new WeakMap()

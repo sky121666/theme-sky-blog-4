@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 40" width="84" height="40">
   <title>自定义</title>
-  <rect width="84" height="40" fill="#f3f5f9"/>
-  <g stroke="#38475b" stroke-width="2" stroke-linecap="round" fill="#fff">
+  <rect x="0.5" y="0.5" width="83" height="39" rx="5.5" fill="#8a9bb2" fill-opacity="0.13" stroke="#8a9bb2" stroke-opacity="0.26"/>
+  <g stroke="#7387a1" stroke-width="2" stroke-linecap="round" fill="#e2e8f0">
     <path d="M29 14h26M29 26h26"/>
     <circle cx="36" cy="14" r="3.5"/><circle cx="48" cy="26" r="3.5"/>
   </g>

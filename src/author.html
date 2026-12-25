@@ -2,6 +2,7 @@
   <template name="head">
     <title th:text="|${#strings.isEmpty(author.spec.displayName) ? author.metadata.name : author.spec.displayName} · ${site.title}|">作者主页</title>
     <meta th:if="${not #strings.isEmpty(author.spec.bio)}" name="description" th:content="${author.spec.bio}" />
+    <link rel="stylesheet" href="./css/pages/profile.css" />
   </template>
 
   <div
@@ -25,8 +26,6 @@
       hasMediaFilter=${photoCount > 0 and videoCount > 0},
       hasAlbum=${not #lists.isEmpty(ownMoments) or albumMore}"
   >
-    <include src="profile-styles.html"></include>
-
     <include src="profile-header.html"></include>
 
     <fieldset class="profile-body" th:classappend="${hasAlbum} ? '' : 'profile-body--posts-only'" th:data-single-medium="${albumMore and !hasMediaFilter} ? 'true' : null">

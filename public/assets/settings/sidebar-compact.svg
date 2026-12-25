@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="104" height="62" viewBox="0 0 104 62">
   <title>紧凑侧栏</title>
-  <rect x="0" y="0" width="104" height="62" rx="5" fill="#f3f5f9"/>
-  <rect x="5" y="6" width="17" height="50" rx="4" fill="#e2e7ef"/>
+  <rect x="0.5" y="0.5" width="103" height="61" rx="4.5" fill="#8a9bb2" fill-opacity="0.13" stroke="#8a9bb2" stroke-opacity="0.26"/>
+  <rect x="5" y="6" width="17" height="50" rx="4" fill="#94a3b8" fill-opacity="0.22"/>
   <rect x="8" y="11" width="11" height="5" rx="2" fill="#ff465d"/>
-  <rect x="8" y="22" width="11" height="3" rx="1.5" fill="#9caec4"/>
-  <rect x="8" y="30" width="11" height="3" rx="1.5" fill="#9caec4"/>
-  <rect x="8" y="38" width="11" height="3" rx="1.5" fill="#9caec4"/>
-  <rect x="29" y="6" width="33.0" height="26" rx="3" fill="#9caec4"/>
-  <rect x="29" y="36" width="33.0" height="20" rx="3" fill="#dce3ed"/>
-  <rect x="66.0" y="6" width="33.0" height="18" rx="3" fill="#dce3ed"/>
-  <rect x="66.0" y="28" width="33.0" height="28" rx="3" fill="#9caec4"/>
+  <rect x="8" y="22" width="11" height="3" rx="1.5" fill="#7c8fa8" fill-opacity="0.72"/>
+  <rect x="8" y="30" width="11" height="3" rx="1.5" fill="#7c8fa8" fill-opacity="0.72"/>
+  <rect x="8" y="38" width="11" height="3" rx="1.5" fill="#7c8fa8" fill-opacity="0.72"/>
+  <rect x="29" y="6" width="33" height="26" rx="3" fill="#7c8fa8" fill-opacity="0.72"/>
+  <rect x="29" y="36" width="33" height="20" rx="3" fill="#94a3b8" fill-opacity="0.34"/>
+  <rect x="66" y="6" width="33" height="18" rx="3" fill="#94a3b8" fill-opacity="0.34"/>
+  <rect x="66" y="28" width="33" height="28" rx="3" fill="#7c8fa8" fill-opacity="0.72"/>
 </svg>

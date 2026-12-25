@@ -57,9 +57,24 @@ function profileState() {
   }
 }
 
+/**
+ * 离开当前页面时捕获并合并至 `history.state` 的位置与作者页快照。
+ * @typedef {object} PageOriginSnapshot
+ * @property {string | null} readingLink 触发跳转的列表卡片锚点键
+ * @property {number | null} readingTop 锚点相对视口顶部的偏移
+ * @property {number | undefined} channelX 频道栏横向滚动偏移
+ * @property {string} [authorTab] 作者页页签单选框 ID
+ * @property {string} [profileMedia] 作者页媒体筛选单选框 ID
+ * @property {boolean} [profileBio] 作者页简介是否展开
+ */
+
 // popstate 发生时浏览器已切换条目。仅保存离开时的位置，返回对应记录即取走，不缓存页面。
 const positions = new Map()
 let renderedId
+/**
+ * @param {import('swup').Visit} visit
+ * @returns {PageOriginSnapshot}
+ */
 export function captureOrigin(visit) {
   const trigger = visit.trigger.el
   const channelX = document.querySelector(channel)?.scrollLeft

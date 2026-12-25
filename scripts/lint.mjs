@@ -13,7 +13,8 @@ function walk(directory) {
   })
 }
 
-const files = [...walk('src'), ...walk('scripts'), ...walk('i18n'), 'package.json', 'settings.yaml', 'annotation-setting.yaml', 'theme.yaml']
+const workflows = walk('.github/workflows').filter((file) => ['.yml', '.yaml'].includes(extname(file)))
+const files = [...walk('src'), ...walk('scripts'), ...walk('i18n'), ...workflows, 'package.json', 'vite.config.ts', 'settings.yaml', 'annotation-setting.yaml', 'theme.yaml']
 
 for (const file of files) {
   const source = readFileSync(join(root, file), 'utf8')
@@ -23,14 +24,21 @@ for (const file of files) {
   })
 }
 
-for (const file of files.filter((file) => ['.js', '.mjs'].includes(extname(file)))) {
+for (const file of files.filter((file) => ['.js', '.mjs', '.ts'].includes(extname(file)))) {
   const result = spawnSync(process.execPath, ['--check', join(root, file)], { encoding: 'utf8' })
-  if (result.status !== 0) failures.push(`${file}: JavaScript 语法错误\n${result.stderr.trim()}`)
+  if (result.status !== 0) failures.push(`${file}: JavaScript/TypeScript 语法错误\n${result.stderr.trim()}`)
 }
 
-for (const file of ['settings.yaml', 'annotation-setting.yaml', 'theme.yaml']) {
+for (const file of ['settings.yaml', 'annotation-setting.yaml', 'theme.yaml', ...workflows]) {
   const document = parseDocument(readFileSync(join(root, file), 'utf8'), { prettyErrors: true })
   document.errors.forEach((error) => failures.push(`${file}: ${error.message}`))
+}
+
+const nodeVersion = readFileSync(join(root, '.node-version'), 'utf8').trim()
+const cdWorkflow = parseDocument(readFileSync(join(root, '.github/workflows/cd.yaml'), 'utf8')).toJS()
+const cdNodeVersion = String(cdWorkflow?.jobs?.publish?.with?.['node-version'] ?? '')
+if (cdNodeVersion !== nodeVersion) {
+  failures.push(`.github/workflows/cd.yaml: node-version (${cdNodeVersion || '缺失'}) 与 .node-version (${nodeVersion}) 不一致`)
 }
 
 for (const file of files.filter((file) => file.endsWith('.html'))) {
@@ -47,7 +55,7 @@ for (const file of files.filter((file) => file.endsWith('.html'))) {
   if (/href=["']javascript:/i.test(source)) failures.push(`${file}: 不允许 javascript: 链接`)
 }
 
-for (const file of files.filter((file) => ['.js', '.mjs', '.css', '.html'].includes(extname(file)) && file !== 'scripts/lint.mjs')) {
+for (const file of files.filter((file) => ['.js', '.mjs', '.ts', '.css', '.html'].includes(extname(file)) && file !== 'scripts/lint.mjs')) {
   const source = readFileSync(join(root, file), 'utf8')
   if (/\b(?:TODO|FIXME)\b/.test(source)) failures.push(`${file}: 存在未收口的 TODO/FIXME`)
 }

@@ -82,9 +82,9 @@
             th:href="@{${authorHref}}"
             data-author-link
             data-pjax
-            th:text="${post.owner?.displayName ?: '匿名'}"
+            th:text="${post.owner?.displayName ?: #messages.msg('common.anonymous')}"
           >作者</a>
-          <span th:unless="${authorHref != null}" th:text="${post.owner?.displayName ?: '匿名'}">作者</span>
+          <span th:unless="${authorHref != null}" th:text="${post.owner?.displayName ?: #messages.msg('common.anonymous')}">作者</span>
         </p>
         <p class="mt-0.5 text-xs leading-tight text-faint">
           <time th:if="${post.spec.publishTime}" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">2026-08-03</time>
@@ -133,7 +133,7 @@
       </button>
     </div>
 
-    <section class="post-comments" data-sheet-comments th:if="${haloCommentEnabled and post.spec.allowComment and showComments}">
+    <section class="post-comments" data-sheet-comments th:if="${haloCommentEnabled and showComments and post.spec.allowComment != false}">
       <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
     </section>
 

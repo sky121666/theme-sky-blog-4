@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.0.5 - 2026-12-25
+
+- Halo 2.28.1 Console 浅/暗双模式后台设置全面适配：切换至 `--ui-color-*` 语义令牌与 `[data-theme="dark"]`、优化 15 枚设置预览与图标 SVG；将首页、功能、备案共 9 处布尔开关统一升级为 Halo 官方 `$formkit: switch`，优化功能区 CSS Grid 与备案分组布局。
+- 性能与前端架构优化：拆分搜索与分享逻辑至按需加载模块 `utilities.js`（首屏 JS 降至 15.87 KiB gzip），外置作者页内联样式为可缓存 `profile.css`，移除未使用的 `daisyui` 依赖与 `dui-dock*` 残留类名，并补充核心模块 JSDoc 契约注释。
+- 模板、国际化与工程质量加固：补齐 `404.html` `viewport-fit=cover`，消除 `error.html` 与 `post.html` 硬编码中文并对齐评论开关判空，清理 14 个冗余 i18n key 并规范英文大小写与单复数；清理 `cd.yaml` 与发布文档中的 `v1.0.2` 遗留特判，扩展 `lint.mjs` 覆盖 `vite.config.ts`、workflow YAML 与 `.node-version` 一致性校验。
+
 ## 1.0.4 - 2026-12-21
 
 - 面向 Halo `>=2.28.1` 全新基线，彻底移除 2.27 / 2.28.0 旧版兼容分支：直接读取 `site.darkLogo`、仅保留 Halo 2.28 原生导航数组 `button` 选择器，清理 4 处过时 `halo-comment` 选择器及未集成插件（`vote-block`、`lottery-card`、`contact-form`）样式存根。

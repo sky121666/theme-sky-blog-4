@@ -1,7 +1,29 @@
+/**
+ * 详情弹层与主文档历史/SEO 头部同步之间的桥接契约。
+ * @typedef {object} SheetHistoryBridge
+ * @property {(documentFragment: Document) => void} applyHead 打开弹层时同步详情页 SEO 头部
+ * @property {() => void} restoreHead 关闭弹层时恢复底层列表页 SEO 头部
+ * @property {(url: string, sheetType: 'post' | 'moment') => void} push 写入弹层历史记录
+ * @property {() => void} back 通过浏览器后退关闭弹层
+ * @property {() => boolean} canGoBack 当前历史条目是否对应弹层态
+ */
+
+/**
+ * 打开文章或瞬间详情弹层的选项。
+ * @typedef {object} OpenSheetOptions
+ * @property {'keyboard' | 'pointer' | 'programmatic'} [focusOrigin] 触发焦点来源
+ * @property {Element | null} [trigger] 触发弹层的源元素（用于封面连续动效与关闭后焦点回归）
+ * @property {boolean} [pushHistory] 是否压入新的历史条目（默认 true）
+ */
+
 let runtime
+/** @type {SheetHistoryBridge | undefined} */
 let historyBridge
 let pending
 
+/**
+ * @param {SheetHistoryBridge} bridge
+ */
 export function setSheetHistoryBridge(bridge) {
   historyBridge = bridge
 }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="48" viewBox="0 0 72 48">
   <title>浅色</title>
-  <rect x="0" y="0" width="72" height="48" rx="6" fill="#f3f5f9"/>
+  <rect x="0.5" y="0.5" width="71" height="47" rx="5.5" fill="#eaeff5" stroke="#8a9bb2" stroke-opacity="0.38"/>
   <g stroke="#d47a15" stroke-width="2.4" stroke-linecap="round">
     <circle cx="36" cy="24" r="8" fill="#ffdf89"/>
     <path d="M36 8v3m0 26v3M20 24h3m26 0h3M25 13l2 2m18 18 2 2M25 35l2-2m18-18 2-2"/>

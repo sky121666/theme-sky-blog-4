@@ -97,7 +97,7 @@ try {
   for (const script of scripts) {
     const local = join(root, 'templates', 'assets', basename(new URL(script, baseUrl).pathname))
     if (!existsSync(local)) continue
-    const chunks = new Set(readFileSync(local, 'utf8').match(/(?:navigation|regions|profile|feed|detail)-[\w-]+\.(?:js|css)/g))
+    const chunks = new Set(readFileSync(local, 'utf8').match(/(?:navigation|utilities|regions|profile|feed|detail)-[\w-]+\.(?:js|css)/g))
     await Promise.all([...chunks].map((chunk) => verifyLiveAsset(new URL(chunk, new URL(script, baseUrl)))))
   }
 
