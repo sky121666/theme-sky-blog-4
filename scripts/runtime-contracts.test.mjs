@@ -363,31 +363,3 @@ test('频道导航使用当前页语义并同步横向滚动提示', () => {
   assert.match(main, /'has-before', track\.scrollLeft > 1/)
   assert.match(main, /'has-more', track\.scrollWidth - track\.clientWidth - track\.scrollLeft > 1/)
 })
-
-test('隔离运行态样本与浏览器门禁可重复且拒绝误写', () => {
-  const fixtures = read('scripts/create-runtime-fixtures.mjs')
-  const runtime = read('scripts/verify-runtime.mjs')
-  const writes = read('scripts/verify-runtime-writes.mjs')
-  const browser = read('scripts/verify-browser.mjs')
-  const orchestrator = read('scripts/verify-isolated-e2e.mjs')
-  const mediaServer = read('scripts/runtime-media-server.mjs')
-  const installer = read('scripts/install-runtime-theme.mjs')
-
-  for (const script of [fixtures, writes, orchestrator, installer]) {
-    assert.match(script, /SKYBLOG4_ALLOW_WRITES/)
-    assert.match(script, /isolated-e2e/)
-    assert.match(script, /127\.0\.0\.1/)
-  }
-  for (const type of ['PHOTO', 'VIDEO', 'AUDIO', 'POST']) assert.match(fixtures, new RegExp(`type: '${type}'`))
-  for (const name of ['skyblog4-e2e-missing-author', 'skyblog4-e2e-comment', 'skyblog4-e2e-reply']) {
-    assert.match(fixtures, new RegExp(name))
-  }
-  assert.match(runtime, /SKYBLOG4_EXPECT_FIXTURES/)
-  assert.match(runtime, /首页不加载 AI 助手资源/)
-  assert.match(browser, /Target\.createTarget/)
-  assert.match(browser, /Input\.dispatchMouseEvent/)
-  assert.match(browser, /accessibilityExpression/)
-  assert.match(installer, /themes\/\$\{theme\.metadata\.name\}\/upgrade/)
-  assert.match(orchestrator, /verify-browser\.mjs/)
-  assert.match(mediaServer, /skyblog4-runtime-media/)
-})

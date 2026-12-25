@@ -16,19 +16,8 @@
     "verify:theme": "node scripts/verify-theme.mjs",
     "verify:budgets": "node scripts/verify-budgets.mjs",
     "verify:package": "node scripts/verify-package.mjs",
-    "verify:runtime": "node scripts/verify-runtime.mjs",
-    "verify:preview": "node scripts/verify-browser.mjs --preview",
-    "verify:runtime:writes": "node scripts/verify-runtime-writes.mjs",
-    "verify:browser": "node scripts/verify-browser.mjs",
-    "verify:navigation": "node scripts/verify-browser.mjs --navigation",
-    "verify:long-lists": "node scripts/verify-browser.mjs --long-lists",
-    "verify:reading": "node scripts/verify-browser.mjs --reading",
-    "verify:e2e": "node scripts/verify-isolated-e2e.mjs",
-    "install:runtime-theme": "node scripts/install-runtime-theme.mjs",
-    "fixtures:runtime": "node scripts/create-runtime-fixtures.mjs",
     "check": "pnpm run lint && pnpm run test && pnpm run build-only && pnpm run verify:theme && pnpm run verify:budgets",
-    "verify": "pnpm run check && pnpm run package && pnpm run verify:package",
-    "verify:release": "pnpm run verify && pnpm run verify:runtime"
+    "verify": "pnpm run check && pnpm run package && pnpm run verify:package"
   },
   "devDependencies": {
     "@formkit/core": "2.1.2",
