@@ -1,5 +1,9 @@
 # 更新日志
 
+## 1.0.6 - 2026-12-28
+
+- 工程维护与脚本精简：移除 17 个冗余的本地浏览器与运行时验收脚本（`verify-browser.mjs`、`verify-runtime.mjs` 及 `scripts/lib/*` 等，净删 3,336 行）与 11 个对应 npm scripts，更新 `docs/runtime-e2e.md` 与测试断言；主题运行时产物与 `v1.0.5` 保持兼容稳定，CI 轻量门禁更精简。
+
 ## 1.0.5 - 2026-12-25
 
 - Halo 2.28.1 Console 浅/暗双模式后台设置全面适配：切换至 `--ui-color-*` 语义令牌与 `[data-theme="dark"]`、优化 15 枚设置预览与图标 SVG；将首页、功能、备案共 9 处布尔开关统一升级为 Halo 官方 `$formkit: switch`，优化功能区 CSS Grid 与备案分组布局。
