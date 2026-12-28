@@ -394,6 +394,21 @@ function loadUtilities() {
   return utilitiesPromise
 }
 
+let musicPlayerPromise
+function initialiseMusicPlayer() {
+  const root = document.getElementById('music-player-root')
+  if (!root) return
+  const boot = () => {
+    if (window.NcmThemePlayer?.version !== 1) return
+    musicPlayerPromise ??= import('./music-player.js')
+      .then(({ mountMusicPlayer }) => mountMusicPlayer(root, { translate, announce: announceAppStatus }))
+      .catch(() => { musicPlayerPromise = null })
+  }
+  boot()
+  window.addEventListener('ncm:theme-player-ready', boot)
+  window.addEventListener('pageshow', boot)
+}
+
 function openSearchWidget(trigger) {
   loadUtilities()
     .then(({ openSearchWidget: open }) => open(trigger, { announce: announceAppStatus, translate }))
@@ -590,6 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initialiseBrandIcons()
   initialiseHistory()
   initialiseMobileDock()
+  initialiseMusicPlayer()
   installInteractions()
   prepareNavigation()
   preparePjaxContent(pageRoot())

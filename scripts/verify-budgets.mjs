@@ -23,6 +23,8 @@ const files = {
   feedCss: one(/^feed-.*\.css$/, '续页样式'),
   detailJs: one(/^detail-.*\.js$/, '详情和图库脚本'),
   detailCss: one(/^detail-.*\.css$/, '阅读层样式'),
+  musicPlayerJs: one(/^music-player-.*\.js$/, '按需加载的主题音乐播放器'),
+  musicPlayerCss: one(/^music-player-.*\.css$/, '主题音乐播放器样式'),
   initialCss: one(/^main-.*\.css$/, '首屏 CSS'),
 }
 
@@ -37,6 +39,8 @@ const limits = {
   feedCss: 1024,
   detailJs: 11 * 1024,
   detailCss: 3 * 1024,
+  musicPlayerJs: 10 * 1024,
+  musicPlayerCss: 4 * 1024,
   // App 式移动导航与本地打包的 Tabler 图标增加约 1.3 KiB gzip；仍保持 17 KiB 以内。
   initialCss: 17 * 1024,
 }
@@ -53,7 +57,7 @@ for (const [key, name] of Object.entries(files)) {
 const initialJs = readFileSync(join(assetsDirectory, files.initialJs), 'utf8')
 const initialCss = readFileSync(join(assetsDirectory, files.initialCss), 'utf8')
 const home = readFileSync(join(root, 'templates/index.html'), 'utf8')
-for (const chunk of [files.navigation, files.utilities, files.regions, files.profile, files.profileCss, files.feedJs, files.feedCss, files.detailJs, files.detailCss]) {
+for (const chunk of [files.navigation, files.utilities, files.regions, files.profile, files.profileCss, files.feedJs, files.feedCss, files.detailJs, files.detailCss, files.musicPlayerJs, files.musicPlayerCss]) {
   if (!initialJs.includes(chunk)) failures.push(`主脚本未引用本次分包 ${chunk}`)
   if (home.includes(chunk)) failures.push(`首页提前加载了 ${chunk}`)
 }

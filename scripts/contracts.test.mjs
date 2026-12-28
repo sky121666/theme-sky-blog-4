@@ -218,7 +218,7 @@ test('站点菜单为可选同步项，保留两套配置，无菜单单选组',
   assert.equal(nav[1].__raw__sectionsSchema.outer.attrs.hidden, '$get(sky4_sync_menu).value === true')
   assert.equal(nav[2].__raw__sectionsSchema.outer.attrs.hidden, '$get(sky4_sync_menu).value !== true')
   assert.deepEqual(schema('behavior').filter(item => item.$formkit).map(item => item.name),
-    ['show_search', 'show_login', 'show_theme_toggle', 'show_comments', 'show_upvotes', 'show_share'])
+    ['show_search', 'show_login', 'show_theme_toggle', 'show_comments', 'show_upvotes', 'show_share', 'show_music_player'])
   assert.doesNotMatch(read('settings.yaml') + read('src/partials/navigation-items.html'), /show_about|show_topics/)
   const icons = parse(read('annotation-setting.yaml'))
   assert.deepEqual(icons.spec.targetRef, { group: '', kind: 'MenuItem' })
@@ -380,7 +380,7 @@ test('插件契约版本与依赖基线明确记录', () => {
     PluginSearchWidget: ['1.8.0', '1.8.0'],
     shiki: ['1.5.2', '1.5.2'],
     PluginLinks: ['2.6.0', '2.6.0'],
-    'plugin-ncm': ['1.0.7', '1.0.7'],
+    'plugin-ncm': ['1.0.10', '1.0.10'],
     PluginLightGallery: ['1.2.1', '1.2.1'],
   }
   for (const [name, [contractVersion, testedVersion]] of Object.entries(versions)) {

@@ -1,6 +1,6 @@
 /* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */
 /* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.6.0 */
-/* @halo-contract plugin=plugin-ncm surface=script-injection contract=1.0.7 */
+/* @halo-contract plugin=plugin-ncm surface=script-injection contract=1.0.10 */
 import { translate, formatMessage } from './messages.js'
 import { initialiseContentRuntime } from './content-runtime.js'
 import { disposeMomentGalleries, gestureAxis, initialiseMomentGalleries } from './moment-gallery.js'
@@ -15,6 +15,7 @@ const backgroundNodes = () => [
   document.querySelector('aside'),
   document.querySelector('header'),
   document.querySelector('.mobile-app-dock'),
+  document.getElementById('music-player-root'),
   page(),
 ].filter(Boolean)
 

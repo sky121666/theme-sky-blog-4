@@ -1,0 +1,655 @@
+/* @halo-contract plugin=plugin-ncm surface=js-api,color-scheme,custom:floating-owner contract=1.0.10 */
+
+.sky-ncm {
+  --ncm-glass: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  --ncm-border: color-mix(in srgb, var(--color-line) 82%, transparent);
+  --ncm-shadow: 0 8px 28px -6px rgb(0 0 0 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.06);
+  --ncm-progress: 0%;
+  position: fixed;
+  right: 14px;
+  bottom: var(--ncm-player-bottom, calc(84px + env(safe-area-inset-bottom)));
+  z-index: 54;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  pointer-events: none;
+}
+
+.dark .sky-ncm {
+  --ncm-glass: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  --ncm-shadow: 0 12px 34px -6px rgb(0 0 0 / 0.56), 0 0 0 0.5px rgb(255 255 255 / 0.08);
+}
+
+.sky-ncm[hidden] { display: none !important; }
+.sky-ncm-shell { position: relative; display: flex; justify-content: flex-end; align-items: flex-end; }
+.sky-ncm button, .sky-ncm a { touch-action: manipulation; }
+.sky-ncm :is(button, a, input):focus-visible {
+  outline: 2px solid var(--brand-interactive);
+  outline-offset: 2px;
+}
+
+/* ── 黑胶封面与音轨律动 ── */
+.sky-ncm-vinyl {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #2a2c34 0 28%, #17181d 29% 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  color: #fff;
+  flex: none;
+}
+.sky-ncm-vinyl-icon { display: grid; place-items: center; width: 16px; height: 16px; opacity: 0.86; }
+.sky-ncm-vinyl-icon svg { width: 100%; height: 100%; }
+.sky-ncm-vinyl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.sky-ncm-eq {
+  position: absolute;
+  inset: auto 0 3px 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) ease;
+}
+.sky-ncm[data-playing="true"] .sky-ncm-eq { opacity: 1; }
+.sky-ncm-eq b, .sky-ncm-q-eq b, .sky-ncm-inst b {
+  display: block;
+  width: 2.5px;
+  border-radius: 99px;
+  background: var(--brand-on-action);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
+  animation: sky-ncm-bar 0.9s var(--ease-soft) infinite alternate;
+}
+.sky-ncm-eq b:nth-child(1), .sky-ncm-q-eq b:nth-child(1) { height: 5px; animation-delay: 0s; }
+.sky-ncm-eq b:nth-child(2), .sky-ncm-q-eq b:nth-child(2) { height: 9px; animation-delay: 0.22s; }
+.sky-ncm-eq b:nth-child(3), .sky-ncm-q-eq b:nth-child(3) { height: 6px; animation-delay: 0.44s; }
+@keyframes sky-ncm-bar {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
+
+/* ── 形态 1：迷你黑胶圆章（ball） ── */
+.sky-ncm-ball {
+  position: relative;
+  display: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ncm-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  backdrop-filter: blur(20px) saturate(1.45);
+  box-shadow: var(--ncm-shadow);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform var(--duration-instant) var(--ease-out);
+}
+.sky-ncm[data-shape="ball"] .sky-ncm-ball { display: grid; }
+.sky-ncm-ball:active { transform: scale(0.94); }
+.sky-ncm-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.sky-ncm-ring-track { stroke: var(--ncm-border); stroke-width: 2; }
+.sky-ncm-ring-fill {
+  stroke: var(--brand-interactive);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+  transition: stroke-dasharray 180ms linear;
+}
+.sky-ncm-tip {
+  position: absolute;
+  right: 56px;
+  bottom: 9px;
+  max-width: 196px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ncm-border);
+  background: var(--ncm-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--ncm-shadow);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .sky-ncm[data-shape="ball"] .sky-ncm-ball:hover + .sky-ncm-tip,
+  .sky-ncm[data-shape="ball"] .sky-ncm-ball:focus-visible + .sky-ncm-tip {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── 形态 2：桌面灵动歌词胶囊（capsule） ── */
+.sky-ncm-capsule {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  max-width: min(336px, calc(100vw - 32px));
+  padding: 5px 7px 5px 6px;
+  border: 1px solid var(--ncm-border);
+  border-radius: var(--radius-pill);
+  background: var(--ncm-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  backdrop-filter: blur(20px) saturate(1.45);
+  box-shadow: var(--ncm-shadow);
+  pointer-events: auto;
+}
+.sky-ncm[data-shape="capsule"] .sky-ncm-capsule { display: flex; }
+
+.sky-ncm-cap-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+}
+.sky-ncm-ticker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 112px;
+  max-width: 184px;
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6px, #000 calc(100% - 10px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6px, #000 calc(100% - 10px), transparent 100%);
+}
+.sky-ncm-ticker-inner { display: flex; align-items: center; min-width: 0; width: 100%; }
+.sky-ncm-ticker-line {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: sky-ncm-rise 220ms var(--ease-out) both;
+}
+@keyframes sky-ncm-rise {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sky-ncm-ticker-dots { display: inline-flex; align-items: center; gap: 4px; }
+.sky-ncm-ticker-dots b {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand-interactive);
+  opacity: 0.4;
+  animation: sky-ncm-pulse 1.1s ease-in-out infinite;
+}
+.sky-ncm-ticker-dots b:nth-child(2) { animation-delay: 0.18s; }
+.sky-ncm-ticker-dots b:nth-child(3) { animation-delay: 0.36s; }
+@keyframes sky-ncm-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.sky-ncm-cap-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+.sky-ncm-hover-keys {
+  display: flex;
+  align-items: center;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-width 220ms var(--ease-out), opacity 160ms ease;
+}
+@media (hover: hover) {
+  .sky-ncm-capsule:hover .sky-ncm-hover-keys,
+  .sky-ncm-capsule:focus-within .sky-ncm-hover-keys {
+    max-width: 102px;
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .sky-ncm-hover-keys { max-width: 102px; opacity: 1; }
+}
+
+.sky-ncm-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-sub);
+  cursor: pointer;
+  flex: none;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, transform var(--duration-instant) var(--ease-out);
+}
+.sky-ncm-icon-btn svg { width: 16px; height: 16px; }
+.sky-ncm-icon-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+.sky-ncm-icon-btn:active:not(:disabled) { transform: scale(0.92); }
+@media (hover: hover) {
+  .sky-ncm-icon-btn:hover:not(:disabled) { background: var(--color-blush); color: var(--color-ink); }
+}
+
+.sky-ncm-cap-play {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-action);
+  color: var(--brand-on-action);
+  cursor: pointer;
+  flex: none;
+  transition: transform var(--duration-instant) var(--ease-out), opacity var(--duration-fast) ease;
+}
+.sky-ncm-cap-play svg { width: 15px; height: 15px; }
+.sky-ncm-cap-play:disabled { opacity: 0.45; cursor: not-allowed; }
+.sky-ncm-cap-play:active:not(:disabled) { transform: scale(0.92); }
+
+/* ── 形态 3：沉浸唱片控制面板（expanded） ── */
+.sky-ncm-panel {
+  position: relative;
+  display: none;
+  flex-direction: column;
+  width: 336px;
+  max-height: min(468px, calc(100dvh - 110px));
+  border: 1px solid var(--ncm-border);
+  border-radius: 20px;
+  background: var(--ncm-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: var(--ncm-shadow);
+  overflow: hidden;
+  pointer-events: auto;
+  animation: sky-ncm-panel-in 240ms var(--ease-out) both;
+}
+.sky-ncm[data-shape="expanded"] .sky-ncm-panel { display: flex; }
+@keyframes sky-ncm-panel-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sky-ncm-aura {
+  position: absolute;
+  inset: -24px -24px auto -24px;
+  height: 150px;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.14;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+}
+.dark .sky-ncm-aura { opacity: 0.22; }
+.sky-ncm-aura img { width: 100%; height: 100%; object-fit: cover; filter: blur(28px) saturate(1.3); transform: scale(1.15); }
+
+.sky-ncm-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 10px 6px 12px;
+}
+.sky-ncm-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-blush) 85%, transparent);
+}
+.sky-ncm-tab {
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-sub);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+.sky-ncm-tab[aria-pressed="true"] {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.sky-ncm-head-tools { display: flex; align-items: center; gap: 2px; }
+
+.sky-ncm-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 14px 10px;
+}
+.sky-ncm-track-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-blush);
+  color: var(--color-sub);
+  flex: none;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+.sky-ncm-track-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sky-ncm-track-meta { min-width: 0; flex: 1; }
+.sky-ncm-track-title {
+  display: block;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sky-ncm-track-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--color-sub);
+  font-size: 12px;
+  line-height: 1.4;
+  min-width: 0;
+}
+.sky-ncm-track-sub > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sky-ncm-bind { color: var(--brand-interactive); font-weight: 550; text-decoration: underline; text-underline-offset: 2px; }
+.sky-ncm-badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--brand-interactive) 14%, transparent);
+  color: var(--brand-interactive);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.sky-ncm-like {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-sub);
+  cursor: pointer;
+  flex: none;
+  transition: color var(--duration-fast) ease, transform var(--duration-instant) var(--ease-out);
+}
+.sky-ncm-like svg { width: 18px; height: 18px; }
+.sky-ncm-like.is-liked { color: var(--brand-interactive); animation: heart-pop 280ms var(--ease-out); }
+
+/* ── 主舞台（歌词 & 队列） ── */
+.sky-ncm-stage, .sky-ncm-queue {
+  position: relative;
+  flex: 1 1 180px;
+  min-height: 164px;
+  max-height: 212px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sky-ncm-lyrics {
+  height: 100%;
+  overflow-y: auto;
+  padding: 46px 14px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+}
+.sky-ncm-lyrics-list { display: flex; flex-direction: column; gap: 6px; }
+.sky-ncm-lyric-row {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-faint);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+}
+.sky-ncm-lyric-row.is-active {
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 620;
+  background: color-mix(in srgb, var(--brand-interactive) 9%, transparent);
+}
+@media (hover: hover) {
+  .sky-ncm-lyric-row:hover { color: var(--color-ink); background: var(--color-blush); }
+}
+.sky-ncm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 140px;
+  margin: 0;
+  padding: 16px;
+  color: var(--color-faint);
+  font-size: 12.5px;
+  text-align: center;
+}
+.sky-ncm-inst { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.sky-ncm-inst b { background: var(--brand-interactive); box-shadow: none; height: 14px; }
+.sky-ncm-inst b:nth-child(2) { height: 18px; animation-delay: 0.15s; }
+.sky-ncm-inst b:nth-child(3) { height: 11px; animation-delay: 0.3s; }
+.sky-ncm-inst b:nth-child(4) { height: 16px; animation-delay: 0.45s; }
+.sky-ncm-inst b:nth-child(5) { height: 9px; animation-delay: 0.6s; }
+
+.sky-ncm-resume {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  padding: 5px 11px;
+  border: 1px solid var(--ncm-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--brand-interactive);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+
+.sky-ncm-queue { padding: 4px 8px 8px; }
+.sky-ncm-queue-list { display: flex; flex-direction: column; gap: 2px; }
+.sky-ncm-q-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+.sky-ncm-q-item.is-current { background: color-mix(in srgb, var(--brand-interactive) 10%, transparent); }
+.sky-ncm-q-item.is-current .sky-ncm-q-title { color: var(--brand-interactive); font-weight: 620; }
+@media (hover: hover) {
+  .sky-ncm-q-item:hover:not(:disabled) { background: var(--color-blush); }
+}
+.sky-ncm-q-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-blush);
+  color: var(--color-faint);
+  flex: none;
+}
+.sky-ncm-q-cover svg { width: 15px; height: 15px; }
+.sky-ncm-q-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sky-ncm-q-eq {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: rgb(0 0 0 / 0.42);
+}
+.sky-ncm-q-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.sky-ncm-q-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sky-ncm-q-artist { color: var(--color-faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sky-ncm-q-len { color: var(--color-faint); font-size: 11.5px; font-variant-numeric: tabular-nums; flex: none; }
+
+/* ── 底部播控区 ── */
+.sky-ncm-deck {
+  padding: 8px 14px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 65%, transparent);
+}
+.sky-ncm-range {
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.sky-ncm-range:disabled { opacity: 0.45; cursor: not-allowed; }
+.sky-ncm-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--brand-interactive) var(--ncm-progress), var(--color-line) var(--ncm-progress));
+}
+.sky-ncm-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--brand-interactive);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+.sky-ncm-range::-moz-range-track { height: 4px; border-radius: 99px; background: var(--color-line); }
+.sky-ncm-range::-moz-range-progress { height: 4px; border-radius: 99px; background: var(--brand-interactive); }
+.sky-ncm-range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--brand-interactive); }
+
+.sky-ncm-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: var(--color-faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sky-ncm-transport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.sky-ncm-primary-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-action);
+  color: var(--brand-on-action);
+  box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--brand-action) 55%, transparent);
+  cursor: pointer;
+  transition: transform var(--duration-instant) var(--ease-out), opacity var(--duration-fast) ease;
+}
+.sky-ncm-primary-play svg { width: 18px; height: 18px; }
+.sky-ncm-primary-play:disabled { opacity: 0.45; cursor: not-allowed; }
+.sky-ncm-primary-play:active:not(:disabled) { transform: scale(0.93); }
+
+.sky-ncm-vol { position: relative; }
+.sky-ncm-vol-pop {
+  position: absolute;
+  right: 0;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--ncm-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--ncm-shadow);
+}
+.sky-ncm-vol-range { width: 92px; accent-color: var(--brand-interactive); }
+.sky-ncm-vol-out { min-width: 32px; color: var(--color-sub); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
+
+.sky-ncm-feedback {
+  margin: 6px 0 0;
+  color: var(--brand-interactive);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .sky-ncm { right: 22px; bottom: 22px; }
+}
+@media (width < 1024px) {
+  .sky-ncm[data-shape="expanded"] {
+    inset: auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;
+  }
+  .sky-ncm[data-shape="expanded"] .sky-ncm-shell { justify-content: center; }
+  .sky-ncm[data-shape="expanded"] .sky-ncm-panel {
+    width: min(440px, 100%);
+    max-height: min(460px, 68dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-ncm *, .sky-ncm-eq b, .sky-ncm-q-eq b, .sky-ncm-inst b, .sky-ncm-ticker-dots b {
+    animation: none !important;
+    transition: none !important;
+  }
+}

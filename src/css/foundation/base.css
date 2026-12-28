@@ -41,6 +41,17 @@ html:root {
   --halo-search-widget-divider-color: var(--color-line);
   --halo-search-widget-kbd-border-color: var(--color-line);
   --halo-search-widget-kbd-shadow: 0 2px 0 color-mix(in srgb, var(--color-ink) 10%, transparent);
+
+  /* @halo-contract plugin=plugin-ncm surface=css-vars,color-scheme contract=1.0.10 */
+  --ncm-player-accent: var(--brand-interactive);
+  --ncm-card-accent: var(--brand-interactive);
+  --ncm-card-bg: var(--color-surface);
+  --ncm-card-text: var(--color-ink);
+  --ncm-card-muted: var(--color-sub);
+  --ncm-card-line: var(--color-line);
+  --ncm-card-hover: var(--color-blush);
+  --ncm-card-radius: var(--radius-card);
+  --ncm-card-shadow: 0 2px 10px rgb(0 0 0 / 0.04);
 }
 
 :root {
@@ -74,6 +85,7 @@ html.dark {
   --halo-cw-muted-1-color: color-mix(in srgb, var(--color-line) 64%, transparent);
   --halo-cw-muted-2-color: #1F1F1F;
   --halo-cw-muted-3-color: #181818;
+  --ncm-card-shadow: 0 4px 16px rgb(0 0 0 / 0.28);
 }
 
 /* ── 基础 ─────────────────────────────────────── */

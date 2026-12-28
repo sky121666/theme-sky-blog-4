@@ -95,6 +95,17 @@
     </nav>
   </div>
 
+  <!--/* @halo-contract plugin=plugin-ncm surface=availability-guard,js-api,custom:floating-owner contract=1.0.10 */-->
+  <div
+    th:if="${(theme.config.behavior?.show_music_player != false) and pluginFinder.available('plugin-ncm')}"
+    id="music-player-root"
+    class="sky-ncm"
+    role="region"
+    th:aria-label="#{music.player}"
+    data-ncm-floating-owner="theme"
+    data-ncm-player-controls
+    hidden
+  ></div>
   <div id="sheet-root"></div>
   <p id="app-status" class="app-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <halo:footer />
@@ -144,6 +155,42 @@
       sheetClose: /*[[#{action.sheet.close}]]*/ '关闭',
       sheetCancel: /*[[#{action.sheet.cancel}]]*/ '取消',
       sheetOriginal: /*[[#{action.sheet.original}]]*/ '打开原文',
+      musicPlayer: /*[[#{music.player}]]*/ '音乐播放器',
+      musicPanel: /*[[#{music.panel}]]*/ '播放面板',
+      musicExpandCapsule: /*[[#{music.expandCapsule}]]*/ '展开音乐胶囊',
+      musicExpandPanel: /*[[#{music.expandPanel}]]*/ '展开播放面板',
+      musicCollapseCapsule: /*[[#{music.collapseCapsule}]]*/ '收起面板',
+      musicMinimizeBall: /*[[#{music.minimizeBall}]]*/ '收为圆章',
+      musicOpenHall: /*[[#{music.openHall}]]*/ '打开音乐馆',
+      musicTabLyrics: /*[[#{music.tab.lyrics}]]*/ '歌词',
+      musicTabQueue: /*[[#{music.tab.queue}]]*/ '队列',
+      musicLocateCurrent: /*[[#{music.locateCurrent}]]*/ '定位当前曲目',
+      musicResumeLyrics: /*[[#{music.resumeLyrics}]]*/ '回到当前',
+      musicBindAccount: /*[[#{music.bindAccount}]]*/ '前往绑定音源账号',
+      musicTrial: /*[[#{music.trial}]]*/ '试听',
+      musicPlay: /*[[#{music.play}]]*/ '播放',
+      musicPause: /*[[#{music.pause}]]*/ '暂停',
+      musicCancelLoad: /*[[#{music.cancelLoad}]]*/ '取消加载',
+      musicRetry: /*[[#{music.retry}]]*/ '重试播放',
+      musicPrev: /*[[#{music.prev}]]*/ '上一首',
+      musicNext: /*[[#{music.next}]]*/ '下一首',
+      musicProgress: /*[[#{music.progress}]]*/ '播放进度',
+      musicModeOff: /*[[#{music.mode.off}]]*/ '顺序播放',
+      musicModeAll: /*[[#{music.mode.all}]]*/ '列表循环',
+      musicModeOne: /*[[#{music.mode.one}]]*/ '单曲循环',
+      musicVolume: /*[[#{music.volume}]]*/ '音量',
+      musicLike: /*[[#{music.like}]]*/ '收藏歌曲',
+      musicUnlike: /*[[#{music.unlike}]]*/ '取消收藏',
+      musicPlayingElsewhere: /*[[#{music.playingElsewhere}]]*/ '其他标签页正在播放',
+      musicTapToPlay: /*[[#{music.tapToPlay}]]*/ '点按播放',
+      musicDefaultTitle: /*[[#{music.defaultTitle}]]*/ '随身音乐',
+      musicLyricsLoading: /*[[#{music.lyrics.loading}]]*/ '歌词加载中…',
+      musicLyricsEmpty: /*[[#{music.lyrics.empty}]]*/ '暂无歌词',
+      musicLyricsInstrumental: /*[[#{music.lyrics.instrumental}]]*/ '纯音乐，请欣赏',
+      musicLyricsError: /*[[#{music.lyrics.error}]]*/ '歌词暂时无法加载',
+      musicLyricsInterlude: /*[[#{music.lyrics.interlude}]]*/ '间奏',
+      musicQueueEmpty: /*[[#{music.queue.empty}]]*/ '暂无播放队列',
+      musicErrorControls: /*[[#{music.error.controls}]]*/ '播放控件暂时未能加载',
     }
   </script>
   <script type="module" src="./js/main.js"></script>

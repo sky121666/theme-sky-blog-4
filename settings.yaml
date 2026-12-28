@@ -535,6 +535,12 @@ spec:
           outer-class: sky4-feature
           label: 分享
           value: true
+        - $formkit: switch
+          name: show_music_player
+          outer-class: sky4-feature
+          label: 主题播放器
+          value: true
+          help: 需网抑云插件
     - group: footer
       label: 备案
       formSchema:
