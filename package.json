@@ -9,7 +9,7 @@
     "preinstall": "node -e \"if (!/pnpm/.test(process.env.npm_config_user_agent || '')) { console.error('本项目仅支持 pnpm'); process.exit(1) }\"",
     "dev": "vite build --watch",
     "build-only": "vite build",
-    "package": "theme-package && node scripts/finalize-package.mjs",
+    "package": "node scripts/finalize-package.mjs",
     "build": "vite build && pnpm run package && pnpm run verify:package",
     "lint": "node scripts/lint.mjs",
     "test": "node --test scripts/*.test.mjs",
@@ -20,10 +20,7 @@
     "verify": "pnpm run check && pnpm run package && pnpm run verify:package"
   },
   "devDependencies": {
-    "@halo-dev/theme-package-cli": "^1.2.0",
     "@halo-dev/vite-plugin-halo-theme": "^1.0.3",
-    "@iconify-json/tabler": "^1.2.54",
-    "@iconify/tailwind4": "^1.2.3",
     "@tailwindcss/vite": "^4.3.5",
     "jsdom": "31.3.0",
     "tailwindcss": "^4.3.5",

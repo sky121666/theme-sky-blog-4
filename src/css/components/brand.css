@@ -36,7 +36,6 @@ html.dark .brand-image--dark { display: block; }
   font-size: 10px; letter-spacing: 0.04em;
   text-overflow: ellipsis; white-space: nowrap;
 }
-.brand-lockup--text .brand-copy { max-width: 152px; }
 @media (max-width: 639px) {
   .brand-mark, .brand-image, .brand-icon { width: 32px; height: 32px; border-radius: 10px; }
   .brand-copy strong { font-size: 14px; }

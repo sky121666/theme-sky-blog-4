@@ -41,7 +41,6 @@ const limits = {
   detailCss: 3 * 1024,
   musicPlayerJs: 10 * 1024,
   musicPlayerCss: 4 * 1024,
-  // App 式移动导航与本地打包的 Tabler 图标增加约 1.3 KiB gzip；仍保持 17 KiB 以内。
   initialCss: 17 * 1024,
 }
 

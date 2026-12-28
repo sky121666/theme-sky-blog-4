@@ -34,5 +34,3 @@ export function initialiseContentRuntime(scope = document, source = document, mo
   })
   contentAdapters.forEach((adapter) => adapter.mount(scope, source))
 }
-
-export const supportedContentAdapters = contentAdapters.map((adapter) => adapter.name)

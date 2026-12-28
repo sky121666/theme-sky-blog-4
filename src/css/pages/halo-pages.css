@@ -1,22 +1,4 @@
 /* ── Halo 主题页面补充样式 ─────────────────────── */
-.cover.no-image,
-.cover.no-image .cover-fallback {
-  min-height: clamp(116px, 11vw, 148px);
-  background:
-    radial-gradient(circle at 25% 20%, rgb(255 255 255 / 0.72), transparent 34%),
-    linear-gradient(135deg, var(--color-red-100), var(--color-peach) 54%, var(--color-blush));
-}
-.cover.no-image::before { animation: none; opacity: 0; }
-.cover.no-image::after {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
-  opacity: 1;
-}
-.dark .cover.no-image {
-  background:
-    radial-gradient(circle at 25% 20%, rgb(255 255 255 / 0.12), transparent 34%),
-    linear-gradient(135deg, color-mix(in srgb, var(--brand-primary) 22%, #000), var(--color-peach) 54%, var(--color-blush));
-}
-.cover-fallback { min-height: 220px; }
 .post-card--text .post-card-body {
   border: 1px solid var(--color-line);
   border-radius: 12px;
@@ -207,7 +189,6 @@
   height: 100%;
   object-fit: cover;
 }
-.site-footer { color: var(--color-faint); }
 .xhs-card > a:focus-visible {
   border-radius: 0.75rem;
   outline: 2px solid var(--brand-interactive);

@@ -87,7 +87,7 @@
 }
 .sheet-toolbar-action:active { background: color-mix(in srgb, var(--brand-primary) 14%, var(--color-blush)); transform: scale(0.96); }
 .sheet-toolbar-action:focus-visible { outline: 2px solid var(--brand-interactive); outline-offset: -2px; }
-.sheet-toolbar-action > [class*="icon-"] { width: 20px; height: 20px; flex: 0 0 auto; }
+.sheet-toolbar-action > svg { width: 20px; height: 20px; flex: 0 0 auto; }
 .sheet-toolbar-context { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; color: var(--color-sub); font-size: 13px; }
 /* 窄屏先省略上下文，保留页码和两侧操作。 */
 .sheet-toolbar-context > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -250,7 +250,6 @@
 }
 @media (max-width: 359px) {
   .sheet-actions { gap: 0.5rem; }
-  .sheet-actions .like-count { display: none; }
 }
 @media (min-width: 768px) {
   .sheet-toolbar { min-height: 56px; padding: 0 16px; }

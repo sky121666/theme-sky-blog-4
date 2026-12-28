@@ -62,10 +62,10 @@
 @media (hover: hover) and (pointer: fine) {
   .xhs-card:hover .cover img.is-loaded { transform: scale(1.03); }
 }
-.like-btn, .sheet-like-btn, .star-btn, [data-reset-filter] {
+[data-reset-filter] {
   transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
-.like-btn:active, .sheet-like-btn:active, .star-btn:active, [data-reset-filter]:active { transform: scale(0.9); }
+[data-reset-filter]:active { transform: scale(0.9); }
 
 /* 瞬间：首页只显示第一项媒体作为“笔记封面”，全量媒体只在详情相册中逐张浏览。 */
 .moment-card {

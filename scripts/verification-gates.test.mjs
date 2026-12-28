@@ -9,7 +9,7 @@ import test from 'node:test'
 
 const run = promisify(execFile)
 const scripts = dirname(fileURLToPath(import.meta.url))
-const js = 'import("./navigation-fixture.js"); import("./regions-fixture.js"); import("./profile-fixture.js"); import("./feed-fixture.js"); const more = "assets/feed-fixture.css"; import("./detail-fixture.js"); const css = "assets/detail-fixture.css"'
+const js = 'console.log("fixture")'
 const css = 'body { color: black; }'
 
 async function workspace(t) {
@@ -59,9 +59,8 @@ test('ZIP 门禁逐文件检查内容和运行文件集合', async (t) => {
   for (const [file, content] of Object.entries(files)) await write(root, file, content)
   const entries = Object.keys(files).filter((file) => file !== 'package.json').sort((a, b) => a.localeCompare(b, 'en'))
   const timestamp = new Date('2000-01-01T00:00:00Z')
-  for (const file of entries) await utimes(join(root, file), timestamp, timestamp)
-  await mkdir(join(root, 'dist'))
-  await run('zip', ['-q', '-X', join(root, 'dist/theme-sky-blog-4-0.1.1.zip'), ...entries], { cwd: root, env: { ...process.env, TZ: 'UTC' } })
+  const packaged = await verify('finalize-package.mjs', root)
+  assert.equal(packaged.code, 0, packaged.output)
 
   await t.test('完整且一致的包通过', async () => {
     const result = await verify('verify-package.mjs', root)

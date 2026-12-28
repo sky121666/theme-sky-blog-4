@@ -3,12 +3,11 @@
 sky blog4 在首次站内切页时加载本地打包的 Swup 4.10.0 导航模块。主题源码及发布包整体以
 GNU General Public License v3.0 发布，完整文本见根目录 `LICENSE`。
 
-Vite、Tailwind CSS 与 Halo 主题工具参与构建。主题通过 Iconify 构建插件内联工具按钮等位置所需的
-Tabler Icons 图标数据。移动端底栏采用主题自带的 SVG 和样式，已停用 daisyUI 构建插件。
+Vite、Tailwind CSS 与 Halo 主题构建插件仅参与开发与构建期编译，界面图标全部采用主题自带
+内联 SVG，不打包第三方图标库运行时。
 
-daisyUI、Iconify Tailwind 插件与 Tabler Icons 均采用 MIT License。Halo 搜索、评论、瞬间、
-代码高亮和普通内容页灯箱能力由站点插件提供，本主题仅按公开契约适配，不打包这些插件
-的源码。插件各自受其上游许可证约束。
+Halo 搜索、评论、瞬间、代码高亮、音乐播放器与普通内容页灯箱能力由站点插件提供，本主题仅
+按公开契约适配，不打包这些插件的源码。插件各自受其上游许可证约束。
 
 ## 导航模块许可证
 

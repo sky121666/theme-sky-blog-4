@@ -17,7 +17,7 @@ function safeFragmentReference(value) {
   return !value || value.startsWith('#') || /^url\(#[A-Za-z_][\w:.-]*\)$/.test(value)
 }
 
-export function sanitiseBrandSvg(markup) {
+function sanitiseBrandSvg(markup) {
   if (typeof markup !== 'string' || !markup.trim() || typeof DOMParser === 'undefined') return null
 
   markup = markup.trim()
