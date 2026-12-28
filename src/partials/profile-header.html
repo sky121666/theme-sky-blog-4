@@ -23,7 +23,7 @@
     <h1 class="profile-name" th:text="${displayName}">作者</h1>
     <p class="profile-handle" th:text="|@${authorName}|">@author</p>
     <p class="profile-stats">
-      <!-- 全部瞬间包含纯文字，影集另行统计。 -->
+      <!--/* 全部瞬间包含纯文字，影集另行统计。 */-->
       <span class="profile-stat" th:if="${hasMoments and momentsTotal != null}">
         <svg
           class="profile-stat-icon"

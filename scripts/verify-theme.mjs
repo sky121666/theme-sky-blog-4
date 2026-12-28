@@ -133,7 +133,9 @@ requireIncludes('首页判断 PluginMoments', index, "pluginFinder.available('Pl
 requireIncludes('瞬间插件缺失时回退文章流', index, 'data-home-feed')
 requireIncludes('首页保留唯一可访问主标题', index, '<h1 class="sr-only"')
 requireIncludes('首页频道使用导航语义', index, '<nav class="channel-track')
-requireExcludes('瞬间频道不读取受限请求参数对象', moments, 'param.tag')
+const momentsChannelNav = moments.match(/<nav class="channel-track[\s\S]*?<\/nav>/)?.[0] || ''
+checks.push({ label: '瞬间页保留频道导航区块', passed: Boolean(momentsChannelNav) })
+requireExcludes('瞬间频道导航不读取请求参数对象', momentsChannelNav, 'param.tag')
 requireIncludes('瞬间频道由运行时同步当前标签', mainJs, 'function syncChannelCurrent')
 requireIncludes('搜索入口受插件可用性保护', layout, "pluginFinder.available('PluginSearchWidget')")
 requireIncludes('搜索关闭按 Shadow DOM 可见状态恢复焦点', utilitiesJs, "querySelector('.modal__wrapper')")

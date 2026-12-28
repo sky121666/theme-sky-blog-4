@@ -1,5 +1,10 @@
 # 更新日志
 
+## 1.0.8 - 2026-12-28
+
+- **SEO 与 GEO 全面升级**：补齐瞬间详情页差异化 `<title>` / `<h1>` / `meta description` 与 `<section>` 正文语义（消除 `<aside>` 误判）；无条件输出瞬间详情 `SocialMediaPosting` 与瞬间列表 `CollectionPage` JSON-LD，新增 `seo-fallback.html` 为未安装 `seo-tools` 站点提供 `canonical` / OG / Twitter 与轻量 JSON-LD 兜底（严格 RFC 8259 转义与 `//` 协议相对 URL 保护）；PJAX 与阅读弹层 Sheet 完整同步及恢复 `application/ld+json` 与 `article:*`；补齐 4 个错误页 `noindex, nofollow`、分页与瞬间标签筛选页标题差异化及 `rel="prev"/"next"`、分类/标签/归档/瞬间 `meta description`、文章/单页/瞬间 ISO-8601 `<time datetime>` 与更新日期、作者影集爬虫 `<a href="/moments">` 兜底；压缩 `theme-mode.html` 内联脚本并迁出 3 处页面内联 `<style>` 至 `halo-pages.css`，清理外泄 HTML 注释与空 `<time>` 标签。
+- **依赖瘦身与工程清理**：全量升级开发依赖至最新稳定版，移除 `vue` / `@formkit/*` / `@halo-dev/theme-package-cli` / `@iconify/*` 等冗余依赖（传递依赖净减 46.6%，`pnpm-lock.yaml` 缩减 42.5%），改用单次确定性打包脚本与原生内联 SVG，清理死代码与未用样式。
+
 ## 1.0.7 - 2026-12-28
 
 - 深度适配 `plugin-ncm 1.0.10` 并新增按需懒加载的主题定制「黑胶歌词胶囊播放器」：服务端声明 `[data-ncm-floating-owner="theme"]` 零闪烁接管默认悬浮球；桌面端默认右下角毛玻璃黑胶歌词胶囊、移动端默认底栏上方 `48×48` 黑胶圆章（距底栏 16px 无遮挡），展开态提供「歌词 / 队列」双页签控制面板（支持 YRC/LRC 时间轴歌词点击跳转、手动浏览与回到当前、队列切歌、红心收藏、暂停进度拖动、循环模式、音量调节与 `/music` 音乐馆弹窗续播），打开阅读弹层 `#sheet-root` 时自动置为 `inert` 且音频不断流。

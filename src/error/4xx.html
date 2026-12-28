@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title th:text="|${error.status ?: 400} · ${site.title}|">请求无法完成</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <title th:with="code=${error.status ?: 400}" th:text="${#strings.isEmpty(site?.title) ? code : code + ' · ' + site.title}">请求无法完成</title>
     <include src="error-appearance.html"></include>
   </head>
   <body>

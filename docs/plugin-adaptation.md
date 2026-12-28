@@ -1,6 +1,6 @@
 # Halo 插件适配契约
 
-主题 `1.0.7` 要求 Halo `>=2.28.1`，直接使用 Halo `2.28.1` 的 `site.darkLogo`、全站富文本 SSR 图片懒加载与 Halo 2.28 后台数组控件 DOM（不保留 2.27 / 2.28.0 旧版兼容分支）。2026-12-21 在 Halo Pro 2.28.1（8090，`?preview-theme=theme-sky-blog-4`）使用已有公开内容、实装插件资源和 Playwright 无头 Chromium（1440×900 & 390×844）只读复核，并在独立 Halo 2.28.1 隔离站完成全功能写入闭环验证。版本号按实装清单记录，主题可独立展示文章。
+主题 `1.0.8` 要求 Halo `>=2.28.1`，直接使用 Halo `2.28.1` 的 `site.darkLogo`、全站富文本 SSR 图片懒加载与 Halo 2.28 后台数组控件 DOM（不保留 2.27 / 2.28.0 旧版兼容分支）。2026-12-21 在 Halo Pro 2.28.1（8090，`?preview-theme=theme-sky-blog-4`）使用已有公开内容、实装插件资源和 Playwright 无头 Chromium（1440×900 & 390×844）只读复核，并在独立 Halo 2.28.1 隔离站完成全功能写入闭环验证。版本号按实装清单记录，主题可独立展示文章。
 
 | Plugin | Surface | Contract version | Tested version | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -11,6 +11,7 @@
 | `PluginLinks` | Halo 2.28 标准布局 | 2.6.0 | 2.6.0 | confirmed-layout | `/links` 在 390、1440px 四个导航项均可命中，可返回首页，明暗无异常。未提交链接。 |
 | `plugin-ncm` | 主题黑胶歌词胶囊播放器接管、Swup 4 续播桥接、文章音乐卡片配色与弹层回退 | 1.0.10 | 1.0.10 | verified-read-only | 2026-12-28 在 Halo Pro 2.28.1（8090，`?preview-theme=theme-sky-blog-4`）实装 `plugin-ncm 1.0.10` 下完成 1440×900 与 390×844 明暗双模式实测：`[data-ncm-floating-owner="theme"]` 零重复悬浮球接管、桌面胶囊/手机圆章（距底栏 16px）/展开面板（228 首队列与实时时间轴歌词）、收藏/进度/循环/音量及打开 `#sheet-root` 时 `inert` 隔离均正常；`--ncm-card-*` / `--ncm-player-accent` 映射至主题动态品牌色；`ncm:swup-ready` / `ncm:request-swup` 与 `visit.meta.ncmMusic` 保护已验证。 |
 | `PluginLightGallery` | 直达页注入与弹层隔离 | 1.2.1 | 1.2.1 | isolated | 直达瞬间加载插件 CSS、JS 和 zoom 脚本，与图片懒加载协同无报错。从首页打开瞬间不复制灯箱脚本，主题图库独立翻页。未验证插件所有灯箱操作。 |
+| `seo-tools` | `canonical` / OG / Twitter / JSON-LD 协同与未装插件兜底 | 1.12.0 | 1.12.0 | verified-read-only | 2026-12-28 在 Halo Pro 2.28.1（8090）实装 `seo-tools 1.12.0` 下验证：`seo-fallback.html` 按 `pluginFinder.available('seo-tools')` 自动让出主站 SEO 注入避免重复标签；瞬间详情（`SocialMediaPosting`）与瞬间列表（`CollectionPage`）由主题无条件输出 JSON-LD，PJAX 与阅读弹层 Sheet 完整同步及恢复 `application/ld+json` 与 `article:*`。 |
 
 ## 局部导航和配色
 

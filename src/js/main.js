@@ -67,9 +67,11 @@ const pjaxHeadSelectors = [
   'meta[name="keywords"]',
   'meta[name="robots"]',
   'meta[property^="og:"]',
+  'meta[property^="article:"]',
   'meta[name^="twitter:"]',
   'link[rel="canonical"]',
   'link[rel="alternate"][hreflang]',
+  'script[type="application/ld+json"]',
 ].join(',')
 
 function announceAppStatus(message, { visible = false, clearAfter = visible ? 4200 : 1200 } = {}) {
@@ -259,7 +261,7 @@ function syncHeaderElevation() {
   header?.classList.toggle('is-scrolled', window.scrollY > 8)
 }
 
-function captureDocumentHead(documentFragment = document) {
+export function captureDocumentHead(documentFragment = document) {
   return {
     lang: documentFragment.documentElement.lang,
     nodes: Array.from(documentFragment.head.querySelectorAll(pjaxHeadSelectors), node => document.importNode(node, true)),
@@ -267,7 +269,7 @@ function captureDocumentHead(documentFragment = document) {
   }
 }
 
-function applyHeadSnapshot(snapshot) {
+export function applyHeadSnapshot(snapshot) {
   if (!snapshot) return
   if (snapshot.title) document.title = snapshot.title
   document.head.querySelectorAll(pjaxHeadSelectors).forEach(node => node.remove())
@@ -279,7 +281,7 @@ function applyHeadSnapshot(snapshot) {
   if (snapshot.lang) document.documentElement.lang = snapshot.lang
 }
 
-function syncDocumentHead(documentFragment, { remember = true } = {}) {
+export function syncDocumentHead(documentFragment, { remember = true } = {}) {
   const snapshot = captureDocumentHead(documentFragment)
   applyHeadSnapshot(snapshot)
   if (remember) currentPageHeadSnapshot = snapshot

@@ -1,6 +1,6 @@
 # sky blog4 发布流程
 
-当前正式版为 `1.0.7`，最低要求为 Halo `>=2.28.1`。插件版本与只读验证范围见[适配记录](plugin-adaptation.md)。
+当前正式版为 `1.0.8`，最低要求为 Halo `>=2.28.1`。插件版本与只读验证范围见[适配记录](plugin-adaptation.md)。
 
 发布 GitHub Release 才会触发 `Publish theme`，自动上传 GitHub 附件、发布 Halo 应用市场 `app-cnlahebh` 版本并同步 README。
 

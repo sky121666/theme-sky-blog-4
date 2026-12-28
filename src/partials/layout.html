@@ -79,7 +79,7 @@
       </header>
 
       <main id="page-root" tabindex="-1" class="xhs-main min-w-0 flex-1">
-        <!-- 作者主页入口统一认这七个官方可访问角色；${ 与 { 之间必须留空格，否则 ${{ 会被 Thymeleaf 当作转换表达式解析。 -->
+        <!--/* 作者主页入口统一认这七个官方可访问角色；${ 与 { 之间必须留空格，否则 ${{ 会被 Thymeleaf 当作转换表达式解析。 */-->
         <div class="xhs-content-canvas" th:with="profileRoles=${ {'&quot;super-role&quot;', '&quot;post-editor&quot;', '&quot;post-author&quot;', '&quot;post-contributor&quot;', '&quot;role-template-post-author&quot;', '&quot;role-template-post-contributor&quot;', '&quot;role-template-manage-posts&quot;'} }">
           <slot />
           <footer class="mobile-legal-footer lg:hidden" th:aria-label="#{footer.records}">

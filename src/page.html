@@ -1,30 +1,14 @@
 <include src="layout.html">
   <template name="head">
-    <title th:text="|${singlePage.spec.title} · ${site.title}|">单页面</title>
+    <th:block th:with="siteTitle=${#strings.trim(site.title ?: '')}">
+      <title th:text="${#strings.isEmpty(siteTitle) ? singlePage.spec.title : singlePage.spec.title + ' · ' + siteTitle}">单页面</title>
+      <include src="seo-fallback.html" type="${'website'}" schemaType="${'WebPage'}" title="${singlePage.spec.title}" description="${singlePage.status?.excerpt}" url="${singlePage.status.permalink}" image="${singlePage.spec?.cover}" datePublished="${singlePage.spec?.publishTime}" dateModified="${singlePage.status?.lastModifyTime}" authorName="${''}"></include>
+    </th:block>
   </template>
-
-  <style>
-    .page-detail .page-title {
-      color: var(--color-ink);
-      font-size: clamp(1.75rem, 1.34rem + 1.4vw, 2.35rem);
-      font-weight: 700;
-      line-height: 1.25;
-      letter-spacing: -0.026em;
-    }
-    .page-detail .page-body {
-      margin-top: clamp(24px, 3vw, 36px);
-      font-size: 16px;
-      line-height: 1.85;
-    }
-    .page-detail .page-comments {
-      margin-top: 42px;
-      border-top: 1px solid var(--color-line);
-      padding-top: 28px;
-    }
-  </style>
 
   <article class="page-detail content-reader">
     <h1 class="page-title" th:text="${singlePage.spec.title}">页面标题</h1>
+    <time class="sr-only" th:if="${singlePage.spec?.publishTime != null}" th:datetime="${singlePage.spec.publishTime}" th:text="${#temporals.format(singlePage.spec.publishTime, 'yyyy-MM-dd')}"></time>
     <div class="prose-xhs page-body">
       <include src="rich-content.html" html="${singlePage.content.content}" skip="${1}"></include>
     </div>

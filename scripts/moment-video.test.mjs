@@ -6,9 +6,6 @@ function videoFixture(t) {
   const badge = {
     hidden: true,
     textContent: '',
-    removeAttribute(name) {
-      if (name === 'datetime') delete this.dateTime
-    },
   }
   const link = { querySelector: selector => selector === '[data-video-duration]' ? badge : null }
   const video = Object.assign(new EventTarget(), {
@@ -39,7 +36,6 @@ test('未知时长不显示数字，迟到的有限时长可补齐，失效后�
     video.dispatchEvent(new Event('durationchange'))
     assert.equal(badge.textContent, text)
     assert.equal(badge.hidden, !text)
-    assert.equal(badge.dateTime, text ? `PT${seconds}S` : undefined)
   }
 })
 

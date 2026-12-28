@@ -31,13 +31,11 @@ function updateDuration(video) {
   if (!Number.isFinite(video.duration) || video.duration <= 0) {
     badge.hidden = true
     badge.textContent = ''
-    badge.removeAttribute('datetime')
     return
   }
   const seconds = Math.max(1, Math.round(video.duration))
   badge.textContent = formatDuration(seconds)
   badge.hidden = false
-  badge.dateTime = `PT${seconds}S`
 }
 
 function onMetadata({ currentTarget: video, type }) {

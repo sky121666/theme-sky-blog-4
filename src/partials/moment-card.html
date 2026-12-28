@@ -24,7 +24,7 @@
       <a class="moment-cover" th:href="${momentUrl}" data-open-moment th:aria-label="#{moment.openWithMedia(${ownerName},${mediaCount})}"
         th:attr="aria-describedby=${content.medium[0].type.name == 'VIDEO'} ? |video-info-${moment.metadata.name}| : null">
         <th:block th:each="medium, mediumStat : ${content.medium}">
-          <img th:if="${mediumStat.index == 0 and medium.type.name == 'PHOTO'}" th:src="${medium.url}" th:alt="#{moment.coverAlt(${ownerName})}" th:loading="${momentStat.index == 0} ? 'eager' : 'lazy'" th:attr="fetchpriority=${momentStat.index == 0 ? 'high' : 'auto'}" decoding="async" />
+          <img th:if="${mediumStat.index == 0 and medium.type.name == 'PHOTO'}" th:src="${medium.url}" th:alt="#{moment.coverAlt(${ownerName})}" width="800" height="600" th:loading="${momentStat.index == 0} ? 'eager' : 'lazy'" th:attr="fetchpriority=${momentStat.index == 0 ? 'high' : 'auto'}" decoding="async" />
           <video th:if="${mediumStat.index == 0 and medium.type.name == 'VIDEO'}" th:src="${medium.url}" muted playsinline preload="none" data-moment-card-video th:aria-label="#{moment.videoBy(${ownerName})}"></video>
           <span th:if="${mediumStat.index == 0 and medium.type.name == 'AUDIO'}" class="moment-cover-placeholder">
             <span th:text="#{moment.audio}">语音瞬间</span>

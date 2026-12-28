@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import { JSDOM } from 'jsdom'
 
 const root = process.cwd()
 const read = (file) => readFileSync(join(root, file), 'utf8')
@@ -354,7 +355,9 @@ test('频道导航使用当前页语义并同步横向滚动提示', () => {
   const main = read('src/js/main.js')
   assert.match(index, /<nav class="channel-track/)
   assert.match(index, /aria-current="page"/)
-  assert.doesNotMatch(moments, /param\.tag/)
+  const momentsChannelNav = moments.match(/<nav class="channel-track[\s\S]*?<\/nav>/)?.[0] || ''
+  assert.ok(momentsChannelNav)
+  assert.doesNotMatch(momentsChannelNav, /param\.tag/)
   assert.doesNotMatch(index, /aria-selected="true"/)
   assert.match(main, /function initialiseChannelScrolls/)
   assert.match(main, /function syncChannelCurrent/)
@@ -362,4 +365,108 @@ test('频道导航使用当前页语义并同步横向滚动提示', () => {
   assert.match(main, /'\.channel-track, \.ac-scroll'/)
   assert.match(main, /'has-before', track\.scrollLeft > 1/)
   assert.match(main, /'has-more', track\.scrollWidth - track\.clientWidth - track\.scrollLeft > 1/)
+})
+
+test('PJAX 与 Sheet 同步并恢复 JSON-LD 与 article:* 头部元数据', async (t) => {
+  const mainSource = read('src/js/main.js')
+  assert.match(mainSource, /meta\[property\^="article:"\]/)
+  assert.match(mainSource, /script\[type="application\/ld\+json"\]/)
+
+  const dom = new JSDOM(`<!doctype html><html lang="zh-CN"><head>
+    <title>首页 · Demo</title>
+    <meta property="og:title" content="首页">
+    <script type="application/ld+json">{"@type":"WebSite","name":"Demo"}</script>
+  </head><body></body></html>`, { url: 'http://localhost/' })
+  const saved = Object.fromEntries(
+    ['window', 'document', 'matchMedia'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
+  )
+  globalThis.window = dom.window
+  globalThis.document = dom.window.document
+  globalThis.matchMedia = () => ({ matches: false })
+  t.after(() => {
+    dom.window.close()
+    for (const [key, descriptor] of Object.entries(saved)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  })
+
+  const { captureDocumentHead, applyHeadSnapshot, syncDocumentHead } = await import('../src/js/main.js')
+  const parseDoc = (html) => new dom.window.DOMParser().parseFromString(html, 'text/html')
+  const listSnapshot = captureDocumentHead(document)
+
+  // 1. 打开文章 Sheet：替换 JSON-LD 并同步 article:* 元数据（不覆盖底层快照）
+  const postDoc = parseDoc(`<!doctype html><html lang="zh-CN"><head>
+    <title>文章标题 · Demo</title>
+    <meta property="og:title" content="文章标题">
+    <meta property="article:published_time" content="2026-12-28T00:00:00Z">
+    <meta property="article:author" content="Sky">
+    <script type="application/ld+json">{"@type":"BlogPosting","headline":"文章标题"}</script>
+  </head><body></body></html>`)
+  syncDocumentHead(postDoc, { remember: false })
+
+  assert.equal(document.title, '文章标题 · Demo')
+  assert.deepEqual(
+    [...document.head.querySelectorAll('meta[property^="article:"]')].map(n => [n.getAttribute('property'), n.getAttribute('content')]),
+    [['article:published_time', '2026-12-28T00:00:00Z'], ['article:author', 'Sky']],
+  )
+  const postLd = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
+  assert.equal(postLd.length, 1)
+  assert.equal(JSON.parse(postLd[0].textContent)['@type'], 'BlogPosting')
+
+  // 2. 关闭 Sheet：清理文章 article:* 与 BlogPosting JSON-LD，恢复原列表页 WebSite JSON-LD
+  applyHeadSnapshot(listSnapshot)
+
+  assert.equal(document.title, '首页 · Demo')
+  assert.equal(document.head.querySelectorAll('meta[property^="article:"]').length, 0)
+  const restoredLd = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
+  assert.equal(restoredLd.length, 1)
+  assert.equal(JSON.parse(restoredLd[0].textContent)['@type'], 'WebSite')
+
+  // 3. PJAX 切页：先进入文章页，再进入无 article:* / JSON-LD 的归档页，无旧节点残留
+  syncDocumentHead(postDoc)
+  assert.equal(document.head.querySelectorAll('meta[property^="article:"]').length, 2)
+  const archiveDoc = parseDoc(`<!doctype html><html lang="zh-CN"><head>
+    <title>归档 · Demo</title>
+    <meta name="description" content="归档列表">
+  </head><body></body></html>`)
+  syncDocumentHead(archiveDoc)
+
+  assert.equal(document.title, '归档 · Demo')
+  assert.equal(document.head.querySelectorAll('meta[property^="article:"]').length, 0)
+  assert.equal(document.head.querySelectorAll('script[type="application/ld+json"]').length, 0)
+  assert.equal(document.head.querySelector('meta[name="description"]')?.getAttribute('content'), '归档列表')
+})
+
+test('SEO 与 GEO 模板语义、结构化数据、时间属性与边界转义契约', () => {
+  const moment = read('src/moment.html')
+  assert.match(moment, /<section class="moment-detail-side">/)
+  assert.doesNotMatch(moment, /<aside\b[^>]*moment-detail-side/)
+  assert.match(moment, /type="application\/ld\+json"[\s\S]*SocialMediaPosting/)
+  assert.match(moment, /replace\('<\/',\s*'<\\\/'\)/)
+  assert.equal(moment.match(/<time\b[^>]*th:datetime="\$\{moment\.spec\.releaseTime\}"/g)?.length, 2)
+  assert.match(moment, /&amp;quot;/)
+  assert.match(moment, /&amp;amp;/)
+
+  const post = read('src/post.html')
+  assert.match(post, /<time\b[^>]*th:datetime="\$\{post\.spec\.publishTime\}"/)
+  assert.match(post, /<time\b[^>]*class="sr-only"[^>]*th:datetime="\$\{post\.status\.lastModifyTime\}"/)
+  assert.match(post, /<nav\b[^>]*th:aria-label="#\{article\.pagination\}"/)
+
+  const fallback = read('src/partials/seo-fallback.html')
+  assert.match(fallback, /seoRawUrl\.startsWith\('\/\/'\)\s*\?\s*'https:'\s*\+\s*seoRawUrl/)
+  assert.match(fallback, /seoImageCandidate\.startsWith\('\/\/'\)\s*\?\s*'https:'\s*\+\s*seoImageCandidate/)
+  assert.match(fallback, /type="application\/ld\+json"/)
+
+  const moments = read('src/moments.html')
+  assert.match(moments, /pageBasePath=\$\{moments\.page > 1 \? '\/moments\/page\/' \+ moments\.page : '\/moments'\}/)
+  assert.match(moments, /pageBasePath \+ '\?tag=' \+ #uris\.escapeQueryParam\(currentTag\)/)
+
+  const videoBadge = read('src/partials/video-badge-content.html')
+  assert.match(videoBadge, /<span data-video-duration hidden><\/span>/)
+  assert.doesNotMatch(videoBadge, /<time\b[^>]*data-video-duration/)
+
+  for (const file of ['src/partials/layout.html', 'src/post.html', 'src/partials/profile-header.html']) {
+    assert.doesNotMatch(read(file), /<!--(?!\/\*)/, `${file} 不应包含外泄到线上的普通 HTML 注释`)
+  }
 })

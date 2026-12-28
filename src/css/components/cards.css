@@ -297,7 +297,7 @@
   backdrop-filter: blur(6px);
 }
 .moment-cover-video-badge svg { width: 1em; height: 1em; flex: none; }
-.moment-cover-video-badge time { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moment-cover-video-badge [data-video-duration] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .moment-more-link,
 .moment-pagination { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 28px; color: var(--color-sub); font-size: 14px; }
 .moment-more-link { width: fit-content; margin-inline: auto; padding: 10px 18px; border-radius: 999px; background: var(--color-blush); transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease; }

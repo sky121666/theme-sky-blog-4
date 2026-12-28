@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title th:text="|#{error.generic.title} · ${site.title}|">出错了</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <title th:text="${#strings.isEmpty(site?.title) ? #messages.msg('error.generic.title') : #messages.msg('error.generic.title') + ' · ' + site.title}">出错了</title>
     <include src="error-appearance.html"></include>
   </head>
   <body>

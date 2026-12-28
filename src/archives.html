@@ -1,6 +1,13 @@
 <include src="layout.html">
   <template name="head">
-    <title th:text="|#{article.archives} · ${site.title}|">文章归档</title>
+    <th:block th:with="siteTitle=${#strings.trim(site.title ?: '')},
+      pageSuffix=${archives.page > 1 ? ' · ' + #messages.msg('common.pageNumber', archives.page) : ''},
+      pageTitle=${#messages.msg('article.archives') + pageSuffix + (#strings.isEmpty(siteTitle) ? '' : ' · ' + siteTitle)},
+      pageDescription=${#messages.msg('seo.archives.description', #strings.isEmpty(siteTitle) ? 'sky blog4' : siteTitle)}">
+      <title th:text="${pageTitle}">文章归档</title>
+      <meta name="description" th:content="${pageDescription}" />
+      <include src="seo-fallback.html" type="${'website'}" schemaType="${'CollectionPage'}" title="${pageTitle}" description="${pageDescription}" url="${archives.page > 1 ? site.routes.archivesUri + '/page/' + archives.page : site.routes.archivesUri}" image="${''}" datePublished="${null}" dateModified="${null}" authorName="${''}"></include>
+    </th:block>
   </template>
 
   <section class="archive-page mx-auto py-8 sm:py-12">
@@ -61,9 +68,9 @@
 
       <include src="empty-state.html" when="${#lists.isEmpty(archives.items)}" message="#{article.emptyArchives}"></include>
       <nav th:if="${archives.hasPrevious() or archives.hasNext()}" class="archive-pagination" data-feed-pagination th:aria-label="#{common.pagination}">
-        <a th:if="${archives.hasPrevious()}" th:href="@{${archives.prevUrl}}" data-pjax data-feed-previous th:text="#{common.previous}">上一页</a>
+        <a th:if="${archives.hasPrevious()}" th:href="@{${archives.prevUrl}}" data-pjax data-feed-previous rel="prev" th:text="#{common.previous}">上一页</a>
         <span data-feed-page-status th:text="|${archives.page} / ${archives.totalPages}|">1 / 1</span>
-        <a th:if="${archives.hasNext()}" th:href="@{${archives.nextUrl}}" data-pjax data-feed-next th:text="#{common.next}">下一页</a>
+        <a th:if="${archives.hasNext()}" th:href="@{${archives.nextUrl}}" data-pjax data-feed-next rel="next" th:text="#{common.next}">下一页</a>
       </nav>
     </div>
   </section>

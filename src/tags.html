@@ -1,6 +1,12 @@
 <include src="layout.html">
   <template name="head">
-    <title th:text="|#{article.tags} · ${site.title}|">话题广场</title>
+    <th:block th:with="siteTitle=${#strings.trim(site.title ?: '')},
+      pageTitle=${#messages.msg('article.tags') + (#strings.isEmpty(siteTitle) ? '' : ' · ' + siteTitle)},
+      pageDescription=${#messages.msg('seo.tags.description', #strings.isEmpty(siteTitle) ? 'sky blog4' : siteTitle)}">
+      <title th:text="${pageTitle}">话题广场</title>
+      <meta name="description" th:content="${pageDescription}" />
+      <include src="seo-fallback.html" type="${'website'}" schemaType="${'CollectionPage'}" title="${pageTitle}" description="${pageDescription}" url="${site.routes.tagsUri}" image="${''}" datePublished="${null}" dateModified="${null}" authorName="${''}"></include>
+    </th:block>
   </template>
 
   <section class="topic-page py-8 sm:py-12" th:with="topics=${tags.?[postCount > 0]}">

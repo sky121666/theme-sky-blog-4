@@ -1,0 +1,45 @@
+<!--/* @halo-contract plugin=seo-tools surface=availability-guard contract=1.12.0 */-->
+<th:block th:unless="${pluginFinder.available('seo-tools')}"
+  th:with="seoTitle={{title}},
+    seoDescription={{description}},
+    seoType={{type}},
+    seoSchemaType={{schemaType}},
+    seoDatePublished={{datePublished}},
+    seoDateModified={{dateModified}},
+    seoAuthorName={{authorName}},
+    seoRawUrl={{url}},
+    seoRawImage={{image}},
+    seoSiteUrl=${#strings.trim(site.url ?: '').replaceAll('/+$', '')},
+    seoUrl=${#strings.isEmpty(seoRawUrl) ? '' : (seoRawUrl.startsWith('http://') or seoRawUrl.startsWith('https://') ? seoRawUrl : (seoRawUrl.startsWith('//') ? 'https:' + seoRawUrl : (!#strings.isEmpty(seoSiteUrl) and seoRawUrl.startsWith('/') ? seoSiteUrl + seoRawUrl : seoRawUrl)))},
+    seoLogoFallback=${#strings.trim(site.logo ?: '')},
+    seoImageCandidate=${!#strings.isEmpty(seoRawImage) ? seoRawImage : seoLogoFallback},
+    seoImage=${#strings.isEmpty(seoImageCandidate) ? '' : (seoImageCandidate.startsWith('http://') or seoImageCandidate.startsWith('https://') ? seoImageCandidate : (seoImageCandidate.startsWith('//') ? 'https:' + seoImageCandidate : (!#strings.isEmpty(seoSiteUrl) and seoImageCandidate.startsWith('/') ? seoSiteUrl + seoImageCandidate : seoImageCandidate)))},
+    jTitle=${#strings.isEmpty(seoTitle) ? '' : seoTitle.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+    jDesc=${#strings.isEmpty(seoDescription) ? '' : seoDescription.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+    jUrl=${#strings.isEmpty(seoUrl) ? '' : seoUrl.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+    jImage=${#strings.isEmpty(seoImage) ? '' : seoImage.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+    jPub=${seoDatePublished != null ? seoDatePublished.toString().replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ') : ''},
+    jMod=${seoDateModified != null ? seoDateModified.toString().replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ') : ''},
+    jAuthor=${#strings.isEmpty(seoAuthorName) ? '' : seoAuthorName.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+    jTitleField=${seoSchemaType == 'BlogPosting' ? 'headline' : 'name'}">
+  <link th:if="${!#strings.isEmpty(seoUrl)}" rel="canonical" th:href="${seoUrl}" />
+  <meta th:if="${!#strings.isEmpty(seoType)}" property="og:type" th:content="${seoType}" />
+  <meta th:if="${!#strings.isEmpty(seoTitle)}" property="og:title" th:content="${seoTitle}" />
+  <meta th:if="${!#strings.isEmpty(seoDescription)}" property="og:description" th:content="${seoDescription}" />
+  <meta th:if="${!#strings.isEmpty(seoUrl)}" property="og:url" th:content="${seoUrl}" />
+  <meta th:if="${!#strings.isEmpty(seoImage)}" property="og:image" th:content="${seoImage}" />
+  <meta name="twitter:card" th:content="${!#strings.isEmpty(seoImage) ? 'summary_large_image' : 'summary'}" />
+  <meta th:if="${!#strings.isEmpty(seoTitle)}" name="twitter:title" th:content="${seoTitle}" />
+  <meta th:if="${!#strings.isEmpty(seoDescription)}" name="twitter:description" th:content="${seoDescription}" />
+  <meta th:if="${!#strings.isEmpty(seoImage)}" name="twitter:image" th:content="${seoImage}" />
+  <script th:if="${!#strings.isEmpty(seoSchemaType)}" type="application/ld+json"
+    th:utext="${'{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;' + seoSchemaType + '&quot;'
+      + (!#strings.isEmpty(jTitle) ? ',&quot;' + jTitleField + '&quot;:&quot;' + jTitle + '&quot;' : '')
+      + (!#strings.isEmpty(jDesc) ? ',&quot;description&quot;:&quot;' + jDesc + '&quot;' : '')
+      + (!#strings.isEmpty(jUrl) ? ',&quot;url&quot;:&quot;' + jUrl + '&quot;' : '')
+      + (!#strings.isEmpty(jImage) ? ',&quot;image&quot;:&quot;' + jImage + '&quot;' : '')
+      + (!#strings.isEmpty(jPub) ? ',&quot;datePublished&quot;:&quot;' + jPub + '&quot;' : '')
+      + (!#strings.isEmpty(jMod) ? ',&quot;dateModified&quot;:&quot;' + jMod + '&quot;' : '')
+      + (!#strings.isEmpty(jAuthor) ? ',&quot;author&quot;:{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;' + jAuthor + '&quot;}' : '')
+      + '}'}"></script>
+</th:block>

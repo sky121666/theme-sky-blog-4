@@ -1,6 +1,13 @@
 <include src="layout.html">
   <template name="head">
-    <title th:text="|${category.spec.displayName} · ${site.title}|">分类归档</title>
+    <th:block th:with="siteTitle=${#strings.trim(site.title ?: '')},
+      pageSuffix=${posts.page > 1 ? ' · ' + #messages.msg('common.pageNumber', posts.page) : ''},
+      pageTitle=${category.spec.displayName + pageSuffix + (#strings.isEmpty(siteTitle) ? '' : ' · ' + siteTitle)},
+      pageDescription=${!#strings.isEmpty(category.spec.description) ? category.spec.description : #messages.msg('seo.category.description', category.spec.displayName, posts.total)}">
+      <title th:text="${pageTitle}">分类归档</title>
+      <meta name="description" th:content="${pageDescription}" />
+      <include src="seo-fallback.html" type="${'website'}" schemaType="${'CollectionPage'}" title="${pageTitle}" description="${pageDescription}" url="${posts.page > 1 ? category.status.permalink + '/page/' + posts.page : category.status.permalink}" image="${category.spec?.cover}" datePublished="${null}" dateModified="${null}" authorName="${''}"></include>
+    </th:block>
   </template>
 
   <section class="py-8 sm:py-12">

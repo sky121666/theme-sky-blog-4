@@ -1,6 +1,31 @@
 <include src="layout.html">
   <template name="head">
-    <title th:text="|#{moment.title} · ${site.title}|">瞬间</title>
+    <th:block th:with="content=${moment.spec.content},
+      rawText=${content != null and !#strings.isEmpty(content.html) ? content.html.replaceAll('<[^>]+>', ' ').replace('&amp;nbsp;', ' ').replace('&amp;quot;', '&quot;').replace('&amp;#39;', '''').replace('&amp;lt;', '<').replace('&amp;gt;', '>').replace('&amp;amp;', '&').replaceAll('\s+', ' ').trim() : ''},
+      momentTitleText=${!#strings.isEmpty(rawText) ? (#strings.length(rawText) > 40 ? #strings.substring(rawText, 0, 40) + '…' : rawText) : (moment.spec.releaseTime != null ? #messages.msg('moment.title') + ' · ' + #temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd') : #messages.msg('moment.title'))},
+      siteTitle=${#strings.trim(site.title ?: '')},
+      pageTitle=${#strings.isEmpty(siteTitle) ? momentTitleText : momentTitleText + ' · ' + siteTitle},
+      ownerDisplayName=${moment.owner != null and !#strings.isEmpty(moment.owner.displayName) ? moment.owner.displayName : #messages.msg('common.anonymous')},
+      momentDescription=${!#strings.isEmpty(rawText) ? (#strings.length(rawText) > 150 ? #strings.substring(rawText, 0, 150) + '…' : rawText) : #messages.msg('seo.moment.description', ownerDisplayName)},
+      momentImage=${content != null and !#lists.isEmpty(content.medium) and content.medium[0].type.name == 'PHOTO' ? content.medium[0].url : ''},
+      momentSiteUrl=${#strings.trim(site.url ?: '').replaceAll('/+$', '')},
+      momentAbsUrl=${!#strings.isEmpty(momentSiteUrl) ? momentSiteUrl + '/moments/' + moment.metadata.name : '/moments/' + moment.metadata.name},
+      momentAbsImg=${#strings.isEmpty(momentImage) ? '' : (momentImage.startsWith('http://') or momentImage.startsWith('https://') ? momentImage : (momentImage.startsWith('//') ? 'https:' + momentImage : (!#strings.isEmpty(momentSiteUrl) and momentImage.startsWith('/') ? momentSiteUrl + momentImage : momentImage)))},
+      jHeadline=${momentTitleText.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+      jBody=${momentDescription.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+      jUrl=${momentAbsUrl.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+      jImg=${momentAbsImg.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+      jAuthor=${ownerDisplayName.replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ')},
+      jPub=${moment.spec.releaseTime != null ? moment.spec.releaseTime.toString().replace('\', '\\').replace('&quot;', '\&quot;').replace('</', '<\/').replaceAll('[\r\n\t\x00-\x1f]+', ' ') : ''}">
+      <title th:text="${pageTitle}">瞬间</title>
+      <meta name="description" th:content="${momentDescription}" />
+      <include src="seo-fallback.html" type="${'article'}" schemaType="${''}" title="${momentTitleText}" description="${momentDescription}" url="${'/moments/' + moment.metadata.name}" image="${momentImage}" datePublished="${null}" dateModified="${null}" authorName="${''}"></include>
+      <script type="application/ld+json"
+        th:utext="${'{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;SocialMediaPosting&quot;,&quot;headline&quot;:&quot;' + jHeadline + '&quot;,&quot;articleBody&quot;:&quot;' + jBody + '&quot;,&quot;url&quot;:&quot;' + jUrl + '&quot;'
+          + (!#strings.isEmpty(jPub) ? ',&quot;datePublished&quot;:&quot;' + jPub + '&quot;' : '')
+          + (!#strings.isEmpty(jImg) ? ',&quot;image&quot;:&quot;' + jImg + '&quot;' : '')
+          + ',&quot;author&quot;:{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;' + jAuthor + '&quot;}}' }"></script>
+    </th:block>
   </template>
 
   <!--/* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */-->
@@ -9,6 +34,8 @@
     class="moment-detail"
     data-moment-detail
     th:with="content=${moment.spec.content},
+      rawText=${content != null and !#strings.isEmpty(content.html) ? content.html.replaceAll('<[^>]+>', ' ').replace('&amp;nbsp;', ' ').replace('&amp;quot;', '&quot;').replace('&amp;#39;', '''').replace('&amp;lt;', '<').replace('&amp;gt;', '>').replace('&amp;amp;', '&').replaceAll('\s+', ' ').trim() : ''},
+      momentHeading=${!#strings.isEmpty(rawText) ? (#strings.length(rawText) > 40 ? #strings.substring(rawText, 0, 40) + '…' : rawText) : (moment.spec.releaseTime != null ? #messages.msg('moment.title') + ' · ' + #temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd') : #messages.msg('moment.title'))},
       momentUrl=@{/moments/{name}(name=${moment.metadata.name})},
       ownerContributor=${#strings.isEmpty(moment.spec.owner) ? null : contributorFinder.getContributor(moment.spec.owner)},
       authorRoleNames=${ownerContributor != null and ownerContributor.metadata != null and ownerContributor.metadata.annotations != null ? ownerContributor.metadata.annotations['rbac.authorization.halo.run/role-names'] : null},
@@ -19,6 +46,7 @@
       commentCount=${moment.stats != null ? (moment.stats.approvedComment != null ? moment.stats.approvedComment : (moment.stats.totalComment != null ? moment.stats.totalComment : 0)) : 0},
       zeroApproved=${moment.stats != null and moment.stats.approvedComment != null and moment.stats.approvedComment == 0}"
   >
+    <h1 class="sr-only" th:text="${momentHeading}">瞬间</h1>
     <div class="moment-detail-layout" th:classappend="${content == null or #lists.isEmpty(content.medium)} ? ' moment-detail-layout--text-only'">
       <section th:if="${content != null and not #lists.isEmpty(content.medium)}" class="moment-gallery" data-moment-gallery tabindex="0" th:aria-label="#{moment.mediaLabel(${ownerName},${#lists.size(content.medium)})}">
         <figure th:each="medium, mediaStat : ${content.medium}" class="moment-gallery-slide" th:classappend="${mediaStat.index == 0} ? ' is-active'" data-moment-gallery-slide role="tabpanel" th:attr="id=|moment-gallery-slide-${mediaStat.index}|,aria-labelledby=|moment-gallery-tab-${mediaStat.index}|,aria-hidden=${mediaStat.index == 0 ? 'false' : 'true'}">
@@ -49,7 +77,7 @@
         <p class="sr-only" aria-live="polite" data-moment-gallery-status></p>
       </section>
 
-      <aside class="moment-detail-side">
+      <section class="moment-detail-side">
         <a
           th:if="${author != null}"
           class="moment-detail-author"
@@ -61,7 +89,7 @@
           <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-detail-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
           <div>
             <p th:text="${ownerName}">匿名</p>
-            <time th:if="${moment.spec.releaseTime != null}" th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}">2026-08-04</time>
+            <time th:if="${moment.spec.releaseTime != null}" th:datetime="${moment.spec.releaseTime}" th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}">2026-08-04</time>
           </div>
         </a>
         <div th:unless="${author != null}" class="moment-detail-author">
@@ -69,11 +97,11 @@
           <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-detail-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
           <div>
             <p th:text="${ownerName}">匿名</p>
-            <time th:if="${moment.spec.releaseTime != null}" th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}">2026-08-04</time>
+            <time th:if="${moment.spec.releaseTime != null}" th:datetime="${moment.spec.releaseTime}" th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}">2026-08-04</time>
           </div>
         </div>
         <div th:if="${content != null and not #strings.isEmpty(content.html)}" class="moment-detail-copy prose-xhs" data-moment-content-source data-moment-tag-source>
-          <include src="rich-content.html" html="${content.html}" skip="${0}"></include>
+          <include src="rich-content.html" html="${content.html}" skip="${#lists.isEmpty(content.medium) ? 1 : 0}"></include>
         </div>
         <div th:if="${not #lists.isEmpty(moment.spec.tags)}" class="moment-card-tags moment-detail-tags">
           <a th:each="tag : ${moment.spec.tags}" th:href="@{/moments(tag=${tag})}" data-pjax th:text="|#${tag}|">#标签</a>
@@ -116,7 +144,7 @@
             <span th:text="#{moment.firstComment}">写第一条评论</span>
           </button>
         </section>
-      </aside>
+      </section>
     </div>
   </article>
 </include>

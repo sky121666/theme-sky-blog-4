@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title th:text="|404 · ${site.title}|">页面不存在</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <title th:text="${#strings.isEmpty(site?.title) ? '404' : '404 · ' + site.title}">页面不存在</title>
     <include src="error-appearance.html"></include>
   </head>
   <body>
