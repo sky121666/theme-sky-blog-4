@@ -27,6 +27,7 @@ import { initialiseMobileDock, syncMobileDock } from './mobile-dock.js'
 import { initialiseLifeView } from './life-view.js'
 import { activeNav } from './active-nav.js'
 import { initialiseBrandIcons } from './brand.js'
+import { disarmHaloTrackerHistory, trackHaloPageView } from './halo-tracker.js'
 
 const pageRoot = () => document.getElementById('page-root')
 
@@ -113,6 +114,7 @@ export function syncSamePage() {
 
 function saveCurrentPageState(origin) {
   if (changingPage || history.state?.sheet) return
+  disarmHaloTrackerHistory()
   syncSamePage()
   const state = history.state || {}
   history.replaceState({
@@ -281,13 +283,17 @@ export function applyHeadSnapshot(snapshot) {
   if (snapshot.lang) document.documentElement.lang = snapshot.lang
 }
 
-export function syncDocumentHead(documentFragment, { remember = true } = {}) {
+export function syncDocumentHead(documentFragment, { remember = true, trackUrl = null } = {}) {
   const snapshot = captureDocumentHead(documentFragment)
   applyHeadSnapshot(snapshot)
   if (remember) currentPageHeadSnapshot = snapshot
+  if (trackUrl && pageKey(trackUrl) !== pageKey(currentPageUrl)) {
+    trackHaloPageView(documentFragment, trackUrl, currentPageUrl)
+  }
 }
 
 function startPageVisit(visit, origin) {
+  disarmHaloTrackerHistory()
   if (!visit.history.popstate) {
     // Swup 提前写入目标地址。连续点击或从弹层跳转时，替换中间记录。
     if (changingPage || history.state?.sheet) visit.history.action = 'replace'
@@ -310,8 +316,12 @@ function unmountPage(root) {
 
 async function mountPage(source, restoring, root) {
   const state = history.state || {}
+  const previousUrl = currentPageUrl
   currentPageUrl = window.location.href
   syncDocumentHead(source)
+  if (pageKey(currentPageUrl) !== pageKey(previousUrl)) {
+    trackHaloPageView(source, currentPageUrl, previousUrl)
+  }
   initialiseBrandIcons(root)
   preparePjaxContent(root, source)
   initialiseStableMasonry(root)
@@ -580,16 +590,18 @@ function applyHistoryState() {
 }
 
 function initialiseHistory() {
+  disarmHaloTrackerHistory()
   const state = history.state || {}
   if (!state.route || state.sheet) {
     history.replaceState({ ...state, route: currentPageUrl, sheet: null, scrollY: window.scrollY }, '', currentPageUrl)
   }
 
   setSheetHistoryBridge({
-    applyHead: (documentFragment) => syncDocumentHead(documentFragment, { remember: false }),
+    applyHead: (documentFragment) => syncDocumentHead(documentFragment, { remember: false, trackUrl: currentSheetUrl() }),
     restoreHead: () => applyHeadSnapshot(currentPageHeadSnapshot),
     push: (url, sheetType) => {
       saveCurrentPageState()
+      disarmHaloTrackerHistory()
       history.pushState({ route: currentPageUrl, sheet: url, sheetType, scrollY: window.scrollY }, '', url)
     },
     back: () => history.back(),
@@ -602,6 +614,8 @@ function initialiseHistory() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  disarmHaloTrackerHistory()
+  window.addEventListener('load', disarmHaloTrackerHistory, { once: true })
   currentPageUrl = window.location.href
   currentPageHeadSnapshot = captureDocumentHead(document)
   initialiseBrandIcons()

@@ -470,3 +470,105 @@ test('SEO 与 GEO 模板语义、结构化数据、时间属性与边界转义�
     assert.doesNotMatch(read(file), /<!--(?!\/\*)/, `${file} 不应包含外泄到线上的普通 HTML 注释`)
   }
 })
+
+test('解除 /halo-tracker.js 的 history 劫持并统一接管 PJAX 与 Sheet 阅读量上报', async (t) => {
+  const dom = new JSDOM(`<!doctype html><html><head>
+    <title>文章 A</title>
+    <script async defer src="/halo-tracker.js" data-group="content.halo.run" data-plural="posts" data-name="post-a"></script>
+  </head><body></body></html>`, { url: 'http://blog.example.com/archives/post-a' })
+
+  const saved = Object.fromEntries(
+    ['window', 'document', 'history', 'location', 'navigator', 'fetch', 'matchMedia'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
+  )
+  const requests = []
+  globalThis.window = dom.window
+  globalThis.document = dom.window.document
+  globalThis.history = dom.window.history
+  globalThis.location = dom.window.location
+  Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true, writable: true })
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, options, body: JSON.parse(options.body) })
+    return { ok: true }
+  }
+  globalThis.matchMedia = () => ({ matches: false })
+  t.after(() => {
+    dom.window.close()
+    for (const [key, descriptor] of Object.entries(saved)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  })
+
+  const { disarmHaloTrackerHistory, trackHaloPageView } = await import('../src/js/halo-tracker.js')
+  const { captureDocumentHead, applyHeadSnapshot, syncDocumentHead } = await import('../src/js/main.js')
+  const parseDoc = (html) => new dom.window.DOMParser().parseFromString(html, 'text/html')
+
+  // 1. 解除 /halo-tracker.js 在 history 实例上覆写的自有 pushState / replaceState
+  let hijacked = 0
+  history.pushState = () => { hijacked++ }
+  history.replaceState = () => { hijacked++ }
+  assert.equal(Object.prototype.hasOwnProperty.call(history, 'pushState'), true)
+  assert.equal(Object.prototype.hasOwnProperty.call(history, 'replaceState'), true)
+  disarmHaloTrackerHistory()
+  assert.equal(Object.prototype.hasOwnProperty.call(history, 'pushState'), false)
+  assert.equal(Object.prototype.hasOwnProperty.call(history, 'replaceState'), false)
+  history.replaceState({ ok: true }, '', '/archives/post-a')
+  assert.equal(hijacked, 0)
+
+  // 2. 正常 POST 上报（含 data-host-url 与默认 src 路径解析）
+  const postB = parseDoc(`<!doctype html><html><head>
+    <title>文章 B</title>
+    <script async defer src="/halo-tracker.js" data-group="content.halo.run" data-plural="posts" data-name="post-b"></script>
+  </head><body></body></html>`)
+  assert.equal(trackHaloPageView(postB, 'http://blog.example.com/archives/post-b?from=home', 'http://blog.example.com/archives/post-a'), true)
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0].url, 'http://blog.example.com/apis/api.halo.run/v1alpha1/trackers/counter')
+  assert.equal(requests[0].options.method, 'POST')
+  assert.equal(requests[0].options.keepalive, true)
+  assert.deepEqual(requests[0].body, {
+    group: 'content.halo.run',
+    plural: 'posts',
+    name: 'post-b',
+    hostname: 'blog.example.com',
+    screen: `${dom.window.screen.width}x${dom.window.screen.height}`,
+    language: dom.window.navigator.language || '',
+    url: '/archives/post-b?from=home',
+    referrer: '/archives/post-a',
+  })
+
+  // 2b. 支持 data-host-url（去尾斜杠）
+  const customHost = parseDoc('<head><script src="/halo-tracker.js" data-host-url="https://stats.example.com/" data-group="content.halo.run" data-plural="singlepages" data-name="about"></script></head>')
+  assert.equal(trackHaloPageView(customHost, 'http://blog.example.com/about', 'http://blog.example.com/'), true)
+  assert.equal(requests.length, 2)
+  assert.equal(requests[1].url, 'https://stats.example.com/apis/api.halo.run/v1alpha1/trackers/counter')
+  assert.equal(requests[1].body.plural, 'singlepages')
+  assert.equal(requests[1].body.name, 'about')
+
+  // 3. 尊重 data-auto-track="false"、data-domains、data-do-not-track、haloTracker.disabled 及无脚本页面
+  const autoFalse = parseDoc('<head><script src="/halo-tracker.js" data-plural="posts" data-name="x" data-auto-track="false"></script></head>')
+  assert.equal(trackHaloPageView(autoFalse, 'http://blog.example.com/x', 'http://blog.example.com/'), false)
+
+  const otherDomain = parseDoc('<head><script src="/halo-tracker.js" data-plural="posts" data-name="x" data-domains="other.example.com"></script></head>')
+  assert.equal(trackHaloPageView(otherDomain, 'http://blog.example.com/x', 'http://blog.example.com/'), false)
+
+  dom.window.doNotTrack = '1'
+  const dntDoc = parseDoc('<head><script src="/halo-tracker.js" data-plural="posts" data-name="x" data-do-not-track="true"></script></head>')
+  assert.equal(trackHaloPageView(dntDoc, 'http://blog.example.com/x', 'http://blog.example.com/'), false)
+  delete dom.window.doNotTrack
+
+  dom.window.localStorage.setItem('haloTracker.disabled', '1')
+  assert.equal(trackHaloPageView(postB, 'http://blog.example.com/archives/post-b', 'http://blog.example.com/'), false)
+  dom.window.localStorage.removeItem('haloTracker.disabled')
+
+  const noTracker = parseDoc('<head><title>首页</title></head>')
+  assert.equal(trackHaloPageView(noTracker, 'http://blog.example.com/', 'http://blog.example.com/archives/post-a'), false)
+  assert.equal(requests.length, 2)
+
+  // 4. 打开 Sheet（syncDocumentHead 带 trackUrl）上报 1 次，关闭 Sheet（applyHeadSnapshot）不误报
+  const listSnapshot = captureDocumentHead(document)
+  syncDocumentHead(postB, { remember: false, trackUrl: 'http://blog.example.com/archives/post-b' })
+  assert.equal(requests.length, 3)
+  assert.equal(requests[2].body.name, 'post-b')
+  applyHeadSnapshot(listSnapshot)
+  assert.equal(requests.length, 3)
+})
