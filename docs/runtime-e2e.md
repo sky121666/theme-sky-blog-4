@@ -6,7 +6,7 @@
 
 ## 共享开发站（只读复核）
 
-`1.0.8` 要求 Halo `>=2.28.1`。本轮基线使用 Halo Pro 2.28.1 和[插件适配契约](plugin-adaptation.md)。
+`1.0.9` 要求 Halo `>=2.28.1`。本轮基线使用 Halo Pro 2.28.1 和[插件适配契约](plugin-adaptation.md)。
 
 - 开发时使用已有的主题目录挂载，在[本地预览站](http://localhost:8090/?preview-theme=theme-sky-blog-4)核对日常瀑布流、方格影集、标签筛选、Swup 无刷新导航与暗色模式。
 - 只读真站复核直接使用本机浏览器自动化工具（如 Playwright / DevTools）或 Halo CLI / Halo MCP，无需维护手写 CDP/造数脚本；在导航前可设置 `localStorage["haloTracker.disabled"] = "1"` 并避免触发写入请求。
