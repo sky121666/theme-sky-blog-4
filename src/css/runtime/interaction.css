@@ -99,10 +99,13 @@ comment-widget {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .xhs-card .cover img { opacity: 1; filter: none; transform: none; }
   html:is(.is-pjax-loading, .is-detail-loading)::after { width: 100%; animation: none !important; transform: none; }
+  .xhs-card:hover .cover img.is-loaded,
   .moment-card:hover .moment-cover > img.is-loaded,
+  .moment-card.xhs-card:active,
+  .channel-tab:active,
+  .topic-card:active,
   .side-nav-item:hover svg,
   .side-nav-item:active,
-  .mobile-app-dock .mobile-dock-item:active,
   :is(.mobile-utility-button, .side-utility-button, .upvote-button, .content-action-button):active { transform: none; }
   /* 无限动画在 0.01ms 下会变成每帧重绘，必须整条关闭而不是压缩时长 */
   .xhs-card .cover::before { animation: none !important; opacity: 0; }

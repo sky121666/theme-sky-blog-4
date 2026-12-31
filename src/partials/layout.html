@@ -90,7 +90,7 @@
     </div>
 
     <nav class="mobile-app-dock lg:hidden" th:aria-label="#{nav.mobile}">
-      <button type="button" class="mobile-dock-expand" tabindex="-1" th:aria-label="#{nav.expand}"></button>
+      <button type="button" class="mobile-dock-expand" tabindex="-1" aria-expanded="true" th:aria-label="#{nav.expand}"></button>
       <include src="navigation-items.html" item="mobile-dock-item" icon="mobile-dock-icon" label="mobile-dock-label"></include>
     </nav>
   </div>
@@ -111,13 +111,10 @@
   <halo:footer />
   <script th:inline="javascript">
     window.skyblog4I18n = {
-      menuOpen: /*[[#{action.menu.open}]]*/ '打开菜单',
-      menuClose: /*[[#{action.menu.close}]]*/ '关闭菜单',
       themeDark: /*[[#{action.theme.dark}]]*/ '深色模式',
       themeLight: /*[[#{action.theme.light}]]*/ '浅色模式',
       pageLoading: /*[[#{status.page.loading}]]*/ '正在加载页面',
       pageLoaded: /*[[#{status.page.loaded}]]*/ '页面已加载',
-      pageError: /*[[#{status.page.error}]]*/ '页面暂时无法加载，请稍后重试',
       searchError: /*[[#{status.search.error}]]*/ '搜索组件暂时不可用，请稍后重试',
       imageLoading: /*[[#{status.image.loading}]]*/ '图片加载中…',
       imageFailed: /*[[#{status.image.failed}]]*/ '图片加载失败',

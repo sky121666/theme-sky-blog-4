@@ -28,7 +28,7 @@
     </th:block>
   </template>
 
-  <!--/* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */-->
+  <!--/* @halo-contract plugin=PluginMoments surface=template contract=1.20.1 */-->
   <!--/* @halo-contract plugin=PluginCommentWidget surface=template-tag contract=3.6.0 */-->
   <article
     class="moment-detail"
@@ -85,7 +85,7 @@
           data-author-link
           data-pjax
         >
-          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="40" height="40" loading="lazy" decoding="async" />
+          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${ownerName})}" width="40" height="40" loading="lazy" decoding="async" />
           <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-detail-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
           <div>
             <p th:text="${ownerName}">匿名</p>
@@ -93,7 +93,7 @@
           </div>
         </a>
         <div th:unless="${author != null}" class="moment-detail-author">
-          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${moment.owner.displayName})}" width="40" height="40" loading="lazy" decoding="async" />
+          <img th:if="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="#{common.avatar(${ownerName})}" width="40" height="40" loading="lazy" decoding="async" />
           <span th:unless="${moment.owner != null and not #strings.isEmpty(moment.owner.avatar)}" class="moment-detail-avatar" aria-hidden="true" th:text="${#strings.isEmpty(moment.owner?.displayName) ? '匿' : #strings.substring(moment.owner.displayName, 0, 1)}">匿</span>
           <div>
             <p th:text="${ownerName}">匿名</p>
@@ -103,6 +103,25 @@
         <div th:if="${content != null and not #strings.isEmpty(content.html)}" class="moment-detail-copy prose-xhs" data-moment-content-source data-moment-tag-source>
           <include src="rich-content.html" html="${content.html}" skip="${#lists.isEmpty(content.medium) ? 1 : 0}"></include>
         </div>
+        <th:block th:with="emotion=${moment.spec?.emotion},
+          hasMood=${emotion != null and !#strings.isEmpty(emotion.mood)},
+          hasLocation=${emotion != null and !#strings.isEmpty(emotion.location)},
+          hasWeather=${emotion != null and !#strings.isEmpty(emotion.weather)}">
+          <div th:if="${hasMood or hasLocation or hasWeather}" class="moment-emotion">
+            <span th:if="${hasMood}" class="moment-emotion-item" th:text="${emotion.mood}"></span>
+            <span th:if="${hasLocation}" class="moment-emotion-item" th:text="${emotion.location}"></span>
+            <span th:if="${hasWeather}" class="moment-emotion-item" th:title="${emotion.weatherSource == 'open-meteo'} ? #{moment.weatherSourceOpenMeteo} : null" th:text="${emotion.weather}"></span>
+          </div>
+        </th:block>
+        <section th:if="${moment.spec?.followUps != null and !#lists.isEmpty(moment.spec.followUps)}" class="moment-follow-ups" th:aria-label="#{moment.followUps}">
+          <h2 class="moment-follow-ups-title" th:text="#{moment.followUps}">后续</h2>
+          <ol class="moment-follow-up-list">
+            <li th:each="followUp : ${moment.spec.followUps}" class="moment-follow-up-item">
+              <time class="moment-follow-up-time" th:if="${followUp.createdAt != null}" th:datetime="${followUp.createdAt}" th:text="${followUp.createdAt instanceof T(java.time.temporal.TemporalAccessor) ? #temporals.format(followUp.createdAt, 'yyyy-MM-dd HH:mm') : (followUp.createdAt instanceof T(java.util.Date) ? #dates.format(followUp.createdAt, 'yyyy-MM-dd HH:mm') : followUp.createdAt)}"></time>
+              <p class="moment-follow-up-content" th:if="${!#strings.isEmpty(followUp.content)}" th:text="${followUp.content}"></p>
+            </li>
+          </ol>
+        </section>
         <div th:if="${not #lists.isEmpty(moment.spec.tags)}" class="moment-card-tags moment-detail-tags">
           <a th:each="tag : ${moment.spec.tags}" th:href="@{/moments(tag=${tag})}" data-pjax th:text="|#${tag}|">#标签</a>
         </div>

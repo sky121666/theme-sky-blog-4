@@ -187,3 +187,56 @@ test('mountMusicPlayer 支持显隐、手势播放、其他页播放锁、绑定
   handle.destroy()
   assert.equal(root.hidden, true)
 })
+
+test('mountMusicPlayer 暂停恢复不跳 +1s、间奏暂停不显示间奏点且区域具备 role="region"', async () => {
+  const window = setupDom(1280)
+  Object.defineProperty(window.document, 'hidden', { value: false, configurable: true })
+  const root = window.document.getElementById('music-player-root')
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      formats: { yrc: '[0,1000](0,1000,0)第一句\n[10000,1000](10000,1000,0)第二句' },
+    }),
+  })
+
+  let now = 1000
+  const origPerf = globalThis.performance
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => now }, configurable: true, writable: true })
+  const rafQueue = []
+  window.requestAnimationFrame = globalThis.requestAnimationFrame = (fn) => {
+    rafQueue.push(fn)
+    return rafQueue.length
+  }
+  window.cancelAnimationFrame = globalThis.cancelAnimationFrame = () => {}
+
+  try {
+    const api = createMockApi({ showFloating: true, phase: 'paused', position: 5, duration: 200 })
+    window.NcmThemePlayer = api
+    const handle = mountMusicPlayer(root)
+    await new Promise(resolve => setTimeout(resolve, 10))
+
+    // 歌词与队列区域均具备 role="region"
+    assert.equal(root.querySelector('[data-ncm-lyrics]').getAttribute('role'), 'region')
+    assert.equal(root.querySelector('[data-ncm-queue-stage]').getAttribute('role'), 'region')
+
+    // 位于间奏区间（1s–10s）但处于 paused：不显示间奏三点
+    assert.equal(root.querySelector('[data-ncm-ticker] .sky-ncm-ticker-dots'), null)
+
+    // 暂停停留 5 秒后恢复播放：sampleTime/lastSample 同步重置，首帧不跳 +1s，且显示间奏三点
+    now += 5000
+    api.emit({ phase: 'playing', position: 5 })
+    rafQueue.shift()?.()
+    assert.equal(root.querySelector('[data-ncm-seek]').value, '5')
+    assert.equal(root.querySelector('[data-ncm-elapsed]').textContent, '0:05')
+    assert.notEqual(root.querySelector('[data-ncm-ticker] .sky-ncm-ticker-dots'), null)
+
+    // 再次暂停：间奏三点立即消失
+    api.emit({ phase: 'paused', position: 5 })
+    assert.equal(root.querySelector('[data-ncm-ticker] .sky-ncm-ticker-dots'), null)
+
+    handle.destroy()
+  } finally {
+    Object.defineProperty(globalThis, 'performance', { value: origPerf, configurable: true, writable: true })
+  }
+})

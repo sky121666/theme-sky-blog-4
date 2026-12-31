@@ -1,4 +1,6 @@
 /* @halo-contract plugin=PluginMoments surface=route,template contract=1.19.0 */
+import { queryScope } from './messages.js'
+
 const tagPattern = /(^|[\s，。！？、；：,.!?;:])#([\p{L}\p{N}_-]{1,48})/gu
 
 function createTagLink(tag) {
@@ -31,14 +33,16 @@ function shouldSkipTextNode(node) {
   return !parent || Boolean(parent.closest('a, code, pre, script, style, textarea, [data-moment-tags-ready]'))
 }
 
-function normalizeTag(value) {
+function normalizeTag(value, decode = true) {
   if (value == null) return ''
 
   let normalized = String(value)
-  try {
-    normalized = decodeURIComponent(normalized)
-  } catch {
-    // Keep the original value when a malformed URL encoding is encountered.
+  if (decode) {
+    try {
+      normalized = decodeURIComponent(normalized)
+    } catch {
+      // Keep the original value when a malformed URL encoding is encountered.
+    }
   }
 
   return normalized.replace(/^#+/, '').trim()
@@ -62,7 +66,7 @@ export function getTagFromLink(link, base = document.baseURI, origin = location.
   try {
     const url = new URL(href, base)
     if (url.origin === origin && /^\/moments\/?$/.test(url.pathname)) {
-      return normalizeTag(url.searchParams.get('tag'))
+      return normalizeTag(url.searchParams.get('tag'), false)
     }
   } catch {
     // Leave malformed links alone.
@@ -132,12 +136,7 @@ function removeDuplicateCardTags(source, inline) {
 }
 
 export function initialiseMomentTags(scope = document) {
-  const sources = [
-    ...(scope.matches?.('[data-moment-tag-source]') ? [scope] : []),
-    ...(scope.querySelectorAll?.('[data-moment-tag-source]') || []),
-  ]
-
-  sources.forEach((source) => {
+  queryScope(scope, '[data-moment-tag-source]').forEach((source) => {
     if (source.dataset.momentTagsReady === 'true') return
 
     const walker = document.createTreeWalker(source, NodeFilter.SHOW_TEXT, {

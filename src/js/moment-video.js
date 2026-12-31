@@ -1,4 +1,5 @@
 import { prepareCardCover } from './card-cover.js'
+import { queryScope } from './messages.js'
 
 function formatDuration(total) {
   const hours = Math.floor(total / 3600)
@@ -43,13 +44,7 @@ function onMetadata({ currentTarget: video, type }) {
   updateDuration(video)
 }
 
-function cardVideos(scope) {
-  const selector = 'video[data-moment-card-video]'
-  return [
-    ...(scope.matches?.(selector) ? [scope] : []),
-    ...(scope.querySelectorAll?.(selector) || []),
-  ]
-}
+const cardVideos = (scope) => queryScope(scope, 'video[data-moment-card-video]')
 
 export function initialiseMomentVideos(scope = document) {
   const observer = getVideoObserver()

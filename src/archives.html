@@ -28,7 +28,9 @@
     </header>
 
     <div data-page-list="archives">
-      <include src="partials/archive-chart.html"></include>
+      <div class="archive-chart" data-archive-chart hidden role="group" th:aria-label="#{article.activity}">
+        <div class="ac-scroll"></div>
+      </div>
 
       <div class="archive-years">
         <section th:each="archive : ${archives.items}" class="archive-year" th:data-archive-group="${archive.year}">

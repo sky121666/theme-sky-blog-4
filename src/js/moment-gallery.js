@@ -1,5 +1,5 @@
 /* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */
-import { translate, formatMessage } from './messages.js'
+import { translate, formatMessage, queryScope } from './messages.js'
 import { bindGalleryImages } from './gallery-image.js'
 import { visibleGalleryIndexes } from './gallery-pagination.js'
 import { reducedMotion } from './sheet-motion.js'
@@ -160,6 +160,9 @@ function commit(state, index) {
   if (index !== state.index) setActiveSlide(state, index)
   clearSlideStyles(state)
   state.pendingTarget = undefined
+  state.dragNeighbor = null
+  state.dragStep = 0
+  state.dragOffset = 0
   releaseDragging(state)
   clearDragDot(state)
 }
@@ -383,13 +386,8 @@ function transitionTo(state, requestedIndex) {
   finishAnimations(state, target)
 }
 
-function galleriesIn(scope) {
-  const selector = '[data-moment-gallery]'
-  return [...(scope.matches?.(selector) ? [scope] : []), ...(scope.querySelectorAll?.(selector) || [])]
-}
-
 export function initialiseMomentGalleries(scope = document) {
-  galleriesIn(scope).forEach((gallery) => {
+  queryScope(scope, '[data-moment-gallery]').forEach((gallery) => {
     if (galleryStates.has(gallery)) return
 
     const slides = [...gallery.querySelectorAll('[data-moment-gallery-slide]')]
@@ -571,7 +569,7 @@ export function initialiseMomentGalleries(scope = document) {
 }
 
 export function disposeMomentGalleries(scope = document, freeze = false) {
-  galleriesIn(scope).forEach((gallery) => {
+  queryScope(scope, '[data-moment-gallery]').forEach((gallery) => {
     const state = galleryStates.get(gallery)
     if (state) {
       state.disposed = true

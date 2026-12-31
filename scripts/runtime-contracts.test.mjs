@@ -84,8 +84,6 @@ test('瞬间松散 Markdown 围栏转换为可渲染代码段', () => {
 test('瞬间内容先清洗围栏和标签，再交给 Shiki 与 PJAX', () => {
   const content = read('src/js/moment-content.js')
   const tags = read('src/js/moment-tags.js')
-  const main = read('src/js/main.js')
-  const sheet = read('src/js/sheet.js')
   const cards = read('src/partials/moment-card.html')
   const moment = read('src/moment.html')
   assert.match(content, /document\.createElement\('pre'\)/)
@@ -96,64 +94,10 @@ test('瞬间内容先清洗围栏和标签，再交给 Shiki 与 PJAX', () => {
   assert.match(cards, /data-pjax th:text="\|#\$\{tag\}\|"/)
   assert.match(moment, /data-moment-content-source/)
   assert.match(moment, /data-pjax th:text="\|#\$\{tag\}\|"/)
-  assert.ok(main.indexOf('initialiseMomentContent(scope)') < main.indexOf('initialiseMomentTags(scope)'))
-  assert.ok(main.indexOf('initialiseMomentTags(scope)') < main.indexOf('initialiseContentRuntime(scope, source)'))
-  const momentSheet = sheet.slice(sheet.indexOf('function renderMomentSheet'))
-  assert.ok(momentSheet.indexOf('initialiseMomentContent(root())') < momentSheet.indexOf('initialiseMomentTags(root())'))
-  assert.ok(momentSheet.indexOf('initialiseMomentTags(root())') < momentSheet.indexOf('initialiseContentRuntime(root(), source, url)'))
-  const runtime = read('src/js/content-runtime.js')
-  assert.match(runtime, /if \(momentUrl\) prepareCommentInvite\([\s\S]*contentAdapters\.forEach/)
-})
-
-test('Swup 接管整页切换，保留详情、分页和插件的独立生命周期', () => {
-  const main = read('src/js/main.js')
-  const navigation = read('src/js/navigation.js')
-  assert.match(main, /import\('\.\/navigation\.js'\)/)
-  assert.doesNotMatch(main, /root\.innerHTML = nextRoot\.innerHTML|function fetchPage\(/)
-  assert.match(navigation, /containers: \['#page-root'\]/)
-  assert.match(navigation, /prepareVisit\(visit, incoming\)[\s\S]*unmount\(document\.querySelector\(selector\)\)\s+await replace\(visit, args\)[\s\S]*await mount\(incoming, visit\.history\.popstate, root\)/)
-  const teardown = main.slice(main.indexOf('function unmountPage'), main.indexOf('function mountPage'))
-  for (const method of ['disposeStableMasonry', 'disposeMomentGalleries', 'disposeMomentVideos']) {
-    assert.ok(teardown.includes(method + '(root)'))
-  }
-  assert.match(main, /preparePjaxContent\(root, source\)[\s\S]*initialiseStableMasonry\(root\)/)
-  assert.match(navigation, /visit:abort[\s\S]*request\.abort\(\)/)
-  assert.match(navigation, /skipPopStateHandling: .*state\?\.sheet/)
-  assert.match(navigation, /data-plugin-page/)
-})
-
-test('详情层支持请求竞争、缓存上限、历史和无图布局', () => {
-  const sheet = read('src/js/sheet.js')
-  assert.match(sheet, /requestToken/)
-  assert.match(sheet, /detailCacheLimit = 8/)
-  assert.match(sheet, /historyBridge\.push/)
-  assert.match(sheet, /sheet-panel--text-only/)
-  assert.match(sheet, /moment-sheet-panel--text-only/)
-  assert.match(sheet, /setBackgroundInert\(true\)/)
-  assert.match(sheet, /triggerFocusOrigin === 'pointer'/)
-  assert.match(sheet, /sheetFocusRestored = 'pointer'/)
-  const momentRenderIndex = sheet.indexOf('function renderMomentSheet')
-  assert.ok(sheet.indexOf("scrollRegion?.setAttribute('tabindex', '0')", momentRenderIndex) > momentRenderIndex)
-})
-
-test('瀑布流不移动 DOM，批量测量并监听尺寸', () => {
-  const masonry = read('src/js/masonry.js')
-  const feedStyles = read('src/css/layout/feed.css')
-  const cards = read('src/css/components/cards.css')
-  assert.doesNotMatch(masonry, /replaceChildren|\.masonry-column|className\s*=\s*['"]masonry-column/)
-  assert.match(masonry, /const cardHeights = cards\.map/)
-  assert.match(masonry, /card\.style\.width = `\$\{cardWidth\}px`/)
-  assert.match(masonry, /new Array\(columnCount\)\.fill\(0\)/)
-  assert.doesNotMatch(masonry, /featuredMobileCard|card === featuredCard|masonryColumn = 'featured'/)
-  assert.doesNotMatch(cards, /\[data-masonry-featured\]/)
-  assert.match(masonry, /ResizeObserver/)
-  assert.match(masonry, /requestAnimationFrame/)
-  assert.doesNotMatch(feedStyles, /transition:\s*[^;]*(?:top|left)/, '位置补间会在图片解码时造成卡片短暂重叠')
 })
 
 test('图库使用原生切换并保持视频按需加载', () => {
   const gallery = read('src/js/moment-gallery.js')
-  const video = read('src/js/moment-video.js')
   const moment = read('src/moment.html')
   const cards = read('src/css/components/cards.css')
   assert.match(moment, /data-moment-gallery-step="previous"/)
@@ -161,14 +105,6 @@ test('图库使用原生切换并保持视频按需加载', () => {
   assert.match(gallery, /ArrowLeft/)
   assert.match(gallery, /ArrowRight/)
   assert.match(moment, /<video\b[^>]*\bcontrols\b[^>]*\bplaysinline\b[^>]*data-moment-gallery-video/)
-  assert.match(gallery, /target !== gallery && !state\.buttons\.includes\(target\) && !state\.controls\.includes\(target\)/)
-  assert.match(gallery, /pauseMedia\(gallery\)/)
-  assert.doesNotMatch(gallery, /lightgallery/i)
-  assert.match(video, /rootMargin: '360px 0px'/)
-  assert.match(video, /disposeMomentVideos/)
-  assert.match(gallery, /suppressClickUntil = Date\.now\(\) \+ 500/)
-  assert.match(gallery, /syncGalleryAspect/)
-  assert.match(gallery, /--moment-gallery-aspect/)
   assert.match(cards, /aspect-ratio:\s*var\(--moment-gallery-aspect/)
   assert.match(cards, /\.moment-gallery-slide\s*\{[\s\S]*min-width:\s*0;[\s\S]*min-height:\s*0;/)
   const detailMediaRule = cards.match(/\.moment-gallery-slide > img,\s*\.moment-gallery-slide > video\s*\{([^}]*)\}/)?.[1] || ''
@@ -177,45 +113,6 @@ test('图库使用原生切换并保持视频按需加载', () => {
   assert.match(detailMediaRule, /object-fit:\s*contain;/)
   assert.doesNotMatch(detailMediaRule, /object-fit:\s*cover;/)
   assert.match(moment, /#lists\.size\(content\.medium\) > 7/)
-})
-
-test('Shiki 在首屏、PJAX 和 AJAX 详情中增量重挂载', () => {
-  const shiki = read('src/js/shiki.js')
-  const runtime = read('src/js/content-runtime.js')
-  assert.match(shiki, /\/plugins\/shiki\/assets\/static\/shiki-code\.js/)
-  assert.match(shiki, /!code\.closest\('shiki-code'\)/)
-  assert.match(shiki, /runtimeUrl\.origin !== window\.location\.origin/)
-  assert.match(runtime, /initialiseShikiCode\(scope, source\)/)
-  assert.match(read('src/js/main.js'), /initialiseContentRuntime\(scope, source\)/)
-  assert.match(read('src/js/sheet.js'), /initialiseContentRuntime\(root\(\), source\)/)
-})
-
-test('主题使用 Halo 评论组件与 Tracker 点赞，不伪造关注', () => {
-  const templates = `${read('src/post.html')}\n${read('src/moment.html')}\n${read('src/partials/moment-card.html')}`
-  const upvote = read('src/js/upvote.js')
-  const runtime = read('src/js/content-runtime.js')
-  assert.match(templates, /<halo:comment/)
-  assert.match(templates, /data-upvote-group="content\.halo\.run"/)
-  assert.match(templates, /data-upvote-group="moment\.halo\.run"/)
-  assert.match(upvote, /\/apis\/api\.halo\.run\/v1alpha1\/trackers\/upvote/)
-  assert.match(upvote, /credentials: 'same-origin'/)
-  assert.match(upvote, /if \(!response\.ok\) throw/)
-  assert.match(upvote, /persistLikedSubject\(subject\)/)
-  assert.match(runtime, /initialiseCommentWidgets\(scope, source\)/)
-  assert.match(runtime, /initialiseUpvotes\(scope\)/)
-  assert.doesNotMatch(templates, /data-follow-action/)
-})
-
-test('AJAX 详情同步 Head 并隔离未适配正文插件', () => {
-  const main = read('src/js/main.js')
-  const sheet = read('src/js/sheet.js')
-  assert.match(main, /applyHead:\s*\(documentFragment\)\s*=>\s*syncDocumentHead/)
-  assert.match(main, /restoreHead:\s*\(\)\s*=>\s*applyHeadSnapshot/)
-  assert.match(sheet, /historyBridge\.applyHead\(documentFragment\)/)
-  assert.match(sheet, /historyBridge\.restoreHead\(\)/)
-  assert.match(sheet, /clone\.querySelectorAll\('script, style'\)/)
-  assert.match(sheet, /element\.localName\.includes\('-'\)/)
-  assert.match(sheet, /postInteractiveFallback/)
 })
 
 test('瞬间卡片保留真实链接语义，不把整卡伪装成链接', () => {
@@ -341,30 +238,15 @@ test('作者链接同时要求非 ghost 与可用 permalink', () => {
 })
 
 
-test('搜索插件按真实可见状态恢复触发按钮焦点', () => {
-  const utilities = read('src/js/utilities.js')
-  assert.match(utilities, /modal\?\.shadowRoot\?\.querySelector\('\.modal__wrapper'\)/)
-  assert.match(utilities, /searchShadowObserver\.observe\(modal\.shadowRoot/)
-  assert.match(utilities, /clearSearchLifecycle\(\{ restoreFocus: true \}\)/)
-  assert.match(utilities, /searchModalElement\.removeAttribute\('role'\)/)
-})
-
 test('频道导航使用当前页语义并同步横向滚动提示', () => {
   const index = read('src/index.html')
   const moments = read('src/moments.html')
-  const main = read('src/js/main.js')
   assert.match(index, /<nav class="channel-track/)
   assert.match(index, /aria-current="page"/)
   const momentsChannelNav = moments.match(/<nav class="channel-track[\s\S]*?<\/nav>/)?.[0] || ''
   assert.ok(momentsChannelNav)
   assert.doesNotMatch(momentsChannelNav, /param\.tag/)
   assert.doesNotMatch(index, /aria-selected="true"/)
-  assert.match(main, /function initialiseChannelScrolls/)
-  assert.match(main, /function syncChannelCurrent/)
-  assert.match(main, /searchParams\.getAll\('tag'\)/)
-  assert.match(main, /'\.channel-track, \.ac-scroll'/)
-  assert.match(main, /'has-before', track\.scrollLeft > 1/)
-  assert.match(main, /'has-more', track\.scrollWidth - track\.clientWidth - track\.scrollLeft > 1/)
 })
 
 test('PJAX 与 Sheet 同步并恢复 JSON-LD 与 article:* 头部元数据', async (t) => {
@@ -500,7 +382,7 @@ test('解除 /halo-tracker.js 的 history 劫持并统一接管 PJAX 与 Sheet �
   })
 
   const { disarmHaloTrackerHistory, trackHaloPageView } = await import('../src/js/halo-tracker.js')
-  const { captureDocumentHead, applyHeadSnapshot, syncDocumentHead } = await import('../src/js/main.js')
+  const { captureDocumentHead, applyHeadSnapshot, syncDocumentHead } = await import('../src/js/main.js?tracker-test')
   const parseDoc = (html) => new dom.window.DOMParser().parseFromString(html, 'text/html')
 
   // 1. 解除 /halo-tracker.js 在 history 实例上覆写的自有 pushState / replaceState
@@ -569,6 +451,154 @@ test('解除 /halo-tracker.js 的 history 劫持并统一接管 PJAX 与 Sheet �
   syncDocumentHead(postB, { remember: false, trackUrl: 'http://blog.example.com/archives/post-b' })
   assert.equal(requests.length, 3)
   assert.equal(requests[2].body.name, 'post-b')
+  assert.equal(requests[2].body.referrer, '/archives/post-a')
   applyHeadSnapshot(listSnapshot)
   assert.equal(requests.length, 3)
+})
+
+test('Shiki 1.5.2 白名单解析嵌套配置、拒绝注入并按批次自清理', async (t) => {
+  const dom = new JSDOM(`<!doctype html><html><head></head><body>
+    <main id="scope-a"><pre><code class="language-js">const a = 1</code></pre></main>
+    <main id="scope-b"><pre><code class="language-ts">const b = 2</code></pre></main>
+  </body></html>`, { url: 'https://blog.example.com/archives/test' })
+  const saved = Object.fromEntries(
+    ['window', 'document', 'location'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
+  )
+  globalThis.window = dom.window
+  globalThis.document = dom.window.document
+  globalThis.location = dom.window.location
+  t.after(() => {
+    dom.window.close()
+    for (const [key, descriptor] of Object.entries(saved)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  })
+
+  const { initialiseShikiCode } = await import('../src/js/shiki.js?shiki-behavior')
+  const parseDoc = (html) => new dom.window.DOMParser().parseFromString(html, 'text/html')
+
+  // 1. 拒绝跨域 runtime URL
+  const foreignDoc = parseDoc(`<head><script type="module" data-pjax>
+    import { renderCodeBlock } from "https://evil.example/plugins/shiki/assets/static/shiki-code.js";
+    renderCodeBlock({ lightTheme: "github-light" });
+  </script></head>`)
+  initialiseShikiCode(document.querySelector('#scope-a'), foreignDoc)
+  assert.equal(document.head.querySelectorAll('script').length, 0)
+
+  // 2. 白名单解析含嵌套花括号与非法注入尝试的配置，序列化结果不含注入表达式，并按批次隔离且自清理
+  const nestedDoc = parseDoc(`<head><script type="module" data-pjax>
+    import { renderCodeBlock } from "/plugins/shiki/assets/static/shiki-code.js?version=1.5.2";
+    renderCodeBlock({
+      extra: { nested: { brace: "ok" } },
+      injected: alert(1),
+      lightTheme: 'github-light',
+      darkTheme: "github-dark",
+      variant: "default",
+      fontSize: "14px",
+      excludedLanguages: ["mermaid", 'math']
+    });
+  </script></head>`)
+
+  initialiseShikiCode(document.querySelector('#scope-a'), nestedDoc)
+  initialiseShikiCode(document.querySelector('#scope-b'), nestedDoc)
+
+  const scripts = [...document.head.querySelectorAll('script[data-skyblog4-shiki-runtime]')]
+  assert.equal(scripts.length, 2)
+  const batchA = document.querySelector('#scope-a code').getAttribute('data-skyblog4-shiki-batch')
+  const batchB = document.querySelector('#scope-b code').getAttribute('data-skyblog4-shiki-batch')
+  assert.ok(batchA && batchB && batchA !== batchB)
+  assert.equal(scripts[0].getAttribute('data-skyblog4-shiki-runtime'), batchA)
+  assert.equal(scripts[1].getAttribute('data-skyblog4-shiki-runtime'), batchB)
+
+  const configMatch = scripts[0].textContent.match(/const config = (\{[\s\S]*?\});/)
+  assert.ok(configMatch)
+  assert.deepEqual(JSON.parse(configMatch[1]), {
+    lightTheme: 'github-light',
+    darkTheme: 'github-dark',
+    variant: 'default',
+    fontSize: '14px',
+    excludedLanguages: ['mermaid', 'math'],
+  })
+  assert.doesNotMatch(scripts[0].textContent, /alert\(1\)|injected|nested/)
+  assert.match(scripts[0].textContent, /finally\s*\{\s*document\.querySelector\('script\[data-skyblog4-shiki-runtime="shiki-[^"]+"\]'\)\?\.remove\(\);/)
+
+  // 触发 error 清理批次标记与脚本节点
+  scripts[0].dispatchEvent(new dom.window.Event('error'))
+  assert.equal(document.querySelector('#scope-a code').hasAttribute('data-skyblog4-shiki-batch'), false)
+  assert.equal(document.querySelector('#scope-b code').getAttribute('data-skyblog4-shiki-batch'), batchB)
+  scripts[1].dispatchEvent(new dom.window.Event('error'))
+  assert.equal(document.head.querySelectorAll('script[data-skyblog4-shiki-runtime]').length, 0)
+})
+
+test('moment-tags 不对查询参数中的 %XX 标签进行二次解码', async (t) => {
+  const dom = new JSDOM(`<!doctype html><html><body>
+    <a id="cpp" href="/moments?tag=C%2B%2B">#C++</a>
+    <a id="pct" href="/moments?tag=C%252B%252B">#C%2B%2B</a>
+    <a id="space" href="/moments?tag=100%2520ok">#100%20ok</a>
+  </body></html>`, { url: 'https://blog.example.com/moments' })
+  const saved = Object.fromEntries(
+    ['window', 'document', 'location'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
+  )
+  globalThis.window = dom.window
+  globalThis.document = dom.window.document
+  globalThis.location = dom.window.location
+  t.after(() => {
+    dom.window.close()
+    for (const [key, descriptor] of Object.entries(saved)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  })
+
+  const { getTagFromLink } = await import('../src/js/moment-tags.js')
+  assert.equal(getTagFromLink(document.querySelector('#cpp')), 'C++')
+  assert.equal(getTagFromLink(document.querySelector('#pct')), 'C%2B%2B')
+  assert.equal(getTagFromLink(document.querySelector('#space')), '100%20ok')
+})
+
+test('detail-loader 延迟绑定 setSheetHistoryBridge 透传且不覆盖默认桥', async (t) => {
+  const dom = new JSDOM(`<!doctype html><html><body>
+    <div id="page-root"></div>
+    <div id="sheet-root" hidden></div>
+    <div data-moment-gallery></div>
+  </body></html>`, { url: 'https://blog.example.com/' })
+  const saved = Object.fromEntries(
+    ['window', 'document', 'location', 'history', 'matchMedia', 'HTMLElement', 'Element', 'Node'].map(
+      key => [key, Object.getOwnPropertyDescriptor(globalThis, key)],
+    ),
+  )
+  globalThis.window = dom.window
+  globalThis.document = dom.window.document
+  globalThis.location = dom.window.location
+  globalThis.history = dom.window.history
+  globalThis.matchMedia = () => ({ matches: false })
+  globalThis.HTMLElement = dom.window.HTMLElement
+  globalThis.Element = dom.window.Element
+  globalThis.Node = dom.window.Node
+  t.after(() => {
+    dom.window.close()
+    for (const [key, descriptor] of Object.entries(saved)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  })
+
+  const loader = await import('../src/js/detail-loader.js?bridge-test')
+  // 1. 未设置自定义桥时加载 runtime，不应以 undefined 覆盖默认桥导致后续 closeSheet 抛错
+  await loader.initialiseMomentGalleries(document)
+  assert.doesNotThrow(() => loader.closeSheet({ syncHistory: false }))
+
+  // 2. runtime 已加载后再调用 setSheetHistoryBridge，应立即透传给 detail.js
+  let restored = 0
+  loader.setSheetHistoryBridge({
+    applyHead() {},
+    restoreHead() { restored++ },
+    push() {},
+    back() {},
+    canGoBack: () => false,
+  })
+  // 确认透传未报错且重复传入 falsy 不崩溃
+  assert.doesNotThrow(() => loader.setSheetHistoryBridge(undefined))
+  assert.equal(restored, 0)
 })

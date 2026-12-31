@@ -1,15 +1,11 @@
 import { prepareCardCover } from './card-cover.js'
+import { queryScope } from './messages.js'
 import { syncCardTags } from './moment-tags.js'
 
 const masonryEngines = new WeakMap()
 const preparedImages = new WeakSet()
 
-function masonryContainers(scope = document) {
-  return [
-    ...(scope.matches?.('[data-masonry]') ? [scope] : []),
-    ...(scope.querySelectorAll?.('[data-masonry]') || []),
-  ]
-}
+const masonryContainers = (scope = document) => queryScope(scope, '[data-masonry]')
 
 function directCards(container) {
   return [...container.children].filter((child) => child.matches('.xhs-card'))
@@ -51,7 +47,6 @@ function layoutMasonry(engine) {
     boxes.set(card, {})
     card.style.position = 'absolute'
     card.style.width = `${cardWidth}px`
-    card.removeAttribute('data-masonry-featured')
   })
 
   added.forEach(syncCardTags)
@@ -220,7 +215,6 @@ export function disposeStableMasonry(scope = document) {
       card.style.removeProperty('width')
       card.style.removeProperty('left')
       card.style.removeProperty('top')
-      card.removeAttribute('data-masonry-featured')
       delete card.dataset.masonryColumn
     })
     container.style.removeProperty('height')

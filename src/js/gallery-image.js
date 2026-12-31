@@ -14,14 +14,12 @@ export function bindGalleryImages(gallery, signal) {
 
   const entries = [...gallery.querySelectorAll('.moment-gallery-slide > img[data-moment-gallery-image]')]
     .map(createEntry)
-    .filter(Boolean)
 
   // 当前活动图位：切换时以它为边界，先把旧的彻底收起，再布置新的。
   let active = null
 
   function createEntry(image) {
     const slide = image.closest('.moment-gallery-slide')
-    if (!slide) return null
 
     // 初值从 DOM 现状推断：同时覆盖缓存命中，以及监听挂上之前就完成的 load/error。
     const status = image.complete ? (image.naturalWidth > 0 ? 'loaded' : 'failed') : 'loading'

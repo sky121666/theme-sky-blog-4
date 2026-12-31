@@ -156,7 +156,6 @@
   font-weight: 550;
   line-height: 1;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--profile-press) var(--ease-out);
 }
 
@@ -264,7 +263,6 @@
   font-weight: 550;
   line-height: 1.4;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .author-profile .profile-bio-toggle[hidden] { display: none; }
 .author-profile .profile-bio-toggle:focus-visible {
@@ -315,7 +313,6 @@
   letter-spacing: 0.06em;
   cursor: pointer;
   user-select: none;
-  -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) ease, background-color var(--profile-press) var(--ease-out);
 }
 
@@ -448,7 +445,6 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) ease, background-color var(--profile-press) var(--ease-out);
 }
 
@@ -511,7 +507,6 @@
   border-radius: 2px;
   background: var(--color-blush);
   isolation: isolate;
-  -webkit-tap-highlight-color: transparent;
   transition: transform var(--profile-press) var(--ease-out), border-radius var(--profile-press) var(--ease-out);
 }
 
@@ -635,7 +630,6 @@
   padding: clamp(12px, 1.6vw, 14px) 8px;
   border-radius: 10px;
   text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
   transition: background-color var(--profile-press) var(--ease-out);
 }
 
@@ -739,7 +733,6 @@
   border-radius: 8px;
   color: var(--color-sub);
   text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
   transition: color var(--profile-press) var(--ease-out), background-color var(--profile-press) var(--ease-out);
 }
 
@@ -946,11 +939,6 @@
   .author-profile .profile-stat { gap: 4px; }
   .author-profile .profile-stat-icon { width: 14px; height: 14px; }
   .author-profile .profile-stat strong { font-size: 14px; }
-  .author-profile .profile-share {
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-  }
   .author-profile .profile-bio-wrap { --bio-clamp-h: 4.8em; }
   .author-profile .profile-bio {
     font-size: 13px;

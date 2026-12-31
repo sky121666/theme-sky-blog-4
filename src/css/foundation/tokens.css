@@ -12,7 +12,6 @@
   --color-red-700: #C41230;
 
   /* ── 浅色模式（网页版发现页） ── */
-  --color-cream:   #FFFFFF;
   --color-page:    #FAFAFB;  /* 页面底色 */
   --color-surface: #FFFFFF;  /* 抬起表面：弹层面板、浮层菜单 */
   --color-blush:   #EFF1F4;  /* 搜索框/输入区域 */
@@ -43,7 +42,6 @@
   --animate-fade-in: fade-in 0.28s var(--ease-soft) both;
   --animate-card-in: card-in 0.3s var(--ease-out) both;
   --animate-sheet-up: sheet-up 0.34s var(--ease-out) both;
-  --animate-heart-pop: heart-pop 0.28s var(--ease-out) both;
 
   @keyframes fade-in {
     from { opacity: 0; }

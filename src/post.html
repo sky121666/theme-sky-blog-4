@@ -17,7 +17,8 @@
       class="post-author-bar sheet-author-info"
       th:with="authorRoleNames=${post.owner != null and post.owner.metadata != null and post.owner.metadata.annotations != null ? post.owner.metadata.annotations['rbac.authorization.halo.run/role-names'] : null},
         authorHasAccessRole=${authorRoleNames != null and profileRoles.^[#strings.contains(#root.authorRoleNames, #this)] != null},
-        authorHref=${post.owner != null and not #strings.isEmpty(post.owner.name) and post.owner.name != 'ghost' and not #strings.isEmpty(post.owner.permalink) and authorHasAccessRole ? post.owner.permalink : null}"
+        authorHref=${post.owner != null and not #strings.isEmpty(post.owner.name) and post.owner.name != 'ghost' and not #strings.isEmpty(post.owner.permalink) and authorHasAccessRole ? post.owner.permalink : null},
+        ownerName=${post.owner != null and not #strings.isEmpty(post.owner.displayName) ? post.owner.displayName : #messages.msg('common.anonymous')}"
     >
       <a
         th:if="${authorHref != null}"
@@ -26,13 +27,13 @@
         th:href="@{${authorHref}}"
         data-author-link
         data-pjax
-        th:aria-label="#{common.avatar(${post.owner.displayName})}"
+        th:aria-label="#{common.avatar(${ownerName})}"
       >
-        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="40" height="40" loading="lazy" decoding="async" />
+        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${ownerName}" width="40" height="40" loading="lazy" decoding="async" />
         <em th:if="${#strings.isEmpty(post.owner.avatar)}" th:text="${#strings.isEmpty(post.owner.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</em>
       </a>
       <span th:if="${authorHref == null and post.owner != null}" class="sheet-avatar" data-sheet-avatar aria-hidden="true">
-        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="40" height="40" loading="lazy" decoding="async" />
+        <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${ownerName}" width="40" height="40" loading="lazy" decoding="async" />
         <em th:if="${#strings.isEmpty(post.owner.avatar)}" th:text="${#strings.isEmpty(post.owner.displayName) ? '匿' : #strings.substring(post.owner.displayName, 0, 1)}">匿</em>
       </span>
       <div class="min-w-0 flex-1">
@@ -42,9 +43,9 @@
             th:href="@{${authorHref}}"
             data-author-link
             data-pjax
-            th:text="${post.owner?.displayName ?: #messages.msg('common.anonymous')}"
+            th:text="${ownerName}"
           >作者</a>
-          <span th:unless="${authorHref != null}" th:text="${post.owner?.displayName ?: #messages.msg('common.anonymous')}">作者</span>
+          <span th:unless="${authorHref != null}" th:text="${ownerName}">作者</span>
         </p>
         <p class="mt-0.5 text-xs leading-tight text-faint">
           <time th:if="${post.spec.publishTime}" th:datetime="${post.spec.publishTime}" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">2026-08-03</time>
@@ -98,9 +99,11 @@
       <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
     </section>
 
-    <nav class="mt-10 grid gap-3 border-t border-line pt-5 text-sm sm:grid-cols-2" th:aria-label="#{article.pagination}" th:with="cursor=${postFinder.cursor(post.metadata.name)}">
-      <a th:if="${cursor.hasPrevious()}" th:href="@{${cursor.previous.status.permalink}}" data-pjax class="rounded-xl bg-blush p-4 text-sub transition-colors hover:text-ink" th:aria-label="#{article.previous}">← <span th:text="${cursor.previous.spec.title}">上一篇</span></a>
-      <a th:if="${cursor.hasNext()}" th:href="@{${cursor.next.status.permalink}}" data-pjax class="rounded-xl bg-blush p-4 text-right text-sub transition-colors hover:text-ink" th:aria-label="#{article.next}"><span th:text="${cursor.next.spec.title}">下一篇</span> →</a>
-    </nav>
+    <th:block th:with="cursor=${postFinder.cursor(post.metadata.name)}">
+      <nav th:if="${cursor.hasPrevious() or cursor.hasNext()}" class="mt-10 grid gap-3 border-t border-line pt-5 text-sm sm:grid-cols-2" th:aria-label="#{article.pagination}">
+        <a th:if="${cursor.hasPrevious()}" th:href="@{${cursor.previous.status.permalink}}" data-pjax class="rounded-xl bg-blush p-4 text-sub transition-colors hover:text-ink" th:aria-label="#{article.previous}">← <span th:text="${cursor.previous.spec.title}">上一篇</span></a>
+        <a th:if="${cursor.hasNext()}" th:href="@{${cursor.next.status.permalink}}" data-pjax class="rounded-xl bg-blush p-4 text-right text-sub transition-colors hover:text-ink" th:classappend="${!cursor.hasPrevious()} ? ' sm:col-start-2'" th:aria-label="#{article.next}"><span th:text="${cursor.next.spec.title}">下一篇</span> →</a>
+      </nav>
+    </th:block>
   </article>
 </include>

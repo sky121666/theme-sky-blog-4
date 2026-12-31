@@ -2,6 +2,8 @@
 // PJAX 通过 innerHTML 注入的 module script 不会由浏览器自动执行。
 // 3.6.0 直达页由原生模块注册 IntersectionObserver，容器为空也可能已经初始化。
 // 仅重新执行 Halo 评论插件自身标记为 data-pjax 的初始化脚本，避免运行正文中的任意脚本。
+let commentBootSequence = 0
+
 export function initialiseCommentWidgets(scope = document, source = document) {
   scope.querySelectorAll?.('script[type="module"][data-pjax]').forEach((script) => {
     const call = script.textContent.trim().match(/^import\s*\{\s*init\s*\}\s*from\s*(['"])(\/plugins\/PluginCommentWidget\/assets\/static\/comment-widget\.js(?:\?version=[\w.-]+)?)\1\s*;\s*init\s*\(\s*(['"])(#[\w.:-]+)\3\s*,\s*\{([^{}]+)\}\s*\)\s*;?$/)
@@ -49,19 +51,25 @@ export function initialiseCommentWidgets(scope = document, source = document) {
 
     target.dataset.cwBoot = 'pending'
 
+    const bootId = `cw-${Date.now()}-${++commentBootSequence}`
     const runtimeScript = document.createElement('script')
     runtimeScript.type = 'module'
+    runtimeScript.dataset.skyblog4CwRuntime = bootId
     const json = JSON.stringify
-    runtimeScript.textContent = `import{init}from${json(runtimeUrl)};init(${json(selector)},${json(attrs)});`
-    const cleanup = () => runtimeScript.remove()
+    const runtimeSelector = `script[data-skyblog4-cw-runtime="${bootId}"]`
+    runtimeScript.textContent = `import{init}from${json(runtimeUrl)};try{init(${json(selector)},${json(attrs)});}catch{const t=document.querySelector(${json(selector)});if(t)delete t.dataset.cwBoot;}finally{document.querySelector(${json(runtimeSelector)})?.remove();}`
+    let timer = 0
+    const cleanup = () => {
+      window.clearTimeout(timer)
+      runtimeScript.remove()
+    }
     const reset = () => {
       delete target.dataset.cwBoot
       cleanup()
     }
-    const timer = window.setTimeout(reset, 10000)
+    timer = window.setTimeout(reset, 10000)
     runtimeScript.onload = cleanup
     runtimeScript.onerror = () => {
-      window.clearTimeout(timer)
       if (jump) jump.disabled = true
       reset()
     }

@@ -1,7 +1,6 @@
 /* 内容互动：点赞走 Halo Tracker，分享走浏览器能力。 */
 .upvote-button,
 .content-action-button {
-  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 

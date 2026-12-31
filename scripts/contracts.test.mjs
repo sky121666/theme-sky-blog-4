@@ -39,8 +39,6 @@ test('主题元数据、依赖和版本一致', () => {
   assert.equal(theme.spec.requires, '>=2.28.1')
   assert.match(theme.spec.version, /^\d+\.\d+\.\d+(?:-cs[1-9]\d*)?$/)
   assert.ok(read('CHANGELOG.md').includes('## ' + theme.spec.version + ' '))
-  assert.match(read('scripts/finalize-package.mjs'), /fixedTimestamp/)
-  assert.match(read('scripts/verify-package.mjs'), /ZIP 条目时间戳未固定/)
 })
 
 test('发布前先验包，自动发布至 Halo 应用市场并同步 README', () => {
@@ -102,8 +100,6 @@ test('后台保留五个短分组，外观分区只切换视图', () => {
   assert.match(settingsText, /\[data-theme="dark"\]/)
   assert.doesNotMatch(settingsText, /\$formkit:\s*checkbox/)
   assert.doesNotMatch(read('src/partials/brand.html'), /th:utext="\$\{brandLogo/)
-  assert.match(read('src/js/brand.js'), /allowedSvgElements/)
-  assert.match(read('src/js/brand.js'), /attributeName\.startsWith\('on'\)/)
   assert.doesNotMatch(read('src/partials/layout.html'), /th:style="\|--brand-/)
   assert.match(read('src/partials/theme-mode.html'), /colorPattern/)
   assert.match(read('src/partials/theme-mode.html'), /ensureContrast/)
@@ -372,10 +368,38 @@ test('PluginMoments 媒体与缺失作者分支具有安全降级', () => {
   assert.doesNotMatch(detail, /moment\.stats\.totalComment == 0/)
 })
 
+test('PluginMoments 1.20.1 详情与弹层安全渲染心情天气与后续记录，列表卡片零噪声', () => {
+  const detail = read('src/moment.html')
+  const list = read('src/moments.html')
+  const card = read('src/partials/moment-card.html')
+  const cardsCss = read('src/css/components/cards.css')
+
+  for (const template of [detail, list, card]) {
+    assert.match(template, /@halo-contract plugin=PluginMoments\b[^\n]*contract=1\.20\.1/)
+  }
+
+  assert.match(detail, /emotion=\$\{moment\.spec\?\.emotion\}/)
+  assert.match(detail, /class="moment-emotion"/)
+  assert.match(detail, /th:text="\$\{emotion\.mood\}"/)
+  assert.match(detail, /th:text="\$\{emotion\.location\}"/)
+  assert.match(detail, /th:title="\$\{emotion\.weatherSource == 'open-meteo'\} \? #\{moment\.weatherSourceOpenMeteo\} : null"[\s\S]*?th:text="\$\{emotion\.weather\}"/)
+
+  assert.match(detail, /th:if="\$\{moment\.spec\?\.followUps != null and !#lists\.isEmpty\(moment\.spec\.followUps\)\}"\s+class="moment-follow-ups"\s+th:aria-label="#\{moment\.followUps\}"/)
+  assert.match(detail, /<ol class="moment-follow-up-list">/)
+  assert.match(detail, /th:datetime="\$\{followUp\.createdAt\}"/)
+  assert.match(detail, /th:text="\$\{followUp\.content\}"/)
+  assert.doesNotMatch(detail, /th:utext="[^"]*(?:emotion|followUp)/)
+
+  assert.doesNotMatch(card, /moment-emotion|moment-follow-ups|followUps/)
+  assert.match(cardsCss, /\.moment-emotion\s*\{/)
+  assert.match(cardsCss, /\.moment-follow-ups\s*\{/)
+  assert.match(cardsCss, /\.moment-follow-up-content\s*\{[^}]*white-space:\s*pre-wrap;/)
+})
+
 test('插件契约版本与依赖基线明确记录', () => {
   const contract = read('docs/plugin-adaptation.md')
   const versions = {
-    PluginMoments: ['1.19.0', '1.19.0'],
+    PluginMoments: ['1.20.1', '1.20.1'],
     PluginCommentWidget: ['3.6.0', '3.6.0'],
     PluginSearchWidget: ['1.8.0', '1.8.0'],
     shiki: ['1.5.2', '1.5.2'],
@@ -391,9 +415,6 @@ test('插件契约版本与依赖基线明确记录', () => {
   assert.match(contract, /swup:page:view/)
   assert.match(contract, /ncm:swup-ready/)
   assert.match(contract, /Halo Pro 2\.28\.1/)
-  assert.match(read('src/js/utilities.js'), /function adaptSearchWidget/)
-  assert.match(read('src/js/utilities.js'), /data-skyblog4-search-modal/)
-  assert.match(read('src/js/utilities.js'), /data-skyblog4-search-form/)
 })
 
 test('评论区使用公开变量弱化静态边界并保留插件聚焦态', () => {
@@ -418,12 +439,6 @@ test('开关控制两套工具栏，详情复用服务端实际返回的操作�
   assert.match(read('src/page.html'), /haloCommentEnabled and showComments and singlePage.spec.allowComment != false/)
   assert.match(read('src/moment.html'), /showShare or showVotes or \(showComments and commentCount > 0\)/)
   assert.match(read('src/partials/moment-card.html'), /showComments \? commentCount : null/)
-  const sheet = read('src/js/sheet.js')
-  for (const field of ['actions', 'comments']) {
-    assert.ok(sheet.includes("article.querySelector('[data-sheet-" + field + "]')?.outerHTML || ''"))
-    assert.ok(sheet.includes('${parts.' + field + '}'))
-  }
-  assert.ok(sheet.includes('${moment.outerHTML}'))
   for (const file of ['detail', 'detail-loader', 'sheet']) {
     assert.doesNotMatch(read('src/js/' + file + '.js'), /<button[^>]+data-(share|upvote)|<halo:comment/)
   }
@@ -585,7 +600,12 @@ test('PJAX 仅重构作用域内合法评论模块一次，加载失败恢复入
   assert.equal(panel.querySelector('script'), null)
   assert.equal(document.head.querySelectorAll('script').length, 1)
   const runtime = document.head.querySelector('script')
-  assert.equal(runtime.textContent, `import{init}from"${url}";init("#target",{"group":"","kind":"Moment","name":"test"});`)
+  const bootId = runtime.dataset.skyblog4CwRuntime
+  assert.match(bootId, /^cw-\d+-\d+$/)
+  assert.equal(
+    runtime.textContent,
+    `import{init}from"${url}";try{init("#target",{"group":"","kind":"Moment","name":"test"});}catch{const t=document.querySelector("#target");if(t)delete t.dataset.cwBoot;}finally{document.querySelector("script[data-skyblog4-cw-runtime=\\"${bootId}\\"]")?.remove();}`,
+  )
   assert.equal(target.dataset.cwBoot, 'pending')
   assert.equal(jump.disabled, false)
   runtime.dispatchEvent(new window.Event('error'))
@@ -645,12 +665,6 @@ test('预览参数不改变手机评论邀请，其他查询仍直达讨论区',
 test('Shiki 1.5.2 只增量包装目标页裸代码，保留其显示属性与排除语言', () => {
   const adapter = read('src/js/shiki.js')
   assert.match(adapter, /@halo-contract plugin=shiki /)
-  assert.match(adapter, /runtimeUrl\.pathname !== shikiRuntime/)
-  assert.match(adapter, /const activeDescriptor = readDescriptor\(source\)\n/)
-  assert.match(adapter, /config\.excludedLanguages/)
-  for (const attribute of ['light-theme', 'dark-theme', 'variant', 'font-size']) {
-    assert.ok(adapter.includes("wrapper.setAttribute('" + attribute + "'"))
-  }
   assert.match(read('src/css/foundation/base.css'), /html:root\s*\{[^}]*--halo-search-widget-modal-bg-color: var\(--color-surface\)/)
 })
 

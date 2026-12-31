@@ -60,17 +60,16 @@ function archiveEntries(directory) {
   const entries = []
   const visit = (current) => {
     const absolute = join(directory, current)
-    readdirSync(absolute, { withFileTypes: true })
-      .sort((first, second) => first.name.localeCompare(second.name, 'en'))
-      .forEach((entry) => {
-        const child = join(current, entry.name)
-        const childAbsolute = join(directory, child)
-        const archivePath = relative(directory, childAbsolute).split(sep).join('/')
-        entries.push(entry.isDirectory() ? `${archivePath}/` : archivePath)
-        if (entry.isDirectory()) visit(child)
-      })
+    readdirSync(absolute, { withFileTypes: true }).forEach((entry) => {
+      const child = join(current, entry.name)
+      const childAbsolute = join(directory, child)
+      const archivePath = relative(directory, childAbsolute).split(sep).join('/')
+      entries.push(entry.isDirectory() ? `${archivePath}/` : archivePath)
+      if (entry.isDirectory()) visit(child)
+    })
   }
   visit('')
+  entries.sort((first, second) => first.localeCompare(second, 'en'))
   return entries
 }
 

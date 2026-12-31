@@ -110,11 +110,12 @@ async function fetchDetail(kind, url, signal) {
 function renderSheetLoading(kind, token) {
   clearTimeout(loadingTimer)
   loadingTimer = setTimeout(() => {
-    if (token !== requestToken || openUrl === null || root()?.children.length) return
+    const sheetRoot = root()
+    if (!sheetRoot || token !== requestToken || openUrl === null || sheetRoot.children.length) return
     const label = kind === 'moment'
       ? translate('momentLoading', '正在加载瞬间')
       : translate('postLoading', '正在加载文章')
-    root().innerHTML = `
+    sheetRoot.innerHTML = `
       <div class="sheet-backdrop animate-fade-in" data-close-sheet></div>
       <div class="sheet-loading-positioner">
         <section class="sheet-loading-panel" role="dialog" aria-modal="true" aria-label="${label}" tabindex="-1">
@@ -126,7 +127,7 @@ function renderSheetLoading(kind, token) {
     page()?.classList.add('page-behind')
     document.body.classList.add('no-scroll')
     setBackgroundInert(true)
-    root().querySelector('.sheet-loading-panel')?.focus()
+    sheetRoot.querySelector('.sheet-loading-panel')?.focus()
   }, 140)
 }
 
@@ -328,8 +329,14 @@ function rememberReading(panel, region) {
     if (blocks[mid].getBoundingClientRect().bottom <= top + 1) low = mid + 1
     else high = mid
   }
-  const block = blocks[low] || panel.querySelector('.sheet-actions, .post-comments, .moment-comments')
-    || prose || panel.querySelector(sideSelector)
+  const candidates = [
+    blocks[low],
+    ...panel.querySelectorAll('.post-comments, .moment-comments'),
+    prose,
+    panel.querySelector(sideSelector),
+  ]
+  const block = candidates.find((node) => node && !node.hidden && node.getBoundingClientRect().height > 0)
+  if (!block) return
   const rect = block.getBoundingClientRect()
   const offset = top - rect.top
   const end = region.scrollHeight - region.clientHeight - region.scrollTop < 2
@@ -520,7 +527,6 @@ function bindSheetEvents() {
   syncSheetScrollRegion()
   const mobileScroll = panel.querySelector(layoutSelector)
   const desktopScroll = panel.querySelector(sideSelector)
-  const actions = root().querySelector('.sheet-actions')
   let startX = 0
   let startY = 0
   let dy = 0
@@ -529,7 +535,6 @@ function bindSheetEvents() {
 
   const updateReadingMotion = (scroller) => {
     rememberReading(panel, scroller)
-    actions?.classList.toggle('is-elevated', scroller.scrollTop > 12)
   }
   mobileScroll?.addEventListener('scroll', () => updateReadingMotion(mobileScroll), { passive: true })
   desktopScroll?.addEventListener('scroll', () => updateReadingMotion(desktopScroll), { passive: true })

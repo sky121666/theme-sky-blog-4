@@ -96,6 +96,14 @@ function setPjaxLoading(loading, link) {
   pageRoot().ariaBusy = String(loading)
   document.documentElement.classList.toggle('is-pjax-loading', loading)
   if (loading) announceAppStatus(translate('pageLoading'), { clearAfter: 0 })
+  else {
+    const status = document.getElementById('app-status')
+    if (status?.textContent === translate('pageLoading')) {
+      clearTimeout(appStatusTimer)
+      status.classList.remove('is-visible')
+      status.textContent = ''
+    }
+  }
 }
 
 /* @halo-contract plugin=PluginCommentWidget surface=permalink contract=3.6.0 */
@@ -374,7 +382,10 @@ async function startNavigation(link) {
   setPjaxLoading(true, link)
   try {
     const [{ createNavigation }, regions] = await loadNavigation()
-    if (pendingLink !== link || !link.isConnected) return
+    if (pendingLink !== link || !link.isConnected) {
+      if (pendingLink === link || busyLink === link) setPjaxLoading(false)
+      return
+    }
     navigation = createNavigation({
       regions,
       start: startPageVisit,

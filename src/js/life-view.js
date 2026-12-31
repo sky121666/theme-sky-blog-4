@@ -188,10 +188,6 @@ export function initialiseLifeView(scope, view) {
       track(cover.animate([{ opacity: 0 }, { opacity: 1 }], FADE_MOTION))
     }
 
-    if (remaining === 0) {
-      stopFlight()
-      return
-    }
     listeners = new AbortController()
     const { signal } = listeners
     window.addEventListener('scroll', stopFlight, { capture: true, passive: true, signal })

@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.0.10 - 2026-12-31
+
+- **适配 `PluginMoments 1.20.1`**：瞬间详情页与阅读弹层新增安全判空的 `spec.emotion`（心情/位置/天气，支持 `open-meteo` 来源提示）与 `spec.followUps`（纯文本 `th:text` 转义时间轴 + ISO-8601 `<time datetime>`），瀑布流列表卡片保持极简零噪声，全量 `@halo-contract` 印章升级至 `1.20.1`。
+- **全量深度体检修复 21 个真实缺陷**：重构 `shiki.js` 配置为平衡花括号提取 + 白名单 `JSON.stringify` 序列化与按批次自清理（消除原始配置拼接注入与并发竞态）；修复 `plugin-widgets.js` 内联 module `try/catch/finally` 自清理；修复 `main.js` PJAX 加载态与 `#app-status` 卡死、`detail-loader.js` 桥接覆盖与延迟转发、`sheet.js` 空指针判反与隐藏锚点；修复 `moment-gallery.js` 滑动残留 `dragNeighbor`、`moment-tags.js` `%XX` 二次解码、`music-player.js` 暂停恢复 +1s 跳变/间奏动画/ARIA `role="region"`、`mobile-dock.js` `aria-expanded`；修复无图文章卡片水平 padding 冲突、文章封面键盘焦点环、`prefers-reduced-motion` 漏项、上下篇 `<nav>` 守卫、作者头像 `alt` 判空、`finalize-package.mjs` 扁平排序与 `runtime-contracts.test.mjs` ESM 缓存污染。
+- **清理 42 项垃圾代码并补强行为单测**：删除无用单调用方 partial `archive-chart.html`、`.sheet-actions` / `[data-reset-filter]` / `--color-cream` / `--animate-heart-pop` / `-ms-overflow-style` / 重复 `-webkit-tap-highlight-color` / 死 `data-masonry-featured` / 不可达分支 / 3 项零消费 i18n 键；抽取共享 `queryScope` 消除 5 处重复；清理源码镜像测试并补齐 `shiki`、`moment-tags`、`detail-loader`、`music-player` 与 `PluginMoments 1.20.1` 真实行为单测。
+
 ## 1.0.9 - 2026-12-29
 
 - 修复 Swup PJAX 切页与阅读弹层（Sheet）场景下 Halo 默认 `/halo-tracker.js` 阅读量漏计及错记问题：新增 `src/js/halo-tracker.js` 解除冷加载后对 `history.pushState` / `replaceState` 的自有属性劫持（保留首屏原生上报），并在 PJAX 切页（排除 `?comment-page=` 同页评论翻页）与打开阅读弹层时统一解析目标 `<head>` 统计脚本并上报 `POST /apis/api.halo.run/v1alpha1/trackers/counter`（遵循 `data-auto-track`、`haloTracker.disabled`、DNT、`data-domains` 守卫，关闭弹层不重复上报），补充单元测试与无头 Chrome Network 实测验收。

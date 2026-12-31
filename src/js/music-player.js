@@ -123,10 +123,10 @@ function buildMarkup(t) {
     + `<div class="sky-ncm-track-meta"><a href="/music?view=lyrics" data-pjax class="sky-ncm-track-title" data-ncm-title data-ncm-hall></a>`
     + `<p class="sky-ncm-track-sub" role="status"><span data-ncm-artist></span><a href="/uc/music" class="sky-ncm-bind" data-ncm-bind hidden>${t('musicBindAccount')}</a><span class="sky-ncm-badge" data-ncm-trial hidden>${t('musicTrial')}</span></p></div>`
     + `<button type="button" class="sky-ncm-like" data-ncm-like aria-pressed="false" aria-label="${t('musicLike')}" hidden>${IC.heart}</button></div>`
-    + `<div class="sky-ncm-stage" data-ncm-lyrics-stage><div class="sky-ncm-lyrics" data-ncm-lyrics tabindex="0" aria-label="${t('musicTabLyrics')}"><div class="sky-ncm-lyrics-list" data-ncm-lyrics-list></div></div>`
+    + `<div class="sky-ncm-stage" data-ncm-lyrics-stage><div class="sky-ncm-lyrics" data-ncm-lyrics tabindex="0" role="region" aria-label="${t('musicTabLyrics')}"><div class="sky-ncm-lyrics-list" data-ncm-lyrics-list></div></div>`
     + `<div class="sky-ncm-empty" data-ncm-lyrics-empty hidden><span class="sky-ncm-inst" data-ncm-inst hidden aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span><span data-ncm-lyrics-note></span></div>`
     + `<button type="button" class="sky-ncm-resume" data-ncm-resume hidden>${t('musicResumeLyrics')}</button></div>`
-    + `<div class="sky-ncm-queue" data-ncm-queue-stage hidden aria-label="${t('musicTabQueue')}"><div class="sky-ncm-queue-list" data-ncm-queue-list></div><p class="sky-ncm-empty" data-ncm-queue-empty hidden>${t('musicQueueEmpty')}</p></div>`
+    + `<div class="sky-ncm-queue" data-ncm-queue-stage hidden role="region" aria-label="${t('musicTabQueue')}"><div class="sky-ncm-queue-list" data-ncm-queue-list></div><p class="sky-ncm-empty" data-ncm-queue-empty hidden>${t('musicQueueEmpty')}</p></div>`
     + `<div class="sky-ncm-deck"><div class="sky-ncm-scrub"><input type="range" class="sky-ncm-range" data-ncm-seek min="0" max="1" step="1" value="0" aria-label="${t('musicProgress')}"/>`
     + `<div class="sky-ncm-times"><span data-ncm-elapsed>0:00</span><span data-ncm-total>0:00</span></div></div>`
     + `<div class="sky-ncm-transport"><button type="button" class="sky-ncm-icon-btn" data-ncm-mode aria-label="${t('musicModeOff')}" hidden>${IC.off}</button>`
@@ -253,7 +253,7 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
     }
     const cur = lyricsRows[activeLyric]
     if (notice()) renderTicker(notice())
-    else if (cur?.interlude) renderTicker('', true)
+    else if (cur?.interlude && snap.phase === 'playing') renderTicker('', true)
     else renderTicker(cur && snap.phase === 'playing' ? cur.text : fb)
   }
 
@@ -348,8 +348,8 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
     el.queueTab.textContent = queue.length ? `${t('musicTabQueue')} (${queue.length})` : t('musicTabQueue')
   }
 
-  function syncQueue(force = false) {
-    if (!api || (!force && queueRev === snap.queueRevision)) return
+  function syncQueue() {
+    if (!api) return
     queueRev = snap.queueRevision
     try { const list = api.getQueue(); queue = Array.isArray(list) ? list : [] } catch { queue = [] }
     queueCursor = Math.max(0, Math.min(queue.length - 1, snap.index >= 0 ? snap.index : 0))
@@ -365,7 +365,7 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
     el.queueStage.hidden = tab !== 'queue'
     el.locate.hidden = !(tab === 'queue' && snap.index >= 0)
     setVolOpen(false)
-    if (tab === 'queue') { syncQueue(true); scrollCenter(el.queueStage, el.queueList.querySelector('[aria-current="true"]')) }
+    if (tab === 'queue') { syncQueue(); scrollCenter(el.queueStage, el.queueList.querySelector('[aria-current="true"]')) }
     else if (!browsing) scrollCenter(el.lyrics, lyricButtons[activeLyric])
   }
 
@@ -379,7 +379,7 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
     if (shape === 'expanded') {
       const curApi = api
       curApi?.prepare?.().catch(() => { if (!life.signal.aborted && api === curApi && shape === 'expanded') setFeedback(t('musicErrorControls')) })
-      syncQueue(true); void ensureLyrics(); setTab(tab)
+      syncQueue(); void ensureLyrics(); setTab(tab)
     } else if (shape === 'capsule') void ensureLyrics()
     paintFrame()
     if (focus) {
@@ -419,7 +419,7 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
 
     if (!snap.canSeek) draftSeek = null
     if (pendingSeek != null && (!snap.canSeek || snap.phase === 'error' || Math.abs(snap.position - pendingSeek) < 1)) { pendingSeek = null; clearTimeout(seekTimer) }
-    if (sampleTime !== snap.position || !lastSample || snap.phase !== 'playing') { sampleTime = snap.position; lastSample = performance.now() }
+    if (sampleTime !== snap.position || !lastSample || snap.phase !== 'playing' || (prevPhase !== 'playing' && snap.phase === 'playing')) { sampleTime = snap.position; lastSample = performance.now() }
 
     const playing = snap.phase === 'playing', title = snap.title || t('musicDefaultTitle'), msg = notice()
     root.dataset.playing = String(playing); root.dataset.phase = snap.phase
@@ -463,7 +463,7 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
 
     updateCovers()
     el.discs.forEach(d => setDiscMotion(d, playing))
-    if (queueRev !== snap.queueRevision || prevIdx !== snap.index) syncQueue(true)
+    if (queueRev !== snap.queueRevision || prevIdx !== snap.index) syncQueue()
     if (shape !== 'ball') void ensureLyrics()
     paintFrame()
   }

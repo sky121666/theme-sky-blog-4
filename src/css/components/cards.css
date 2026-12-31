@@ -39,16 +39,13 @@
 .xhs-card:active { transform: translateY(0) scale(0.985); }
 
 /* 小红书式笔记：只有媒体有容器，标题与作者直接落在页面上。 */
-.xhs-card > div:not(.cover):not(.moment-card-body) { padding: 9px 0 7px; }
+.xhs-card > div:not(.cover):not(.moment-card-body):not(.post-card-body) { padding: 9px 0 7px; }
 .xhs-card h2 {
   font-size: 0.875rem;
   font-weight: 550;
   line-height: 1.45;
   letter-spacing: -0.012em;
 }
-.xhs-card h2 + div { min-height: 20px; margin-top: 7px; }
-.xhs-card h2 + div img { width: 20px; height: 20px; }
-.xhs-card h2 + div .text-xs { letter-spacing: 0.005em; }
 
 /* 图片加载完成后柔和显现，避免突然闪入；动效时长克制 */
 .xhs-card .cover img {
@@ -62,10 +59,6 @@
 @media (hover: hover) and (pointer: fine) {
   .xhs-card:hover .cover img.is-loaded { transform: scale(1.03); }
 }
-[data-reset-filter] {
-  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) ease, border-color var(--duration-fast) ease;
-}
-[data-reset-filter]:active { transform: scale(0.9); }
 
 /* 瞬间：首页只显示第一项媒体作为“笔记封面”，全量媒体只在详情相册中逐张浏览。 */
 .moment-card {
@@ -499,7 +492,7 @@
   .moment-gallery-pagination,
   .moment-gallery-pagination.is-condensed { --dot-width: 44px; }
 }
-/* @halo-contract plugin=PluginMoments surface=template contract=1.19.0 */
+/* @halo-contract plugin=PluginMoments surface=template contract=1.20.1 */
 /* 原生播放器保留完整的触控区域，混合图集单独留出底栏。 */
 .moment-gallery:has(.moment-gallery-pagination) .moment-gallery-slide:has(video, audio) {
   bottom: 44px;
@@ -548,6 +541,14 @@
 .moment-detail-author p { color: var(--color-ink); font-size: 14px; font-weight: 600; }
 .moment-detail-author time { color: var(--color-faint); font-size: 12px; }
 .moment-detail-copy { margin-top: 20px; font-size: 16px; line-height: 1.8; }
+.moment-emotion { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 14px; color: var(--color-faint); font-size: 12.5px; line-height: 1.5; }
+.moment-emotion-item { overflow-wrap: anywhere; }
+.moment-follow-ups { margin-top: 18px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--color-line) 56%, transparent); }
+.moment-follow-ups-title { margin: 0 0 10px; color: var(--color-faint); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+.moment-follow-up-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.moment-follow-up-item { padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--color-line) 80%, transparent); }
+.moment-follow-up-time { display: block; color: var(--color-faint); font-size: 11.5px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.moment-follow-up-content { margin: 4px 0 0; color: var(--color-sub); font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .moment-detail-tags { margin-top: 18px; font-size: 13px; }
 .moment-detail-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
 .moment-detail-stats { display: flex; gap: 12px; margin: 0; color: var(--color-faint); font-size: 13px; }
@@ -590,28 +591,18 @@
   display: inline-flex;
   overflow-wrap: anywhere;
   align-items: center;
-  border-radius: 0;
-  background: transparent;
   color: var(--color-link);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
-  padding: 0;
   text-decoration: none;
-  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) ease;
 }
 @media (hover: hover) {
   .moment-card-tags a:hover,
   :is(.moment-card-copy, .moment-detail-copy) a.moment-inline-tag:hover {
-    background: transparent;
     color: var(--brand-interactive);
-    transform: none;
   }
-}
-.dark .moment-card-tags a,
-.dark :is(.moment-card-copy, .moment-detail-copy) a.moment-inline-tag {
-  background: transparent;
-  color: var(--color-link);
 }
 :is(.moment-card-copy, .moment-detail-copy) .moment-inline-tag { margin-inline: 0.08em; vertical-align: baseline; }
 .moment-gallery { isolation: isolate; }

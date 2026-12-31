@@ -29,7 +29,7 @@ function fold(next) {
   dock.classList.toggle('switching', !reduced.matches)
   if (!reduced.matches) hitTimer = setTimeout(() => dock.classList.remove('switching'), 160)
   expand.tabIndex = folded ? 0 : -1
-  expand.ariaExpanded = !folded
+  expand.setAttribute('aria-expanded', String(!folded))
   // 焦点在即将藏起的链接上时先交给胶囊，避免落到 body。
   if (folded && dock.contains(document.activeElement) && document.activeElement !== expand) {
     expand.focus({ preventScroll: true })
@@ -54,6 +54,7 @@ export function syncMobileDock() {
   current = dock.querySelector('[aria-current="page"]')
   dock.classList.toggle('has-active', !!current)
   fold(false)
+  expand.setAttribute('aria-expanded', String(!folded))
   resetScroll()
   // 浏览器会在 DOMContentLoaded 之后才还原滚动位置，不把还原当成用户下滑。
   restoringY = history.state?.scrollY

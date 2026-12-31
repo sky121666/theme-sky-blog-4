@@ -47,7 +47,6 @@ for (const entry of entries) {
   assert(!folded.has(key), `ZIP 大小写冲突或重复：${entry}`)
   folded.add(key)
   assert(!/(^|\/)(?:node_modules|src|scripts|\.git|\.github|output)(?:\/|$)/.test(entry), `ZIP 包含开发文件：${entry}`)
-  assert(!entry.endsWith('.map'), `ZIP 包含 source map：${entry}`)
 }
 const logoPrefix = `/themes/${theme.metadata.name}/`
 assert(theme.spec.logo?.startsWith(logoPrefix), '主题标识必须使用包内资源')

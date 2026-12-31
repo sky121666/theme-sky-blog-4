@@ -26,12 +26,13 @@ let pending
  */
 export function setSheetHistoryBridge(bridge) {
   historyBridge = bridge
+  if (runtime && bridge) runtime.setSheetHistoryBridge(bridge)
 }
 
 async function loadDetail() {
   const module = await import('./detail.js')
   if (!runtime) {
-    module.setSheetHistoryBridge(historyBridge)
+    if (historyBridge) module.setSheetHistoryBridge(historyBridge)
     module.initSheetGlobal()
     runtime = module
   }

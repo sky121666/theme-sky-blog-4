@@ -1,3 +1,5 @@
+import { queryScope } from './messages.js'
+
 const openingFencePattern = /^(`{3,}|~{3,})\s*([\p{L}\p{N}_+#.-]{0,32})\s*$/u
 const closingFencePattern = /^(`{3,}|~{3,})\s*$/
 
@@ -53,7 +55,6 @@ function transformLooseCodeFences(source) {
 
   fences.reverse().forEach((fence) => {
     const opening = blocks[fence.start]
-    if (!opening?.isConnected) return
 
     const pre = document.createElement('pre')
     pre.dataset.momentLooseCode = 'true'
@@ -69,12 +70,7 @@ function transformLooseCodeFences(source) {
 }
 
 export function initialiseMomentContent(scope = document) {
-  const sources = [
-    ...(scope.matches?.('[data-moment-content-source]') ? [scope] : []),
-    ...(scope.querySelectorAll?.('[data-moment-content-source]') || []),
-  ]
-
-  sources.forEach((source) => {
+  queryScope(scope, '[data-moment-content-source]').forEach((source) => {
     if (source.dataset.momentContentReady === 'true') return
     transformLooseCodeFences(source)
     if (source.matches('.moment-card-copy')) {
