@@ -29,7 +29,7 @@ const files = {
 }
 
 const limits = {
-  initialJs: 17 * 1024,
+  initialJs: 16.5 * 1024,
   navigation: 8 * 1024,
   utilities: 3 * 1024,
   regions: 2 * 1024,
@@ -37,7 +37,7 @@ const limits = {
   profileCss: 6 * 1024,
   feedJs: 3 * 1024,
   feedCss: 1024,
-  detailJs: 11 * 1024,
+  detailJs: 12 * 1024,
   detailCss: 3 * 1024,
   musicPlayerJs: 10 * 1024,
   musicPlayerCss: 4 * 1024,

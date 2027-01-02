@@ -25,9 +25,11 @@
   column-gap: 0;
 }
 .masonry[data-masonry-ready="true"] > .xhs-card {
+  top: 0;
+  left: 0;
   display: block;
   margin: 0;
-  /* 图片解码会改变卡片高度；位置不做补间动画，避免新高度与旧 top 短暂重叠。 */
+  /* 图片解码会改变卡片高度；位置走独立 translate 合成层且不做补间，避免与 hover transform 冲突。 */
   transition: transform 260ms var(--ease-soft), opacity 260ms ease;
 }
 /* ── 封面加载失败 ───────────────────────────── */

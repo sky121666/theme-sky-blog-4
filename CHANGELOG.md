@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.0.11 - 2027-01-02
+
+- **运行时热点路径深度性能优化**：
+  - 瀑布流与瞬间标签同步（`masonry.js` + `moment-tags.js`）重构为两阶段 Read-All → Write-All 批处理（`batchSyncCardTags`），120 张带行内标签卡片实测强制回流由 120 次降至 0 次（12.25× 提速）；卡片定位由 `left`/`top` 升级为 CSS 独立 GPU 合成属性 `translate`（与 `hover`/`active` `transform` 零冲突）。
+  - 音乐播放器（`music-player.js`）将 60–120Hz 持续 `requestAnimationFrame` 改为按下一整秒/下一句歌词/可见进度步进的精准事件调度与脏值比对，活跃播放期 CPU 唤醒降低 95.1%（61→3 次/秒）、DOM 写入降低 95.9%（244→10 次/秒）。
+  - 移动端底栏滚动热路径（`mobile-dock.js`）以媒体查询与 `ResizeObserver` 缓存替代同步 `offsetWidth`/`scrollHeight` 读取，实现滚动回调零强制回流。
+  - 评论弹层聚焦等待（`comment-invite.js`、`sheet.js`）以递归 Shadow DOM `MutationObserver` + 单次 600ms 兜底取代 40ms/50ms 盲轮询，实现同微任务即时响应。
+  - 将仅用于手机瞬间弹层的 `comment-invite.js` 从 `main.js` 迁入按需 `detail.js`（首屏 `main.js` 预算收紧至 `16.5 KiB`）；补齐默认中文兜底词条后，在 `layout.html` 对 `zh`/`zh_CN` 省略内联 `window.skyblog4I18n` 脚本（每页 SSR 与 PJAX 减少约 4.5–7.3 KB 传输，英文等非中文环境完整保留）。
+- **Halo 契约印章对齐与防漂移校验**：对齐 Halo `2.28.2`、`PluginMoments 1.20.1`、`plugin-ncm 1.0.13`、`seo-tools 1.12.1`、`plugin-katex 3.1.1` 全仓 28 处 `@halo-contract` 印章，并在 `scripts/contracts.test.mjs` 新增全仓源码印章自动防漂移单测。
+
 ## 1.0.10 - 2026-12-31
 
 - **适配 `PluginMoments 1.20.1`**：瞬间详情页与阅读弹层新增安全判空的 `spec.emotion`（心情/位置/天气，支持 `open-meteo` 来源提示）与 `spec.followUps`（纯文本 `th:text` 转义时间轴 + ISO-8601 `<time datetime>`），瀑布流列表卡片保持极简零噪声，全量 `@halo-contract` 印章升级至 `1.20.1`。

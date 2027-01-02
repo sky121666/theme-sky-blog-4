@@ -93,46 +93,62 @@ function tagSlot(link) {
   return hidden => hidden ? link.replaceWith(slot) : slot.replaceWith(link)
 }
 
-const tagUpdates = new WeakMap()
+const tagEntries = new WeakMap()
 
-// 卡片的宽度由瀑布流分配，在算高度前同步可见标签，避免二次排版和观察器回环。
-export function syncCardTags(card) {
-  tagUpdates.get(card)?.()
+function measureTags(entry) {
+  const { card, source, inline } = entry
+  const visible = new Set()
+  const box = card && inline.size && source.getBoundingClientRect()
+  const states = []
+  for (const [link, tag] of inline) {
+    let inert = false
+    if (box) {
+      const r = link.getBoundingClientRect()
+      inert = !r.width || !r.height || r.top < box.top || r.bottom > box.bottom
+        || r.left < box.left || r.right > box.right || getComputedStyle(link).visibility !== 'visible'
+    }
+    states.push([link, inert])
+    if (!inert) visible.add(tag)
+  }
+  return [entry, states, visible]
+}
+
+function applyTags([entry, states, visible]) {
+  for (const [link, inert] of states) link.inert = inert
+  for (const { tag, hide } of entry.tags) {
+    if (!tag) continue
+    hide(visible.has(tag))
+    visible.add(tag)
+  }
+  entry.hideList?.(!entry.list.querySelector('a'))
+}
+
+// 两阶段先读后写同步可见标签，避免瀑布流对每张卡片触发强制回流。
+export function batchSyncCardTags(cards) {
+  const measured = []
+  for (const card of cards) {
+    const entry = tagEntries.get(card)
+    if (entry) measured.push(measureTags(entry))
+  }
+  for (const item of measured) applyTags(item)
 }
 
 function removeDuplicateCardTags(source, inline) {
   const card = source.closest('.moment-card')
   const list = (card || source.closest('.moment-detail'))?.querySelector('.moment-card-tags')
-  const hideList = list && tagSlot(list)
-  const tags = [...(list?.querySelectorAll('a') || [])].map(link => ({
-    tag: getTagFromLink(link), hide: tagSlot(link),
-  }))
-
-  function update() {
-    const visible = new Set()
-    const box = card && inline.size && source.getBoundingClientRect()
-    for (const [link, tag] of inline) {
-      if (box) {
-        const rect = link.getBoundingClientRect()
-        link.inert = !rect.width || !rect.height || rect.top < box.top || rect.bottom > box.bottom
-          || rect.left < box.left || rect.right > box.right || getComputedStyle(link).visibility !== 'visible'
-        if (link.inert) continue
-      }
-      visible.add(tag)
-    }
-    for (const { tag, hide } of tags) {
-      if (!tag) continue
-      hide(visible.has(tag))
-      visible.add(tag)
-    }
-    hideList?.(!list.querySelector('a'))
+  const entry = {
+    card, source, inline, list,
+    hideList: list && tagSlot(list),
+    tags: [...(list?.querySelectorAll('a') || [])].map(link => ({
+      tag: getTagFromLink(link), hide: tagSlot(link),
+    })),
   }
 
   if (card && inline.size && card.closest('[data-masonry]')) {
-    tagUpdates.set(card, update)
+    tagEntries.set(card, entry)
     if (card.dataset.masonryColumn == null) return
   }
-  update()
+  applyTags(measureTags(entry))
 }
 
 export function initialiseMomentTags(scope = document) {

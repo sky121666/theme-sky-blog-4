@@ -109,7 +109,7 @@
   <div id="sheet-root"></div>
   <p id="app-status" class="app-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <halo:footer />
-  <script th:inline="javascript">
+  <script th:if="${#locale != null and !(#locale.language == 'zh' and (#strings.isEmpty(#locale.country) or #locale.country == 'CN'))}" th:inline="javascript">
     window.skyblog4I18n = {
       themeDark: /*[[#{action.theme.dark}]]*/ '深色模式',
       themeLight: /*[[#{action.theme.light}]]*/ '浅色模式',

@@ -26,30 +26,32 @@ function remember(path) {
 // Tab 交给 sheet.js。只在这次点击仍持有焦点时，短暂等候可写的正文框。
 function focusEditor(section, mount) {
   const controller = new AbortController()
-  const cancel = () => controller.abort()
   const { signal } = controller
+  const seen = new Set()
+  const obs = window.MutationObserver && new MutationObserver(attempt)
+  const watch = n => obs && n && !seen.has(n) && (seen.add(n), obs.observe(n, { childList: true, subtree: true, attributes: true }))
+  const cancel = () => { clearTimeout(timer); obs?.disconnect(); controller.abort() }
   section.addEventListener('blur', cancel, { signal })
   section.addEventListener('keydown', cancel, { signal })
   document.addEventListener('pointerdown', cancel, { signal, capture: true })
-  const until = performance.now() + 600
+  const timer = setTimeout(cancel, 600)
   function attempt() {
     if (signal.aborted || document.activeElement !== section || !document.hasFocus()
-      || !document.body.classList.contains('no-scroll')
-      || performance.now() > until) return cancel()
-    // PluginCommentWidget 的表单和正文编辑器分别使用开放的 Shadow DOM。
-    // 沿主表单查找，避免将焦点交给回复、登录或表情搜索。
+      || !document.body.classList.contains('no-scroll')) return cancel()
+    watch(mount)
     let root = mount.querySelector('comment-widget')?.shadowRoot
+    watch(root)
     for (const name of ['comment-form', 'base-form', 'comment-editor']) {
       root = root?.querySelector(name)?.shadowRoot || root
+      watch(root)
     }
     const editor = root?.querySelector('textarea:read-write, [contenteditable="true"], [contenteditable="plaintext-only"]')
     if (editor?.getClientRects().length && !editor.closest('[inert], [aria-disabled="true"], [aria-readonly="true"], [aria-hidden="true"]')
       && getComputedStyle(editor).visibility === 'visible') {
       cancel()
-      // 初次滚动时挂载点可能仅有 1px 高。表单到齐后只补滚被遮挡的部分。
       mount.scrollIntoView({ block: 'nearest', behavior: 'instant' })
       editor.focus()
-    } else setTimeout(attempt, 50)
+    }
   }
   attempt()
 }

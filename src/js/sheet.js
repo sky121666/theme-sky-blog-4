@@ -3,6 +3,7 @@
 /* @halo-contract plugin=plugin-ncm surface=script-injection contract=1.0.13 */
 import { translate, formatMessage } from './messages.js'
 import { initialiseContentRuntime } from './content-runtime.js'
+import { prepareCommentInvite } from './comment-invite.js'
 import { disposeMomentGalleries, gestureAxis, initialiseMomentGalleries } from './moment-gallery.js'
 import { initialiseMomentContent } from './moment-content.js'
 import { initialiseMomentTags } from './moment-tags.js'
@@ -293,7 +294,9 @@ function renderMomentSheet(url, moment, source) {
   initialiseMomentContent(root())
   initialiseMomentTags(root())
   const panel = root().querySelector('.moment-sheet-panel')
-  initialiseContentRuntime(root(), source, url)
+  // 插件按可见性懒挂载，先确定本次手机阅读是否折起空表单。
+  prepareCommentInvite(root().querySelector('.moment-sheet-panel'), url)
+  initialiseContentRuntime(root(), source)
   bindSheetEvents()
   const entrance = playOpen({
     panel,
@@ -510,13 +513,32 @@ function focusableElements(scope = root()) {
 
 // 评论宿主可能先于表单出现。只在读者已按 Tab 时短暂等待，焦点离开后不再接管。
 function enterComments(section, fallback) {
-  const deadline = performance.now() + 600
-  const advance = () => {
-    if (document.activeElement !== section || !sheetIsOpen()) return
+  const observed = new Set()
+  let timer = 0
+  const observer = typeof MutationObserver === 'function' ? new MutationObserver(advance) : null
+  const watchTree = (node) => {
+    if (!observer || !node || observed.has(node)) return
+    observed.add(node)
+    observer.observe(node, { childList: true, subtree: true })
+    node.querySelectorAll?.('*').forEach((el) => { if (el.shadowRoot) watchTree(el.shadowRoot) })
+  }
+  const stop = () => {
+    clearTimeout(timer)
+    observer?.disconnect()
+    section.removeEventListener('blur', stop)
+  }
+  section.addEventListener('blur', stop)
+  timer = setTimeout(() => {
+    stop()
+    if (document.activeElement === section && sheetIsOpen()) fallback.focus()
+  }, 600)
+  function advance() {
+    if (document.activeElement !== section || !sheetIsOpen()) return stop()
     const field = focusableElements(section)[0]
-    if (field) field.focus()
-    else if (performance.now() < deadline) setTimeout(advance, 40)
-    else fallback.focus()
+    if (field) {
+      stop()
+      field.focus()
+    } else watchTree(section)
   }
   advance()
 }

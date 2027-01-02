@@ -1,6 +1,6 @@
 # Halo 插件适配契约
 
-主题 `1.0.10` 要求 Halo `>=2.28.1`（已静态核对兼容 Halo `2.28.2` 安全更新，包括 `HaloTrackerProcessor` 属性 HTML 转义与 `halo-tracker.js` DOM `getAttribute()` 自动反转义），直接使用 Halo `2.28.1` 的 `site.darkLogo`、全站富文本 SSR 图片懒加载与 Halo 2.28 后台数组控件 DOM（不保留 2.27 / 2.28.0 旧版兼容分支）。2026-12-21 在 Halo Pro 2.28.1（8090，`?preview-theme=theme-sky-blog-4`）使用已有公开内容、实装插件资源和 Playwright 无头 Chromium（1440×900 & 390×844）只读复核，并在独立 Halo 2.28.1 隔离站完成全功能写入闭环验证。版本号按实装清单记录，主题可独立展示文章。
+主题 `1.0.11` 要求 Halo `>=2.28.1`（已静态核对兼容 Halo `2.28.2` 安全更新，包括 `HaloTrackerProcessor` 属性 HTML 转义与 `halo-tracker.js` DOM `getAttribute()` 自动反转义），直接使用 Halo `2.28.1` 的 `site.darkLogo`、全站富文本 SSR 图片懒加载与 Halo 2.28 后台数组控件 DOM（不保留 2.27 / 2.28.0 旧版兼容分支）。2026-12-21 在 Halo Pro 2.28.1（8090，`?preview-theme=theme-sky-blog-4`）使用已有公开内容、实装插件资源和 Playwright 无头 Chromium（1440×900 & 390×844）只读复核，并在独立 Halo 2.28.1 隔离站完成全功能写入闭环验证。版本号按实装清单记录，主题可独立展示文章。
 
 | Plugin | Surface | Contract version | Tested version | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |

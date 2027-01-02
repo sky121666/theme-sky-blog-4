@@ -1,6 +1,6 @@
 import { prepareCardCover } from './card-cover.js'
 import { queryScope } from './messages.js'
-import { syncCardTags } from './moment-tags.js'
+import { batchSyncCardTags } from './moment-tags.js'
 
 const masonryEngines = new WeakMap()
 const preparedImages = new WeakSet()
@@ -49,7 +49,7 @@ function layoutMasonry(engine) {
     card.style.width = `${cardWidth}px`
   })
 
-  added.forEach(syncCardTags)
+  batchSyncCardTags(added)
   // 先集中读取高度，再集中写入位置，避免在每张卡片之间反复触发布局计算。
   const cardHeights = cards.map((card) => {
     const box = boxes.get(card)
@@ -66,8 +66,7 @@ function layoutMasonry(engine) {
     const column = box.column
     const left = column * (cardWidth + gap)
     const top = heights[column]
-    if (box.left !== left) card.style.left = `${left}px`
-    if (box.top !== top) card.style.top = `${top}px`
+    if (box.left !== left || box.top !== top) card.style.translate = `${left}px ${top}px`
     box.left = left
     box.top = top
     heights[column] += cardHeights[index] + gap
@@ -213,8 +212,7 @@ export function disposeStableMasonry(scope = document) {
     engine.cards.forEach((card) => {
       card.style.removeProperty('position')
       card.style.removeProperty('width')
-      card.style.removeProperty('left')
-      card.style.removeProperty('top')
+      card.style.removeProperty('translate')
       delete card.dataset.masonryColumn
     })
     container.style.removeProperty('height')

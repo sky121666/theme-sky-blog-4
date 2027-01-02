@@ -110,7 +110,7 @@ function watchSearchLifecycle(trigger, translate) {
       modalWasPresent = true
       modal.setAttribute('role', 'dialog')
       modal.setAttribute('aria-modal', 'true')
-      modal.setAttribute('aria-label', translate('searchDialog'))
+      modal.setAttribute('aria-label', translate('searchDialog', '站内搜索'))
       return
     }
     if (modalWasPresent) clearSearchLifecycle({ restoreFocus: true })
@@ -133,7 +133,7 @@ export function openSearchWidget(trigger, { announce, translate }) {
     watchSearchLifecycle(trigger, translate)
     return true
   }
-  announce(translate('searchError'), { visible: true })
+  announce(translate('searchError', '搜索组件暂时不可用，请稍后重试'), { visible: true })
   return false
 }
 
@@ -163,7 +163,7 @@ export async function shareContent(trigger, { announce, translate }) {
   try {
     if (typeof navigator.share === 'function') {
       await navigator.share({ title, url })
-      announce(translate('shareOpened'))
+      announce(translate('shareOpened', '已打开系统分享'))
       return
     }
     await copyText(url)
@@ -175,11 +175,11 @@ export async function shareContent(trigger, { announce, translate }) {
       trigger.classList.remove('is-copied')
       copyTimers.delete(trigger)
     }, 1800))
-    announce(translate('shareCopied'), { visible: !trigger.querySelector('.share-done'), clearAfter: 2200 })
+    announce(translate('shareCopied', '链接已复制'), { visible: !trigger.querySelector('.share-done'), clearAfter: 2200 })
   } catch (error) {
     if (error.name === 'AbortError') return
     console.error(error)
-    announce(translate('shareError'), { visible: true })
+    announce(translate('shareError', '暂时无法分享，请复制浏览器地址'), { visible: true })
   } finally {
     trigger.removeAttribute('aria-busy')
   }

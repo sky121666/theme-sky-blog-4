@@ -1,5 +1,4 @@
 import { initialiseCommentWidgets } from './plugin-widgets.js'
-import { prepareCommentInvite } from './comment-invite.js'
 import { initialiseShikiCode } from './shiki.js'
 import { initialiseUpvotes } from './upvote.js'
 
@@ -20,9 +19,7 @@ const contentAdapters = Object.freeze([
   },
 ])
 
-export function initialiseContentRuntime(scope = document, source = document, momentUrl) {
-  // 插件按可见性懒挂载，先确定本次手机阅读是否折起空表单。
-  if (momentUrl) prepareCommentInvite(scope.querySelector('.moment-sheet-panel'), momentUrl)
+export function initialiseContentRuntime(scope = document, source = document) {
   const cover = scope.querySelector('.post-hero, .sheet-media, [data-moment-gallery]')
   scope.querySelectorAll('.prose-xhs').forEach(body => {
     const skip = !cover && body.matches('.page-body, .post-body, .sheet-content .prose-xhs')

@@ -170,7 +170,7 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
 
   let api = null, unsub = null, available = false, shape = readShape(isDesktop()), tab = 'lyrics', opener = 'cover'
   let volOpen = false, browsing = false, failedCover = '', appliedCover = null, draftSeek = null, pendingSeek = null
-  let seekTimer = null, sampleTime = 0, lastSample = 0, rafId = 0, activeLyric = -1, tickerKey = '', loadedLyricId = null
+  let seekTimer = null, sampleTime = 0, lastSample = 0, tickTimer = 0, lastPct = '', lastSec = -1, activeLyric = -1, tickerKey = '', loadedLyricId = null
   let lyricCtrl = null, lyricNote = '', isInst = false, queue = [], queueRev = null, queueCursor = 0, likeBusy = false
   let lyricsRows = [], lyricButtons = []
   let snap = {
@@ -257,19 +257,37 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
     else renderTicker(cur && snap.phase === 'playing' ? cur.text : fb)
   }
 
+  function stopTick() { clearTimeout(tickTimer); tickTimer = 0 }
+
   function paintFrame() {
-    cancelAnimationFrame(rafId); rafId = 0
+    stopTick()
     if (!available || life.signal.aborted || document.hidden) return
     const tick = () => {
       const preview = draftSeek ?? pendingSeek
       const delta = snap.phase === 'playing' && preview == null ? Math.min(1, (performance.now() - lastSample) / 1000) : 0
       const sec = Math.max(0, Math.min(snap.duration || Infinity, (preview ?? sampleTime) + delta))
-      const pct = snap.duration > 0 ? Math.min(100, (sec / snap.duration) * 100) : 0
-      root.style.setProperty('--ncm-progress', `${pct}%`)
-      el.ring.setAttribute('stroke-dasharray', `${pct} 100`)
-      if (draftSeek == null) { el.seek.value = String(Math.floor(sec)); el.elapsed.textContent = formatClock(sec) }
+      const pct = snap.duration > 0 ? Math.min(100, Math.round((sec / snap.duration) * 1000) / 10) : 0
+      const pctStr = `${pct}%`
+      if (pctStr !== lastPct) {
+        lastPct = pctStr
+        root.style.setProperty('--ncm-progress', pctStr)
+        el.ring.setAttribute('stroke-dasharray', `${pct} 100`)
+      }
+      const wholeSec = Math.floor(sec)
+      if (draftSeek == null && wholeSec !== lastSec) {
+        lastSec = wholeSec
+        el.seek.value = String(wholeSec)
+        el.elapsed.textContent = formatClock(sec)
+      }
       if (shape !== 'ball') updateLyricsView(sec * 1000)
-      if (snap.phase === 'playing' && !reduced() && !document.hidden && !life.signal.aborted && shape !== 'ball') rafId = requestAnimationFrame(tick)
+      if (snap.phase === 'playing' && !reduced() && !document.hidden && !life.signal.aborted && shape !== 'ball') {
+        const ms = sec * 1000
+        const nextSecMs = 1000 - (ms % 1000) + 12
+        const nextRow = lyricsRows[activeLyric + 1]
+        const nextLyricMs = nextRow ? Math.max(16, nextRow.time - ms + 8) : Infinity
+        const nextStepMs = snap.duration > 0 ? Math.max(80, (snap.duration * 1000) / 400) : 1000
+        tickTimer = setTimeout(tick, Math.max(16, Math.min(nextSecMs, nextLyricMs, nextStepMs)))
+      }
     }
     tick()
   }
@@ -390,14 +408,14 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
   }
 
   function syncSnapshot(raw) {
-    if (!raw || typeof raw !== 'object') { available = false; root.hidden = true; cancelAnimationFrame(rafId); return }
+    if (!raw || typeof raw !== 'object') { available = false; root.hidden = true; stopTick(); return }
     available = Boolean(raw.showFloating); root.hidden = !available
-    if (!available) { cancelAnimationFrame(rafId); if (shape === 'expanded') applyShape(isDesktop() ? 'capsule' : 'ball'); return }
+    if (!available) { stopTick(); if (shape === 'expanded') applyShape(isDesktop() ? 'capsule' : 'ball'); return }
 
     const tr = raw.track && typeof raw.track === 'object' ? raw.track : {}
     const nextId = String(tr.id || ''), prevPhase = snap.phase, prevIdx = snap.index
     if (nextId !== snap.id) {
-      draftSeek = pendingSeek = null; clearTimeout(seekTimer); failedCover = ''; browsing = false; el.resume.hidden = true
+      draftSeek = pendingSeek = null; lastPct = ''; lastSec = -1; clearTimeout(seekTimer); failedCover = ''; browsing = false; el.resume.hidden = true
       lyricCtrl?.abort(); loadedLyricId = null; lyricsRows = []; setFeedback('')
     }
 
@@ -566,7 +584,7 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
   window.addEventListener('ncm:theme-player-ready', connect, { signal: life.signal })
   window.addEventListener('pageshow', connect, { signal: life.signal })
   document.addEventListener('swup:page:view', connect, { signal: life.signal })
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { connect(); paintFrame() } else cancelAnimationFrame(rafId) }, { signal: life.signal })
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { connect(); paintFrame() } else stopTick() }, { signal: life.signal })
   desktopQ.addEventListener?.('change', () => { if (shape !== 'expanded') applyShape(readShape(isDesktop())) }, { signal: life.signal })
   motionQ.addEventListener?.('change', () => { discStates.clear(); el.discs.forEach(d => setDiscMotion(d, snap.phase === 'playing')); paintFrame() }, { signal: life.signal })
 
@@ -575,7 +593,7 @@ export function mountMusicPlayer(root, { translate, announce } = {}) {
 
   return {
     destroy() {
-      life.abort(); lyricCtrl?.abort(); clearTimeout(seekTimer); cancelAnimationFrame(rafId)
+      life.abort(); lyricCtrl?.abort(); clearTimeout(seekTimer); stopTick()
       discAnims.forEach(a => a.cancel()); discAnims.clear()
       unsub?.(); unsub = null; api = null
       delete root.dataset.skyNcmMounted; root.hidden = true; root.innerHTML = ''

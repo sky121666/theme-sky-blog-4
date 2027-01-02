@@ -44,13 +44,12 @@ test('瀑布流只测量新增和变化的卡片，恢复列位时重新测量',
   const scope = { querySelectorAll: () => [grid], querySelector: () => grid }
   initialiseStableMasonry(scope)
   assert.equal(reads, 100)
-  assert.equal(cards[1].style.top, '0px')
-  assert.equal(cards[1].style.left, '212px')
+  assert.equal(cards[1].style.translate, '212px 0px')
   writes.length = 0
   cards.push(card(100))
   layoutAppendedCards(grid, cards.slice(-1))
   assert.equal(reads, 101)
-  assert.equal(cards[100].style.top, '5600px')
+  assert.equal(cards[100].style.translate, '0px 5600px')
   assert.ok(writes.every(([index]) => index === 100))
 
   writes.length = 0
@@ -68,7 +67,7 @@ test('瀑布流只测量新增和变化的卡片，恢复列位时重新测量',
   observers[0]([{ target: cards[97] }])
   frame()
   assert.equal(reads, 103)
-  assert.deepEqual(writes, [[98, 'top'], [99, 'top'], [100, 'top']])
+  assert.deepEqual(writes, [[98, 'translate'], [99, 'translate'], [100, 'translate']])
   assert.equal(grid.style.height, '5710px')
 
   writes.length = 0
@@ -81,21 +80,20 @@ test('瀑布流只测量新增和变化的卡片，恢复列位时重新测量',
   saved.cards[100][1] = '1'
   restoreMasonry(scope, saved)
   assert.equal(reads, 205)
-  assert.equal(cards[100].style.left, '212px')
-  assert.equal(cards[100].style.top, '5620px')
+  assert.equal(cards[100].style.translate, '212px 5620px')
   assert.equal(grid.style.height, '5720px')
 
   columns = 3
   observers[1]([{ contentRect: { width: 412.1 } }])
   frame()
-  assert.equal(cards[2].style.top, '0px')
+  assert.ok(cards[2].style.translate.endsWith(' 0px'))
   grid.clientWidth = 624
   observers[1]([{ contentRect: { width: 624 } }])
   frame()
-  assert.equal(cards[2].style.left, '424px')
+  assert.equal(cards[2].style.translate, '424px 0px')
   disposeStableMasonry(scope)
-  assert.equal(cards[2].style.left, undefined)
+  assert.equal(cards[2].style.translate, undefined)
   cards[0].height = 50
   initialiseStableMasonry(scope)
-  assert.equal(cards[3].style.top, '62px')
+  assert.equal(cards[3].style.translate, '0px 62px')
 })

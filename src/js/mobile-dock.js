@@ -3,6 +3,7 @@ const threshold = 8
 const nearTop = 48
 const holdTime = 320
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const desktopQuery = matchMedia('(min-width: 1024px)')
 let dock
 let current
 let expand
@@ -10,9 +11,14 @@ let folded = false
 let lastY = 0
 let travel = 0
 let holdUntil = 0
+let maxScroll = 0
 let timer
 let hitTimer
 let restoringY
+
+function syncBounds() {
+  maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight)
+}
 
 function resetScroll() {
   clearTimeout(timer)
@@ -40,7 +46,8 @@ function fold(next) {
 }
 
 function align() {
-  if (!current || !dock.offsetWidth) return
+  syncBounds()
+  if (!current || desktopQuery.matches || !dock.offsetWidth) return
   const left = current.offsetLeft
   const width = current.offsetWidth
   const compact = expand.offsetWidth
@@ -74,12 +81,12 @@ function onScroll() {
   const y = scrollY
   const delta = y - lastY
   lastY = y
-  if (!current || !delta || !dock.offsetWidth || document.body.classList.contains('no-scroll')) return
+  if (!current || !delta || desktopQuery.matches || document.body.classList.contains('no-scroll')) return
   // 重载时图片尺寸和浏览器取整会让落点差几像素，沿用手势阈值。
   const restored = restoringY > 0 && Math.abs(y - restoringY) < threshold
   restoringY = undefined
   if (restored) return
-  if (y < 0 || y + innerHeight > document.documentElement.scrollHeight + 1 || Math.abs(delta) > innerHeight) {
+  if (y < 0 || y > maxScroll + 1 || Math.abs(delta) > innerHeight) {
     travel = 0
     if (y <= nearTop) fold(false)
     return
@@ -103,8 +110,10 @@ export function initialiseMobileDock() {
     fold(false)
     if (keyboard) current?.focus({ preventScroll: true })
   })
+  syncBounds()
+  if (window.ResizeObserver) new ResizeObserver(syncBounds).observe(document.documentElement)
   addEventListener('pageshow', resetScroll)
-  matchMedia('(min-width: 1024px)').addEventListener('change', syncMobileDock)
+  desktopQuery.addEventListener('change', syncMobileDock)
   addEventListener('scroll', onScroll, { passive: true })
   addEventListener('resize', align)
 }

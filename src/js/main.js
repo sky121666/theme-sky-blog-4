@@ -95,10 +95,10 @@ function setPjaxLoading(loading, link) {
   busyLink?.setAttribute('aria-busy', 'true')
   pageRoot().ariaBusy = String(loading)
   document.documentElement.classList.toggle('is-pjax-loading', loading)
-  if (loading) announceAppStatus(translate('pageLoading'), { clearAfter: 0 })
+  if (loading) announceAppStatus(translate('pageLoading', '正在加载页面'), { clearAfter: 0 })
   else {
     const status = document.getElementById('app-status')
-    if (status?.textContent === translate('pageLoading')) {
+    if (status?.textContent === translate('pageLoading', '正在加载页面')) {
       clearTimeout(appStatusTimer)
       status.classList.remove('is-visible')
       status.textContent = ''
@@ -397,7 +397,7 @@ async function startNavigation(link) {
         setPjaxLoading(false)
         if (visit?.meta?.ncmMusic) return
         updateActiveNav()
-        announceAppStatus(translate('pageLoaded'))
+        announceAppStatus(translate('pageLoaded', '页面已加载'))
       },
     })
     navigation.navigate(link.href, {}, { el: link })
@@ -435,15 +435,15 @@ function initialiseMusicPlayer() {
 function openSearchWidget(trigger) {
   loadUtilities()
     .then(({ openSearchWidget: open }) => open(trigger, { announce: announceAppStatus, translate }))
-    .catch(() => announceAppStatus(translate('searchError'), { visible: true }))
+    .catch(() => announceAppStatus(translate('searchError', '搜索组件暂时不可用，请稍后重试'), { visible: true }))
 }
 
 function syncThemeToggleButtons() {
   const isDark = document.documentElement.classList.contains('dark')
   document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
     const targetLabel = isDark
-      ? translate('themeLight')
-      : translate('themeDark')
+      ? translate('themeLight', '浅色模式')
+      : translate('themeDark', '深色模式')
     button.setAttribute('aria-label', targetLabel)
     button.title = targetLabel
     button.setAttribute('aria-pressed', String(isDark))
@@ -463,7 +463,7 @@ function toggleThemeColorScheme(trigger) {
 function shareContent(trigger) {
   loadUtilities()
     .then(({ shareContent: share }) => share(trigger, { announce: announceAppStatus, translate }))
-    .catch(() => announceAppStatus(translate('shareError'), { visible: true }))
+    .catch(() => announceAppStatus(translate('shareError', '暂时无法分享，请复制浏览器地址'), { visible: true }))
 }
 
 function installInteractions() {
@@ -565,7 +565,7 @@ function installInteractions() {
   window.addEventListener('skyblog4:color-scheme-change', syncThemeToggleButtons)
   window.addEventListener('skyblog4:notice', (event) => {
     announceAppStatus(
-      event.detail?.message || translate('actionError'),
+      event.detail?.message || translate('actionError', '操作暂时无法完成'),
       { visible: event.detail?.visible !== false },
     )
   })
