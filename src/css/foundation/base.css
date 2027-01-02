@@ -42,7 +42,7 @@ html:root {
   --halo-search-widget-kbd-border-color: var(--color-line);
   --halo-search-widget-kbd-shadow: 0 2px 0 color-mix(in srgb, var(--color-ink) 10%, transparent);
 
-  /* @halo-contract plugin=plugin-ncm surface=css-vars,color-scheme contract=1.0.10 */
+  /* @halo-contract plugin=plugin-ncm surface=css-vars,color-scheme contract=1.0.13 */
   --ncm-player-accent: var(--brand-interactive);
   --ncm-card-accent: var(--brand-interactive);
   --ncm-card-bg: var(--color-surface);

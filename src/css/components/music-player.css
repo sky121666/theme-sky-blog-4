@@ -1,4 +1,4 @@
-/* @halo-contract plugin=plugin-ncm surface=js-api,color-scheme,custom:floating-owner contract=1.0.10 */
+/* @halo-contract plugin=plugin-ncm surface=js-api,color-scheme,custom:floating-owner contract=1.0.13 */
 
 .sky-ncm {
   --ncm-glass: color-mix(in srgb, var(--color-surface) 86%, transparent);

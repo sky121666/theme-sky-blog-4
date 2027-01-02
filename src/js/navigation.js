@@ -1,4 +1,4 @@
-/* @halo-contract plugin=plugin-ncm surface=js-api,script-injection,custom:swup-bridge contract=1.0.10 */
+/* @halo-contract plugin=plugin-ncm surface=js-api,script-injection,custom:swup-bridge contract=1.0.13 */
 import Swup from 'swup'
 
 // 导航脚本可以提前下载，点击前不接管链接、地址或历史记录。

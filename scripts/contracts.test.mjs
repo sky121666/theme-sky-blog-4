@@ -404,17 +404,39 @@ test('插件契约版本与依赖基线明确记录', () => {
     PluginSearchWidget: ['1.8.0', '1.8.0'],
     shiki: ['1.5.2', '1.5.2'],
     PluginLinks: ['2.6.0', '2.6.0'],
-    'plugin-ncm': ['1.0.10', '1.0.10'],
+    'plugin-ncm': ['1.0.13', '1.0.10'],
     PluginLightGallery: ['1.2.1', '1.2.1'],
+    'seo-tools': ['1.12.1', '1.12.0'],
   }
   for (const [name, [contractVersion, testedVersion]] of Object.entries(versions)) {
     const row = contract.split('\n').find(line => line.startsWith('| `' + name + '` |'))
     assert.deepEqual(row?.split('|').slice(3, 5).map(cell => cell.trim()), [contractVersion, testedVersion], name)
   }
+  const stampExpected = {
+    ...Object.fromEntries(Object.entries(versions).map(([name, [contractVersion]]) => [name, contractVersion])),
+    'plugin-katex': '3.1.1',
+  }
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name)
+    return entry.isDirectory() ? walk(full) : [full]
+  })
+  const stamps = []
+  for (const file of walk(join(root, 'src'))) {
+    const text = readFileSync(file, 'utf8')
+    for (const match of text.matchAll(/@halo-contract\s+plugin=([^\s]+)\s+surface=[^\s]+\s+contract=([^\s*]+)/g)) {
+      stamps.push({ file: file.slice(root.length + 1), plugin: match[1], version: match[2] })
+    }
+  }
+  assert.ok(stamps.length >= 25)
+  for (const stamp of stamps) {
+    assert.equal(stamp.version, stampExpected[stamp.plugin], `${stamp.file} @halo-contract ${stamp.plugin}`)
+  }
   assert.match(contract, /ai-assistant.*disabled/)
   assert.match(contract, /swup:page:view/)
   assert.match(contract, /ncm:swup-ready/)
   assert.match(contract, /Halo Pro 2\.28\.1/)
+  assert.match(contract, /Halo `2\.28\.2`/)
+  assert.match(contract, /plugin-katex 3\.1\.1/)
 })
 
 test('评论区使用公开变量弱化静态边界并保留插件聚焦态', () => {

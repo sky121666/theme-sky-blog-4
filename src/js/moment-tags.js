@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginMoments surface=route,template contract=1.19.0 */
+/* @halo-contract plugin=PluginMoments surface=route,template contract=1.20.1 */
 import { queryScope } from './messages.js'
 
 const tagPattern = /(^|[\s，。！？、；：,.!?;:])#([\p{L}\p{N}_-]{1,48})/gu

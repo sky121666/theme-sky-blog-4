@@ -1,4 +1,4 @@
-/* @halo-contract plugin=plugin-ncm surface=js-api,color-scheme,custom:floating-owner contract=1.0.10 */
+/* @halo-contract plugin=plugin-ncm surface=js-api,color-scheme,custom:floating-owner contract=1.0.13 */
 import '../css/components/music-player.css'
 
 const SAFE_URL = /^(?:https?:\/\/|\/(?!\/))/i

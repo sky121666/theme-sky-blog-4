@@ -203,7 +203,7 @@ function syncTrack(track, current) {
   track.classList.toggle('has-more', track.scrollWidth - track.clientWidth - track.scrollLeft > 1)
 }
 
-/* @halo-contract plugin=PluginMoments surface=route contract=1.19.0 */
+/* @halo-contract plugin=PluginMoments surface=route contract=1.20.1 */
 function syncChannelCurrent(track) {
   const current = new URL(currentPageUrl)
   // 翻页只改变列表页码。详情路径、其他栏目及带标签的筛选仍各自独立。

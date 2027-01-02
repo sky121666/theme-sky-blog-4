@@ -208,4 +208,5 @@
 /* 话题标签蓝：明暗两套均走 token */
 .topic-link { color: var(--color-link); }
 
+/* @halo-contract plugin=plugin-katex surface=dom-selector contract=3.1.1 */
 .prose-xhs .katex-block { max-width: 100%; overflow-x: auto; }

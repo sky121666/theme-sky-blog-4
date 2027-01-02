@@ -1,4 +1,4 @@
-/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.19.0 */
+/* @halo-contract plugin=PluginMoments surface=rest-api contract=1.20.1 */
 import { momentHref } from './moment-tags.js'
 
 // 公开接口默认按创建时间排序，普通 owner 参数不筛选。沿用作者页的发布时间顺序。
